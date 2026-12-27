@@ -26,15 +26,12 @@ header button:active{transform:translateY(2px);box-shadow:0 1px 0 #3a271a}
 header svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 #board{flex:1;min-height:150px;margin-bottom:30px}
 #slots{display:grid;gap:4px;height:66px;flex:none;position:relative;z-index:2;padding-top:6px;margin:0 -12px;background:var(--terre)}
-#slots button{position:relative;cursor:default}
+#slots div{position:relative;cursor:default}
 #slots svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
 #slots .tr{stroke:#c9d0db;stroke-width:3;fill:none}#slots .v{stroke:#17111c;stroke-width:2.5;stroke-linejoin:round;fill:#17111c}#slots .y{fill:var(--c,#777)}
 #slots .vide .v{display:none}#slots .out .v{fill:none;stroke:none}#slots .out .y{fill:none;stroke:var(--c);stroke-dasharray:5 4}
 #slots b{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);font-size:23px;font-weight:800;line-height:1}
-#slots b[hidden]{display:none}#slots .go{cursor:pointer}
-#slots .go svg,#slots .go b{animation:hop .7s infinite}#slots .go .v{stroke:#fff}#slots .go b{animation-name:hopb}
-@keyframes hopb{50%{transform:translate(-50%,calc(-50% - 7px))}}
-@keyframes hop{50%{transform:translateY(-7px)}}
+#slots b[hidden]{display:none}
 #cols{position:relative;z-index:2;background:var(--terre);margin:0 -12px;padding-inline:12px!important;display:grid;gap:10px;padding:17px 0 12px;height:212px;flex:none}
 .col{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--terre2);border-radius:16px;padding:6px}
 .col button,.col i{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border-radius:12px;font-style:normal;font-weight:800;line-height:1;box-shadow:inset 0 -4px 0 #0003}
@@ -55,9 +52,6 @@ header svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;st
 .alt{background:#ecd6a8;color:var(--ink);box-shadow:0 4px 0 #bd9f66}
 #menu{position:fixed;inset:0;z-index:5;background:var(--creme);color:var(--ink);overflow:auto;padding:18px max(16px,calc(50vw - 480px)) 40px}
 #menu .big{flex:none}#menu .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
-#opts{display:flex;flex-wrap:wrap;gap:4px 22px;margin:8px 0 16px}
-#opts label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
-#opts input{width:22px;height:22px;accent-color:var(--rouge);flex:none}
 #list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
 #list button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:12px 8px 9px;border-radius:16px;background:#f3dfb4;font-weight:700;line-height:1.15}
 #list button:hover{background:#ecd094}#list [aria-current]{box-shadow:inset 0 0 0 4px var(--rouge)}
@@ -66,7 +60,7 @@ header svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;st
 #list svg{width:22px;height:22px;flex:none;fill:none;stroke:#2c7a3f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
 @media(max-height:720px){#cols{height:176px;padding-top:12px}.col button{height:48px}.col i{height:23px;font-size:15px}#slots{height:56px}#end{height:246px}}
 @media(min-height:860px){#stage{max-width:760px}}
-@media(prefers-reduced-motion:reduce){#slots .go svg,#slots .go b,.no{animation:none}}
+@media(prefers-reduced-motion:reduce){.no{animation:none}}
 </style></head><body>
 <div id="lawn"></div>
 <main id="stage">
@@ -84,7 +78,6 @@ header svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;st
 </main>
 <section id="menu" hidden>
 <div class="top"><h2>Choisis une image</h2><button class="big alt" id="bClose">Retour</button></div>
-<div id="opts"><label><input type="checkbox" id="oAuto">Les trains à quai repartent tout seuls</label></div>
 <div class="chips" id="coffre"></div>
 <div id="list"></div>
 </section>
@@ -295,7 +288,7 @@ const CHECK = '<svg viewBox="0 0 24 24" aria-label="réussi"><path d="M4 13l5 5L
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('mine.' + k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem('mine.' + k, JSON.stringify(v)); } catch {} };
 
-const opt = { auto: false, sound: true, speed: 1, ...load('reglages', {}) };
+const opt = { sound: true, speed: 1, ...load('reglages', {}) };
 const coffre = load('coffre', {});         // minerais amassés, toutes parties confondues
 const done = load('faits', {});              // nom de l'image -> 1 si réussie
 let li = 0, L, G, hex;                // niveau et partie
@@ -314,7 +307,7 @@ function start(l, saved) {
   vis = G.g.slice(); left = G.left; edges = new Int8Array(G.w * G.h * 16);
   for (const p of Engine.pieces(G)) edges[p]++;
   $('name').innerHTML = `${L.name}<small></small>`; $('end').hidden = true;
-  layout(); renderCols(); keep();
+  layout(); renderCols(); chain(); keep();
 }
 const keep = () => { if (!demo) save('partie', { l: li, sig: sig(li), moves }); };
 const nope = el => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); beep(130, .12, 'square', .03); };
@@ -332,40 +325,23 @@ function play(col, byDemo) {
   const log = {}, { box } = Engine.launch(G, col, log);
   if (box.n) slots[slots.indexOf(null)] = { id: box.id, c: box.c, n: f.n, total: f.total, home: false };
   go(box, f.n, log); moves.push(col); beep(420, .1, 'triangle', .03, 0, 1); beep(530, .16, 'triangle', .03, .1, 1);
-  renderCols(); keep();
+  chain(); renderCols(); keep();
   return true;
 }
-function relaunch(s, quiet) {
-  const b = slots[s]; if (ended || !b || !b.home) return;
-  if (Engine.nearest(G, b.c) < 0) { if (!quiet) nope($('slots').children[s]); return; }
-  const had = b.n, log = {}, { box } = Engine.relaunch(G, b.id, log);
-  if (box.n) b.home = false; else slots[s] = null;
-  go(box, had, log); Object.assign(trains[trains.length - 1], { from: s, out: T + ROLL }); moves.push(-b.id - 1); dirtySlots = true; keep();
-}
-// Plus de train à envoyer : on enchaîne tout de suite les derniers tours, sans attendre les retours.
-// Un train encore en route repartira de la gare dès qu'il y rentre, sans passer par son quai.
-function lastLaps() {
-  const running = trains.map(t => t.id), turn = [...G.parked].sort((a, b) => running.lastIndexOf(a.id) - running.lastIndexOf(b.id)).map(b => b.id);
-  for (let any = true; any;) {
-    any = false;
-    for (const id of turn) {
-      const b = G.parked.find(p => p.id === id); if (!b || Engine.nearest(G, b.c) < 0) continue;
-      const s = slots.findIndex(s => s && s.id === id), home = s >= 0 && slots[s].home, before = trains.findLast(t => t.id === id), had = b.n, log = {};
-      const { box } = Engine.relaunch(G, id, log); any = true;
-      go(box, had, log); const t = trains[trains.length - 1];
-      if (before && !before.dock) { before.loop = true; t.after = before; } // il ne s'arrête pas
-      else if (before) t.after = before;
-      if (home) Object.assign(t, { from: s, out: T + ROLL });
-      if (s >= 0) slots[s] = null;
-      moves.push(-id - 1);
-    }
-  }
-  dirtySlots = true; keep();
-}
-// relance automatique, dans l'ordre d'arrivée ; renvoie vrai s'il reste un train à relancer
+// Un train qui a des blocs à miner ne reste jamais à quai : il repart tout seul, dans l'ordre d'arrivée au parking.
+// S'il est encore en route, il repart de la gare dès qu'il y rentre, sans passer par son quai.
 function chain() {
-  for (let p; (p = G.parked.find(p => Engine.nearest(G, p.c) >= 0));) { const s = slots.findIndex(s => s && s.id === p.id); if (!slots[s].home) return true; relaunch(s, true); }
-  return false;
+  for (let p; (p = G.parked.find(p => Engine.nearest(G, p.c) >= 0));) {
+    const s = slots.findIndex(s => s && s.id === p.id), before = trains.findLast(t => t.id === p.id), had = p.n, log = {};
+    const { box } = Engine.relaunch(G, p.id, log); go(box, had, log);
+    const t = trains[trains.length - 1];
+    if (before) before.loop = true;
+    if (before && before.dock) Object.assign(t, { from: s, out: T + Math.min(ROLL, T - before.dock) }); // il roulait vers son quai : demi-tour
+    else if (before) t.after = before;
+    else Object.assign(t, { from: s, out: T + ROLL });
+    if (box.n) slots[s].home = false; else slots[s] = null;
+    moves.push(-p.id - 1); dirtySlots = true;
+  }
 }
 
 /* ---------- sons ---------- */
@@ -501,7 +477,12 @@ function step(dt) {
   for (let i = 0; i < trains.length; i++) {
     const t = trains[i], z = t.path.length - 1;
     if (t.dock || (t.from !== undefined && T < t.out) || (t.after && trains.includes(t.after))) continue; // il roule entre la gare et son quai
-    if (i && trains[i - 1].d - t.d < TAIL + 1 && t.d <= 0) continue; // on attend que le précédent ait quitté la gare
+    if (!t.go) { // il quitte la gare quand la voie devant est libre et que son chemin est ouvert, ou en train de l'être
+      if (trains.some(u => u.go && u.d < 1)) continue;
+      const soon = new Set(trains.filter(u => u.go).flatMap(u => u.ev.slice(u.k).map(e => e[1])));
+      if (t.path.some(c => vis[c] >= 0 && !soon.has(c))) continue;
+      t.go = true;
+    }
     let left_ = dt * SPEED;
     while (left_ > 0) {
       const next = Math.floor(t.d) + 1, go = Math.min(left_, next - t.d);
@@ -577,14 +558,14 @@ function draw() {
 
 function buildSlots() {
   $('slots').style.gridTemplateColumns = `repeat(${slots.length},1fr)`;
-  $('slots').innerHTML = slots.map((_, i) => `<button data-s="${i}"><svg viewBox="0 0 60 60"><path class="tr" d="M2 53h56M8 48v10M22 48v10M38 48v10M52 48v10"/><g class="v"><path class="y" d="M7 16h46l-6 28H13z"/><circle cx="19" cy="47" r="6"/><circle cx="41" cy="47" r="6"/></g></svg><b hidden></b></button>`).join('');
+  $('slots').innerHTML = slots.map((_, i) => `<div data-s="${i}"><svg viewBox="0 0 60 60"><path class="tr" d="M2 53h56M8 48v10M22 48v10M38 48v10M52 48v10"/><g class="v"><path class="y" d="M7 16h46l-6 28H13z"/><circle cx="19" cy="47" r="6"/><circle cx="41" cy="47" r="6"/></g></svg><b hidden></b></div>`).join('');
 }
 function renderSlots() {
   if ($('slots').children.length !== slots.length) buildSlots();
   slots.forEach((b, i) => {
-    const el = $('slots').children[i], tag = el.lastElementChild, go = !!b && b.home && !ended && Engine.nearest(G, b.c) >= 0;
-    el.classList.toggle('go', go); el.classList.toggle('out', !!b && !b.home); el.classList.toggle('vide', !b);
-    el.setAttribute('aria-label', !b ? `Quai ${i + 1} libre` : `Quai ${i + 1}, train ${COLORS[L.pal[b.c]][1]}, encore ${b.n} blocs à charger${go ? ', à relancer' : ''}`);
+    const el = $('slots').children[i], tag = el.lastElementChild;
+    el.classList.toggle('out', !!b && !b.home); el.classList.toggle('vide', !b);
+    el.setAttribute('aria-label', !b ? `Quai ${i + 1} libre` : `Quai ${i + 1}, train ${COLORS[L.pal[b.c]][1]}, encore ${b.n} blocs à charger`);
     tag.hidden = !b || !b.home; if (b) { el.style.setProperty('--c', hex[b.c]); tag.style.color = onCol(hex[b.c]); if (tag.textContent !== String(b.n)) tag.textContent = b.n; }
   });
   dirtySlots = false;
@@ -631,11 +612,8 @@ function frame(now) {
     if (trains.length || bits.length || swaps.length || dirty) { T += dt * v; dirty = false; step(dt * v); draw(); }
     if (dirtySlots) renderSlots();
     if (!ended) {
-      const noMore = G.ptr.every((p, i) => p >= G.cols[i].length); // plus de train à envoyer : plus de décision, tout se termine seul
-      if (noMore && G.left && G.parked.length) lastLaps();
-      const wait = (opt.auto || demo) && G.left ? chain() : false;
       if (!trains.length && !bits.length && !swaps.length && (!G.left || Engine.lost(G))) finish();
-      else if (demo && G.left && !wait && trains.length < 6 && G.parked.length < G.places) play(+L.sol[demo.i++], true);
+      else if (demo && G.left && trains.length < 6 && G.parked.length < G.places) play(+L.sol[demo.i++], true);
     }
   }
   requestAnimationFrame(frame);
@@ -648,8 +626,7 @@ const press = (id, sel, act) => {
   $(id).addEventListener('click', e => { const b = e.detail === 0 && e.target.closest(sel); if (b) act(b); });
 };
 press('cols', '[data-c]', b => { if (!play(+b.dataset.c)) nope(b); });
-press('slots', '[data-s]', b => { if (!demo) relaunch(+b.dataset.s); });
-addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT' && $('menu').hidden && /^[1-4]$/.test(e.key) && +e.key <= G.cols.length) play(+e.key - 1); });
+addEventListener('keydown', e => { if ($('menu').hidden && /^[1-4]$/.test(e.key) && +e.key <= G.cols.length) play(+e.key - 1); });
 $('end').addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return;
   if (b.dataset.a === 'next') start(+b.dataset.l);
@@ -662,8 +639,6 @@ const showSpeed = () => $('bSpeed').textContent = '×' + opt.speed;
 $('bSpeed').onclick = () => { opt.speed = opt.speed % 3 + 1; save('reglages', opt); showSpeed(); };
 const showSound = () => { $('bSound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="${opt.sound ? 'M17 9c1.500 1.800 1.500 4.200 0 6M19.500 6.500c3 3.500 3 7.500 0 11' : 'M17 9.500l5 5M22 9.500l-5 5'}"/></svg>`; $('bSound').setAttribute('aria-pressed', opt.sound); };
 $('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); showSound(); beep(500, .1); };
-$('oAuto').checked = opt.auto;
-$('oAuto').onchange = e => { opt.auto = e.target.checked; save('reglages', opt); };
 $('bMenu').onclick = () => {
   $('list').innerHTML = LEVELS.map((l, i) => `<button data-l="${i}" ${i === li ? 'aria-current="true"' : ''}><canvas width="${l.rows[0].length}" height="${l.rows.length}"></canvas><span>${i + 1}. ${l.name}${done[l.name] ? CHECK : ''}</span></button>`).join('');
   [...$('list').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'); LEVELS[i].rows.forEach((r, y) => [...r].forEach((ch, k) => { x.fillStyle = COLORS[ch][0]; x.fillRect(k, y, 1, 1); })); });
