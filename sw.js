@@ -1,0 +1,49 @@
+// Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
+const VERSION = '9c5e0721f889', FICHIERS = {
+ "canons.html": "sha256-2eiKY/acTBSo5nygAt7qCrvgKkk52Gg8zyNIZZodp2c=",
+ "entrepot.html": "sha256-edvfyKsz658YkhaN4l+eSNfQhgDNyBCVhlxClVHGfEI=",
+ "ferme.html": "sha256-SrjsrGMPowEGA8BjZeEgRwYSOx8pP+25Mt5/kKsGFN8=",
+ "fourmis.html": "sha256-mxyNlqQogktTffXHBqJ0/Ww9/qP6Lru5BN96mDlyE4w=",
+ "icone-180.png": "",
+ "icone-192.png": "",
+ "icone-512.png": "",
+ "index.html": "sha256-zxqWk8rw7FptNLIJiLqcQKVyS18ylOOHswCRKXlrj9s=",
+ "mailles.html": "sha256-RZyPTk0OwgoJYsj4ePV5mCIYgHCczYjQ0S2z/+Kqkzs=",
+ "manifest.webmanifest": "sha256-aYIcK1yoEjMUZKCMB2DnM0FRFKm8nXK06Lm6nIOu5V8=",
+ "mine.html": "sha256-vJT746Ah8WFKxctqMb+nPyxztUydxBBoJktsdqfhy0E=",
+ "polices.css": "sha256-Hg8U9yyKEPDaDvSbjgwH+wXB5oHQgdZ5E7aOX60Qn38=",
+ "polices/baloo2-latin-ext.woff2": "sha256-39Uu4uZ/9ZfJpHI41Zrc7isn2K35JF4tU6Rt1z25nd4=",
+ "polices/baloo2-latin.woff2": "sha256-JvtGENS8l20lhMoV5mwRRl28HyZ6ENymaPyzCA3+WcE=",
+ "polices/fredoka-latin-ext.woff2": "sha256-GKFyPIeMDYrMLkWhCP1i+7l25AgzeASvopCJgvrBPio=",
+ "polices/fredoka-latin.woff2": "sha256-mdbHjgQ3ENT4PtkHFneXmLewTraQ9z4K0OjzLR8OmMI=",
+ "polices/lilitaone-latin-ext.woff2": "sha256-9AkD5GsEs/H0I/0UFuicF/3a9Mda/Gy0svg8Wkh6bbE=",
+ "polices/lilitaone-latin.woff2": "sha256-0lddT6NjJYCq/LzfaXiztX4US5DPW9nCyYGU8ouGlwQ=",
+ "snake.html": "sha256-YO6Hd+VcqilKCBczCDqzZX8or16P7OPMLkL8EqhYwOw=",
+ "tetris.html": "sha256-X3p+56aBT/U/9rqnenRpXDbgWTaclewkGzcs/ZJsPlg=",
+ "three.min.js": "sha256-exxddbKNneFQQuKzdPg1ZtjHFGaXr4/etFWLD7UopYU=",
+ "voitures.html": "sha256-GZbUZav5iGp1CH9qGaXRXWhnepLe+gcQfllm5K2oTys="
+};
+const CACHE = 'boite-' + VERSION;
+// Tout ou rien : chaque fichier doit avoir l'empreinte prévue, sinon l'ancienne version reste en place.
+self.addEventListener('install', e => e.waitUntil((async () => {
+  const c = await caches.open(CACHE);
+  try {
+    await Promise.all(Object.entries(FICHIERS).map(async ([f, integrity]) => {
+      const r = await fetch(new Request(f, { cache: 'reload', integrity }));
+      if (!r.ok) throw new Error(f + ' ' + r.status);
+      await c.put(f, r);
+    }));
+  } catch (err) { await caches.delete(CACHE); throw err; }
+})()));
+self.addEventListener('activate', e => e.waitUntil((async () => {
+  for (const k of await caches.keys()) if (k.startsWith('boite-') && k !== CACHE) await caches.delete(k);
+  await self.clients.claim();
+})()));
+self.addEventListener('message', e => { if (e.data === 'maj') self.skipWaiting(); });
+self.addEventListener('fetch', e => {
+  const u = new URL(e.request.url);
+  if (e.request.method !== 'GET' || u.origin !== location.origin) return;
+  const base = new URL('./', location).href, nom = u.href.split(/[?#]/)[0].replace(base, '') || 'index.html';
+  if (!(nom in FICHIERS)) return;
+  e.respondWith(caches.open(CACHE).then(c => c.match(nom)).then(r => r || fetch(e.request)));
+});

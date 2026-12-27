@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Tombe la maille</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--herbe:#17616b;--herbe2:#e0a458;--terre:#b97a3f;--terre2:#95592a;--ink:#2b1a10;--creme:#fff4d9;--rouge:#d8322b}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--terre);color:var(--creme);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#lawn{position:fixed;inset:0 0 auto;background:var(--herbe) repeating-linear-gradient(60deg,#ffffff0c 0 9px,transparent 9px 18px);border-bottom:7px solid var(--herbe2)}
+#stage{position:relative;height:100%;max-width:600px;margin:auto;display:flex;flex-direction:column;padding:0 12px}
+header{display:flex;align-items:center;gap:6px;padding:8px 0 4px;color:#fff4d9}
+h1{font-size:21px;line-height:1.05;font-weight:800;margin:0;flex:1}
+h1 small{display:block;font-size:14px;font-weight:700;margin-top:2px}
+header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 #0b3a41}
+header button{display:flex;align-items:center;justify-content:center;gap:7px;flex:none}#bHome{margin-right:6px}
+@media(max-width:560px){header span{display:none}h1{font-size:18px}h1 small{font-size:13px}}
+header button:active{transform:translateY(2px);box-shadow:0 1px 0 #0b3a41}
+header svg{width:22px;height:22px;display:block;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+#board{flex:1;min-height:150px;margin-bottom:34px}
+#slots{display:grid;gap:4px;height:74px;flex:none}
+#slots>div{position:relative}
+#slots svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#slots .w{fill:#e9bd7e}#slots .q{fill:#c48c4b}
+#slots .y{transform-origin:30px 0;transform:scaleX(var(--f,0));transition:transform .15s}
+#slots .s{stroke:#0000003d;stroke-width:2;stroke-dasharray:3 4;fill:none}#slots .on .s{animation:spin .35s linear infinite}@keyframes spin{to{stroke-dashoffset:-14}}
+#slots b{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);min-width:40px;height:32px;padding:0 5px;border-radius:12px;display:grid;place-items:center;font-size:22px;font-weight:800;line-height:1;box-shadow:inset 0 -4px 0 #0003,0 0 0 2px #2b1a1099}
+#slots b[hidden]{display:none}#slots .go{cursor:pointer}
+#slots .go b{box-shadow:inset 0 -4px 0 #0003,0 0 0 4px #fff;animation:hop .7s infinite}
+@keyframes hop{50%{transform:translate(-50%,-7px)}}
+#cols{display:grid;gap:10px;padding:17px 0 12px;height:212px;flex:none}
+.col{position:relative;display:flex;flex-direction:column;align-items:center;gap:5px;background:var(--terre2);border-radius:16px;padding:6px}
+.col button,.col i{display:flex;align-items:center;justify-content:center;gap:5px;width:100%;border-radius:12px;font-style:normal;font-weight:800;line-height:1;box-shadow:inset 0 -4px 0 #0003}
+.col button{height:58px;font-size:26px;flex:none;box-shadow:inset 0 -6px 0 #0003,0 0 0 2px #fff4d9}
+.col button:active{transform:translateY(3px)}
+.col i{width:82%;height:28px;font-size:17px;flex:none}.col i+i{width:74%}.col i+i+i{width:66%}
+.col button svg{width:26px;height:26px}
+.col small{font-size:14px;color:#ffe6bd;line-height:1}
+.no{animation:no .3s}@keyframes no{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+#layer,#cv{position:absolute;left:0;top:0;pointer-events:none}#cv{z-index:2}
+#end{position:absolute;z-index:3;left:12px;right:12px;bottom:10px;height:296px;background:var(--creme);color:var(--ink);border-radius:22px;padding:18px 20px;display:flex;flex-direction:column;justify-content:center;gap:9px;text-align:center}
+#end[hidden],#menu[hidden]{display:none}
+#end h2,#menu h2{font-size:30px;line-height:1.05;font-weight:800;margin:0}
+#end p{margin:0;text-wrap:balance}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.big{min-height:48px;padding:0 20px;border-radius:15px;background:var(--rouge);color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 0 #921a15}
+.alt{background:#ecd6a8;color:var(--ink);box-shadow:0 4px 0 #bd9f66}
+#menu{position:fixed;inset:0;z-index:5;background:var(--creme);color:var(--ink);overflow:auto;padding:18px max(16px,calc(50vw - 480px)) 40px}
+#menu .big{flex:none}#menu .top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+#opts{display:flex;flex-wrap:wrap;gap:4px 22px;margin:8px 0 16px}
+#opts label{display:flex;align-items:center;gap:9px;min-height:44px;cursor:pointer}
+#opts input{width:22px;height:22px;accent-color:var(--rouge);flex:none}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(145px,1fr));gap:14px}
+#list button{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;padding:12px 8px 9px;border-radius:16px;background:#f3dfb4;font-weight:700;line-height:1.15}
+#list button:hover{background:#ecd094}#list [aria-current]{box-shadow:inset 0 0 0 4px var(--rouge)}
+#list canvas{width:100%;height:130px;object-fit:contain;image-rendering:pixelated}
+#list span{display:flex;align-items:center;gap:6px;min-height:24px}
+#list svg{width:22px;height:22px;flex:none;fill:none;stroke:#2c7a3f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+@media(max-height:720px){#cols{height:176px;padding-top:12px}.col button{height:48px}.col i{height:23px;font-size:15px}#slots{height:60px}#slots b{height:28px;font-size:18px;bottom:15px}#end{height:246px}}
+@media(min-height:860px){#stage{max-width:760px}}
+@media(prefers-reduced-motion:reduce){#slots .go b,.no{animation:none}}
+</style></head><body>
+<div id="lawn"></div>
+<main id="stage">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button>
+<h1 id="name"></h1>
+<button id="bMenu" aria-label="Choisir une image"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg><span>Images</span></button>
+<button id="bSpeed" aria-label="Vitesse des bobines">×1</button>
+<button id="bSound" aria-label="Son"></button>
+<button id="bAgain" aria-label="Recommencer le niveau" title="Recommencer"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v5h5"/></svg></button></header>
+<div id="board"></div>
+<div id="slots"></div>
+<div id="cols"></div>
+<canvas id="layer"></canvas><canvas id="cv"></canvas>
+<section id="end" hidden></section>
+</main>
+<section id="menu" hidden>
+<div class="top"><h2>Choisis une image</h2><button class="big alt" id="bClose">Retour</button></div>
+<div id="opts"></div>
+<div id="list"></div>
+</section>
+<script>
+// Tombe la maille : règles pures. Chaque colonne tombe ; seule sa maille du bas peut être tirée.
+// Une bobine balaie le bas de l'image, de gauche à droite puis de droite à gauche, et tire les mailles de sa couleur.
+const Engine = {
+  create(level) {
+    const w = level.rows[0].length, h = level.rows.length, g = new Int8Array(w * h);
+    level.rows.forEach((r, y) => [...r].forEach((ch, x) => { g[y * w + x] = level.pal.indexOf(ch); }));
+    let id = 0;
+    const cols = level.cols.map(col => col.map(([c, n]) => ({ id: id++, c, n, total: n })));
+    return { w, h, g, low: new Int8Array(w).fill(h - 1), left: w * h, cols, ptr: cols.map(() => 0), parked: [], peak: 0, places: level.places || 5 };
+  },
+  clone(G) { return { ...G, low: G.low.slice(), ptr: G.ptr.slice(), parked: G.parked.map(b => ({ ...b })) }; },
+  bottom(G, x) { return G.low[x] < 0 ? -1 : G.g[G.low[x] * G.w + x]; },
+  // une colonne dont la maille du bas a cette couleur, ou -1
+  nearest(G, c) { for (let x = 0; x < G.w; x++) if (Engine.bottom(G, x) === c) return x; return -1; },
+  send(G, box, log) {
+    let took = 0;
+    for (let pass = 0, any = true; any && box.n > 0; pass++) {
+      any = false;
+      for (let k = 0; k < G.w && box.n > 0; k++) {
+        const x = pass % 2 ? G.w - 1 - k : k;
+        if (Engine.bottom(G, x) !== box.c) continue;
+        if (log) log.push(x);
+        G.low[x]--; G.left--; box.n--; took++; any = true;
+      }
+    }
+    return took;
+  },
+  // Partage de `rest` mailles entre les bobines d'une même couleur : on en finit le plus possible (les plus petites
+  // d'abord), puis les autres se répartissent ce qui reste, pour que toutes travaillent. Renvoie la part de chacune.
+  split(team, rest) {
+    const part = new Map(), others = [];
+    for (const b of [...team].sort((a, b) => a.n - b.n || a.id - b.id)) {
+      if (b.n > rest) { others.push(b); continue; }
+      part.set(b, b.n); rest -= b.n;
+    }
+    others.forEach((b, i) => { const k = Math.min(b.n, Math.ceil(rest / (others.length - i))); part.set(b, k); rest -= k; });
+    return part;
+  },
+  // toutes les bobines de cette couleur présentes au parking tirent ensemble
+  together(G, c, log) {
+    const team = G.parked.filter(p => p.c === c), all = { c, n: team.reduce((n, b) => n + b.n, 0) };
+    const took = Engine.send(G, all, log);
+    for (const [b, k] of Engine.split(team, took)) b.n -= k;
+    G.parked = G.parked.filter(p => p.n > 0);
+    return took;
+  },
+  front(G, col) { return G.cols[col][G.ptr[col]]; },
+  launch(G, col, log) {
+    const b = { ...Engine.front(G, col) };
+    G.ptr[col]++;
+    G.peak = Math.max(G.peak, G.parked.length + 1);
+    G.parked.push(b);
+    return { took: Engine.together(G, b.c, log), box: b };
+  },
+  relaunch(G, id, log) {
+    const b = G.parked.find(p => p.id === id);
+    return { took: Engine.together(G, b.c, log), box: b };
+  },
+  settle(G) {
+    const ids = [];
+    for (let b; (b = G.parked.find(p => Engine.nearest(G, p.c) >= 0));) { ids.push(b.id); Engine.relaunch(G, b.id); }
+    return ids;
+  },
+  lost(G) { return G.left > 0 && G.parked.length >= G.places && !G.parked.some(b => Engine.nearest(G, b.c) >= 0); },
+};
+
+const LEVELS = [
+{"name":"Fantôme","rows":["nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn","nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn","nnnnnnnnnnnnnnnwwwwwwwwwwnnnnnnnnnnnnnnn","nnnnnnnnnnnnwwwwwwwwwwwwwwwwnnnnnnnnnnnn","nnnnnnnnnnnwwwwwwwwwwwwwwwwwwnnnnnnnnnnn","nnnnnnnnnwwwwwwwwwwwwwwwwwwwwwwnnnnnnnnn","nnnnnnnnwwwwwwwwwwwwwwwwwwwwwwwwnnnnnnnn","nnnnnnnwwwwwwwwwwwwwwwwwwwwwwwwwwnnnnnnn","nnnnnnwwwwwwwwwwwwwwwwwwwwwwwwwwwwnnnnnn","nnnnnwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwnnnnn","nnnnnwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwnnnnn","nnnnwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwnnnn","nnnnwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwnnnn","nnnwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwnnn","nnvwwwwwwwwwkkwwwwwwwwwwwwkkwwwwwwwwwnnn","vvvwwwwwwwwkkkkwwwwwwwwwwkkkkwwwwwwwwnnn","vvwwwwwwwwkkkkkkwwwwwwwwkkkkkkwwwwwwwwnn","vvwwwwwwwwkkkkkkwwwwwwwwkkkkkkwwwwwwwwnn","vvwwwwwwwwkkkkkkwwwwwwwwkkkkkkwwwwwwwwnn","vvwwwwwwwwkkkkkkwwwwwwwwkkkkkkwwwwwwwwvv","vvwwwwwwwwkkkkkkwwwwwwwwkkkkkkwwwwwwwwvv","vvwwwwwwwwkkkkkkwwwwwwwwkkkkkkwwwwwwwwvv","vvwwwwwwwwwkkkkwwwwwwwwwwkkkkwwwwwwwwwvv","vvwwwwwwwwwwkkwwwwwwwwwwwwkkwwwwwwwwwwvv","vvwwwwppppwwwwwwwwwwwwwwwwwwwwppppwwwwvv","vvwwwppppppwwwwwwwkkkkwwwwwwwppppppwwwvv","vvwwwpppppwwwwwwwkkkkkkwwwwwwwpppppwwwvv","vvwwwwpppwwwwwwwkkkkkkkkwwwwwwwpppwwwwvv","vvwwwwwwwwwwwwwwkkkkkkkkwwwwwwwwwwwwwwvv","vvwwwwwwwwwwwwwwkkkrrkkkwwwwwwwwwwwwwwvv","bbwwwwwwwwwwwwwwkkrrrrkkwwwwwwwwwwwwwwvv","bbwwwwwwwwwwwwwwkrrrrrrkwwwwwwwwwwwwwwvv","bbwwwwwwwwwwwwwwkrrrrrrkwwwwwwwwwwwwwwvv","bbwwwwwwwwwwwwwwwkrrrrkwwwwwwwwwwwwwwwvv","bbwwwwwwwwwwwwwwwwkkkkwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwbb","bbwwwwwwwwbwwwwwwwwwwwwwwwwwwbwwwwwwwwbb","bbwwwwwwwwbbwwwwwwwbbwwwwwwwbbwwwwwwwwbb","bbbwwwwwwbbbwwwwwwbbbbwwwwwwbbbwwwwwwbbb","bbbbwwwwbbbbbbwwwbbbbbbwwwbbbbbbwwwwbbbb","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"pal":"nwvkprb","places":7,"cols":[[[6,34],[1,35],[1,27],[1,26],[1,34],[1,32],[1,24],[4,17],[1,34],[4,18],[1,30],[1,33],[0,18],[1,18],[0,16],[0,32],[1,21],[2,9],[6,13],[1,3],[1,11]],[[6,18],[1,38],[1,38],[6,22],[6,20],[1,23],[1,20],[3,23],[3,17],[1,34],[3,18],[1,18],[1,33],[1,39],[0,23],[1,28],[0,19],[0,21],[0,39],[3,6],[0,5]],[[6,21],[6,22],[1,27],[1,22],[1,28],[1,31],[3,22],[5,22],[3,18],[1,29],[1,29],[2,17],[1,36],[0,26],[0,26],[0,33],[1,25],[2,20],[0,4],[0,10]],[[6,32],[1,35],[1,34],[1,37],[1,21],[1,31],[1,39],[1,24],[1,39],[3,22],[3,16],[1,22],[1,18],[1,39],[1,36],[1,18],[1,22],[2,16],[4,1],[1,3]]],"sol":"0303330020002222223333131113211112220011000001111111333331313010000022301332222222"},
+{"name":"Koala","rows":["yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyttttttyyyyyyyyyyyyyyyyyyyyyyyyyyttttttyyyyyy","yyyyttttttttttyyyyyyyyyyyyyyyyyyyyyyttttttttttyyyy","yyyttttttttttttyyyyyyyyyyyyyyyyyyyyttttttttttttyyy","yyttttttttttttttyyyyttttttttttyyyyttttttttttttttyy","yytttttppppttttttttttttttttttttttttttttpppptttttyy","ytttttpppppppttttttttttttttttttttttttpppppppttttty","yttttppppppppttttttttttttttttttttttttpppppppptttty","ttttppppppppttttttttttttttttttttttttttpppppppptttt","ttttpppppppttttttttttttttttttttttttttttppppppptttt","ttttppppppttttttttttttttttttttttttttttttpppppptttt","ttttppppppttttttttttttttttttttttttttttttpppppptttt","ttttpppppttttttttttttttttttttttttttttttttppppptttt","ttttppppttttttttttttttttttttttttttttttttttpppptttt","lttttpppttttttttttttttttttttttttttttttttttpppttttl","ltttttpttttttttttttttttttttttttttttttttttttptttttl","llttttttttttttkwwkttttttttttttttkwwkttttttttttttll","llttttttttttttkwwkttttttkkttttttkwwkttttttttttttll","lllttttttttttkkkkkktttkkkkkktttkkkkkkttttttttttlll","lllltttttttttkkkkkktttkkkkkktttkkkkkktttttttttllll","llllllttttttttkkkktttkkkkkkkktttkkkkttttttttllllll","llllllttttttttkkkktttkkkkkkkktttkkkkttttttttllllll","llllllttttttttttttttkkkkkkkkkkttttttttttttttllllll","llllllttttttttttttttkkkkkkkkkkttttttttttttttllllll","llllllttttttttttttttkkkkkkkkkkttttttttttttttllllll","llllllttttttttttttttkkkkkkkkkkttttttttttttttllllll","llllllttttppppptttttkkkkkkkkkktttttpppppttttllllll","eeeellttttpppppptttttkkkkkkkktttttpppppptttteeeeee","eeeeelltttpppppptttttkkkkkkkktttttppppppttteeeeeee","eeeeeelttttpppptttttttkkkkkktttttttpppptttteeeeeee","eeeeeeettttttttttttttttkkkktttttttttttttttteeeeeee","eeeeeeeetttttttttttttttttttttttttttttttttteeeeeeee","eeeeeeeetttttttttttttkkkkkkkkttttttttttttteeeeeeee","eeeeeeeeettttttttttttkkkkkkkktttttttttttteeeeeeeee","eeeeeeeeeettttttttttttwwwwwwtttttttttttteeeeeeeeee","eeeeeeeeeettttttttwwwwwwwwwwwwwwtttttttteeeeeeeeee","eeeeeeeeeeetttttwwwwwwwwwwwwwwwwwwttttteeeeeeeeeee","eeeeeeeeeeeettttwwwwwwwwwwwwwwwwwwtttteeeeeeeeeeee","eeeeeeeeeeeeeetwwwwwwwwwwwwwwwwwwwwteeeeeeeeeeeeee","eeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeee","eeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeewwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"],"pal":"ytplkwe","places":7,"cols":[[[6,30],[6,37],[5,20],[5,16],[6,40],[1,34],[4,20],[1,18],[4,32],[4,33],[1,19],[1,18],[2,21],[4,19],[1,25],[1,17],[1,18],[1,20],[2,18],[1,24],[0,21],[4,10],[0,15],[1,6]],[[5,24],[5,40],[6,30],[5,17],[1,32],[1,40],[1,21],[4,16],[6,21],[3,33],[1,32],[2,17],[1,39],[1,21],[2,18],[1,19],[0,23],[1,16],[1,38],[1,39],[2,19],[0,35],[1,26],[3,1]],[[6,31],[6,24],[6,22],[1,19],[6,22],[6,22],[5,17],[4,22],[1,29],[3,20],[1,32],[1,30],[1,34],[1,23],[1,33],[1,21],[4,18],[1,20],[2,18],[0,17],[0,20],[0,19],[0,16],[1,9]],[[6,22],[6,27],[6,40],[6,22],[1,16],[1,25],[2,33],[1,16],[6,17],[3,38],[1,26],[3,23],[1,27],[0,18],[0,21],[1,36],[1,40],[2,16],[1,36],[1,20],[1,17],[1,13],[5,6],[0,9]]],"sol":"200111223333022211112333330030311113322022222220000000000000110111222300011111111222223333333333"},
+{"name":"Cochon","rows":["ssssssssssssssssssssssssssssssssssssssssssssssss","ssssssssssssssssssssssssssssssssssssssssssssssss","sssrssssssssssssssssssssssssssssssssssssssssrsss","sssrrrssssssssssssssssssssssssssssssssssssrrrsss","sssrrrrrrssssssssssssssssssssssssssssssrrrrrrsss","sssrrrrrrrrsssssssssppppppppsssssssssrrrrrrrrsss","sssrrrrrrrrrrsssppppppppppppppppsssrrrrrrrrrrsss","ssssrrrrrrrrrpppppppppppppppppppppprrrrrrrrrssss","ssssrrrrrrrpppppppppppppppppppppppppprrrrrrrssss","ssssrrrrrpppppppppppppppppppppppppppppprrrrrssss","ssssrrrrpppppppppppppppppppppppppppppppprrrrssss","ssssrrrpppppppppppppppppppppppppppppppppprrrssss","ssssrrpppppppppppppppppppppppppppppppppppprrssss","sssyrpppppppppppppppppppppppppppppppppppppprssss","yyyyppppppppppppppppppppppppppppppppppppppppssyy","yyyppppppppppwwppppppppppppppppppwwppppppppppyyy","yyyppppppppwwwwwppppppppppppppppwwwwwppppppppyyy","yypppppppppwwwkwwppppppppppppppwwkwwwpppppppppyy","yyppppppppwwwkkkwppppppppppppppwkkkwwwppppppppyy","ypppppppppwwwkkkwppppppppppppppwkkkwwwpppppppppy","yppppppppppwwkkkwppppppppppppppwkkkwwppppppppppy","yppppppppppwwwkkwppppppppppppppwkkwwwppppppppppy","ypppppppppppwwwppppppppppppppppppwwwpppppppppppy","ppppppppppppppppppppffffffffpppppppppppppppppppp","ppppppppppppppppppffffffffffffpppppppppppppppppp","ppppppppppppppppffffffffffffffffpppppppppppppppp","pppppppppppppppffffffffffffffffffppppppppppppppp","yppppppppppppppffffrrffffffrrffffppppppppppppppy","ypppprrrrpppppffffrrrrffffrrrrffffppppprrrrppppy","gppprrrrrrppppffffrrrrffffrrrrffffpppprrrrrrpppg","gppprrrrrrppppffffrrrrffffrrrrffffpppprrrrrrpppg","ggppprrrrpppppffffrrrrffffrrrrffffppppprrrrpppgg","ggpppppppppppppffffrrffffffrrffffpppppppppppppgg","gggppppppppppppffffffffffffffffffppppppppppppggg","gggpppppppppppppffffffffffffffffpppppppppppppggg","ggggppppppppppppppffffffffffffppppppppppppppgggg","gggggpppppppppppppppffffffffpppppppppppppppggggg","gggggppppppppppppppppppppppppppppppppppppppggggg","ggggggppppppppppppppppppppppppppppppppppppgggggg","ggggggggpppppppppprrrrrrrrrrrrppppppppppgggggggg","gggggggggppppppppprrrrrrrrrrrrpppppppppggggggggg","ggggggggggppppppppppppppppppppppppppppgggggggggg","ggggggggggggppppppppppppppppppppppppgggggggggggg","ggggggggggggggppppppppppppppppppppgggggggggggggg","ggggggggggggggggggppppppppppppgggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggggggggg"],"pal":"srpywkfg","places":7,"cols":[[[7,39],[2,31],[2,28],[7,19],[2,29],[2,35],[6,18],[4,25],[1,30],[2,30],[4,19],[2,28],[1,17],[6,21],[1,22],[2,35],[2,26],[2,24],[0,20],[3,14],[1,11],[0,26],[3,7]],[[7,27],[2,33],[2,39],[2,17],[2,26],[6,38],[2,38],[1,39],[2,20],[6,21],[2,37],[0,18],[1,25],[2,24],[0,28],[6,19],[2,36],[2,26],[2,22],[2,21],[0,22],[2,21],[0,4]],[[7,31],[7,20],[2,20],[7,16],[2,22],[2,27],[2,32],[2,37],[5,15],[2,35],[6,18],[6,32],[1,26],[0,28],[0,20],[0,17],[0,17],[7,10],[0,26],[3,18],[5,9],[2,32],[0,21]],[[7,32],[7,38],[2,32],[7,34],[7,36],[2,30],[2,31],[2,21],[2,32],[2,35],[1,16],[1,15],[1,21],[2,37],[6,17],[2,25],[2,22],[2,16],[0,31],[0,11],[4,16],[0,24]]],"sol":"0333330233011133322000000012111122221113333131300000200000000222222222123211111333232111321"},
+{"name":"Cœur","rows":["ssssssssssssssssssssssssssssssssssssssssssssssssss","ssssssssssssssssssssssssssssssssssssssssssssssssss","ssssssssssskkkkkkksssssssssssssskkkkkkksssssssssss","ssssssssskkkkkkkkkkkksssssssskkkkkkkkkkkksssssssss","ssssssskkkkkrrrrrkkkkksssssskkkkkrrrrrkkkkksssssss","sssssskkkkrrrrrrrrrrkkksssskkkrrrrrrrrrrkkkkssssss","ssssskkkrrrrrrrrrrrrrkkksskkkrrrrrrrrrrrrrkkksssss","sssskkkrrrrrrrrrrrrrrrkkkkkkrrrrrrrrrrrrrrrkkkssss","sssskkrrrrrrrrrrrrrrrrrkkkkrrrrrrrrrrrrrrrrrkkssss","ssskkkrrrwwwwwrrrrrrrrrrkkrrrrrrrpppwwwwwrrrkkksss","ssskkrrrwwwwwwrrrrrrrrrrkkrrrrrrppppwwwwwwrrrkksss","sskkkrrrwwwwwwwrrrrrrrrrrrrrrrrppppwwwwwwwrrrkkkss","sskkrrrrwwwwwwwrrrrrrrrrrrrrrrpppppwwwwwwwrrrrkkss","sskkrrrrwwwwwwrrrrrrrrrrrrrrrrppppppwwwwwwrrrrkktt","ttkkrrrrrwwwwrrrrrrrrrrrrrrrrppppppppwwwwpprrrkktt","ttkkrrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppprrrkktt","ttkkrrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppprrrkktt","ttkkkrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppprrkkktt","tttkkrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppprrkkttt","tttkkrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppppprrkkttt","tttkkkrrrrrrrrrrrrrrrrrrrrrrrrpppppppppppprrkkkttt","ttttkkkrrrrrrrrrrrrrrrrrrrrrrrpppppppppppprkkktttt","tttttkkkrrrrrrrrrrrrrrrrrrrrrrrpppppppppprkkkttttt","ttttttkkkrrrrrrrrrrrrrrrrrrrrrrrpppppppprkkktttttt","tttttttkkkrrrrrrrrrrrrrrrrrrrrrrrpppppprkkkttttttt","ttttttttkkkrrrrrrrrrrrrrrrrrrrrrrrrrrrrkkktttttttt","tttttttttkkkrrrrrrrrrrrrrrrrrrrrrrrrrrkkkttttttttt","ttttttttttkkrrrrrrrrrrrrrrrrrrrrrrrrrrkktttttttttt","aatttttttttkkrrrrrrrrrrrrrrrrrrrrrrrrkktttttttaatt","aaaattttttttkkrrrrrrrrrrrrrrrrrrrrrrkktttttaaaaaaa","aaaaaattttttkkkrrrrrrrrrrrrrrrrrrrrkkkttttaaaaaaaa","aaaaaaattttttkkkrrrrrrrrrrrrrrrrrrkkktttaaaaaaaaaa","aaaaaaaattttttkkkrrrrrrrrrrrrrrrrkkktttaaaaaaaaaaa","aaaaaaaaaattttakkkrrrrrrrrrrrrrrkkkttaaaaaaaaaaaaa","aaaaaaaaaaaaaaaakkkrrrrrrrrrrrrkkkaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaakkrrrrrrrrrrrrkkaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaakkrrrrrrrrrrkkaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaakkrrrrrrrrkkaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaakkkrrrrrrkkkaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaakkkrrrrkkkaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaakkkrrkkkaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaakkkkkkaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaakkkkaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaakkaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"pal":"skrwpta","places":7,"cols":[[[6,20],[6,20],[6,36],[6,35],[2,15],[2,20],[2,39],[6,36],[2,35],[6,26],[3,18],[0,24],[1,32],[2,15],[2,27],[0,20],[2,24],[1,38],[4,17],[0,33],[0,16],[1,12],[0,12],[1,7],[1,2]],[[6,39],[6,38],[6,16],[6,39],[5,27],[6,35],[1,21],[2,32],[6,36],[2,34],[2,18],[2,23],[2,27],[5,33],[1,36],[4,36],[4,33],[2,21],[3,28],[1,13],[0,36],[1,6],[5,11],[2,5]],[[6,15],[6,21],[2,21],[2,20],[2,39],[6,15],[6,21],[6,39],[5,37],[1,16],[2,39],[4,31],[4,16],[5,37],[0,34],[0,23],[2,27],[4,15],[2,21],[5,11],[2,21],[6,3],[0,11],[4,2]],[[6,15],[6,15],[1,21],[6,36],[1,27],[6,31],[2,39],[5,25],[2,30],[5,18],[1,38],[2,24],[2,16],[2,36],[3,15],[2,34],[2,37],[1,15],[0,18],[3,9],[0,19],[2,7],[2,16],[0,2]]],"sol":"1100001122333311333222000000331111111113333322220000010011333100000002222222222222220111113333333"},
+{"name":"Dinosaure","rows":["fffffffggggggggffffoofffffffffffffffffffffffffffffffff","ffffggggggggggggggfoofffffffffffffffffffffffffffffffff","fffgggggggggggggggooooffffffffffffffffffffffffffffffff","ffggggggggggggggggooooffffffffffffffffffffffffffffffff","fgggggwwwwgggggggoooooffffffffffffffffffffffffffffffff","gggggwwwwwgggggggoooooofffffffffffffffffffffffffffffff","gggggwkkwwggggggooooooofffffffffffffffffffffffffffffff","ggggggkkwwgggggggggoooooffffffffffffffffffffffffffffff","gggggggwwgggggggggggggfffoofffffffffffffffffffffffffff","ggggggggggggggggggggggfffooffffffoofffffffffffffffffff","gggggggggggggggggggggggfoooofffffoofffffffffffffffffff","fggggggggggggggggggggggfooooffffooofffffffffffffffffff","ddddddddgggggggggggggggoooooffffoooofffffffffffffyyfff","ddddddddgggggggggggggggooooooyfoooooffffffffffyyyyyyyf","yyyyggggggggggggggggggoooooooggooooooffffooffyyyyyyyyy","yyyyyggggggggggggggggggggooooooooooooffffooyyyyyyyyyyy","yyyyyyyyygggggggggggggggggggggggooooofffooooyyyyyyyyyy","yyyyyyyyyyyygggggggggggggggggggggggggggfooooyyyyyyyyyy","yyyyyyyyyyyyggggggddgggggggggggggggggggoooooyyyyyyyyyy","yyyyyyyyyyyyggggggddgggggggggggggggggggooooooyyyyyyyyy","yyyyyyyyyyyyggggggggggggggddggggggggggoooooooyyooyyyyy","yyyyyyyyyyygggggggggggggggddgggggggggggggoooooyooyyyyy","yyyyyyyyyyygggggggggggggggggggggddgggggggggyyyooooyyyy","yyyyyyyyyyggggggggggggggggggggggddggggggggggyyooooyyyy","yyyyyyyyyygggggggggggllllllggggggggggggggggggoooooyyyy","yyyyyyyyyyggggggggllllllllllllgggggggggggggggooooooyyy","yyyyyyyyyyggggggllllllllllllllllggggggggggggoooooooyyy","sssyyyyyyygggggllllllllllllllllllggggggggggggggoooooyy","sssssyyyyygggglllllllllllllllllllgggddgggggggggggggyyy","ssssssyyyyggggllllllllllllllllllllggddgggggggggggggggy","sssssssyyyygggllllllllllllllllllllgggggggggggggggggggg","sssssssssyyyggllllllllllllllllllllgggggggggggggggggggg","sssssssssssygggllllllllllllllllllggggggggggggggggggggg","sssssssssssssgglllllllllllllllllgggggggggggggggggggggg","sssssssssssssssggllllllllllllllggggggggggggggggggggggg","ssssssssssssssssggglllllllllggggggggggggssssssssssssss","ssssssssssssssssggggggggggggggggggggggggssssssssssssss","ssssssssssssssssggggggggggggggggggggggggssssssssssssss","ssssssssssssssssggggggggssssssssggggggggssssssssssssss","ssssssssssssssssggggggggssssssssggggggggssssssssssssss","ssssssssssssssssggggggggssssssssggggggggssssssssssssss","ssssssssssssssssggggggggssssssssggggggggssssssssssssss","ssssssssssssssssddddddddssssssssddddddddssssssssssssss","ssssssssssssssssddddddddssssssssddddddddssssssssssssss"],"pal":"fgowkdyls","places":7,"cols":[[[5,31],[1,27],[1,17],[1,35],[8,19],[7,30],[8,23],[1,25],[8,36],[1,33],[2,32],[1,37],[1,27],[7,16],[1,33],[6,23],[1,15],[1,23],[0,20],[0,14],[6,35],[1,21],[0,16],[0,17],[4,4],[0,3]],[[8,29],[8,34],[1,27],[7,39],[8,34],[8,28],[1,21],[1,25],[6,19],[2,27],[0,29],[1,24],[1,17],[1,28],[1,27],[2,16],[6,17],[0,39],[6,30],[1,28],[0,21],[3,10],[0,19],[1,11],[5,4],[1,11]],[[1,38],[8,39],[8,35],[8,24],[1,28],[7,30],[1,36],[8,18],[6,20],[0,19],[0,21],[1,34],[1,15],[2,17],[1,21],[0,37],[2,20],[8,14],[0,28],[5,12],[6,29],[1,20],[2,9],[1,8],[6,13]],[[8,25],[1,34],[7,27],[7,20],[1,32],[8,29],[7,27],[1,22],[6,24],[0,20],[5,17],[2,23],[6,21],[2,15],[1,33],[0,29],[0,23],[0,23],[0,26],[6,18],[6,14],[2,15],[0,26],[1,16],[3,6]]],"sol":"022211011113332222113233330000000000032311111233112311210022222111333332023300313332222113000101220000"},
+{"name":"Abeille","rows":["eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeesseeeeeeeeeeeewweeeeeeeeeeeeeeeeee","eeeeeeeeeeesssssssseeeeeewwwwwwwweeeeeeeeeeeeeee","eeeeeeeeeesssssssssseeeewwwwwwwwwweeeeeeeeeeeeee","eeeeeeeeesssssssssssseewwwwwwwwwwwweeeeeeeeeeeee","eeeeeeeesssssssssssssswwwwwwwwwwwwwweeeeeeeeeeee","eeeekkessssssssssssssswwwwwwwwwwwwwweeeeeeeeeeee","eeeekkessssssssssssssswwwwwwwwwwwwwweeeeeeeeeeee","eeeeeekkssssssssssssswwwwwwwwwwwwwwwweeeeeeeeeee","eeeeeekkssssssssssssswwwwwwwwwwwwwwwweeeeeeeeeee","kkeeeesskkssssssssssswwwwwwwwwwwwwwwweeeeeeeeeee","kkeeeesskkssssssssssswwwwwwwwwwwwwwwweeeeeeeeeee","epkkppssssssssssssskkkyyyyywwwwwwwwwweeeeeeeeeep","ppkkppssssssssyyyykkkkyyyyyykkkkwwwwweeeeeeeeppp","pppppppsssssyyyyyykkkkyyyyyykkkkyywweeeeeeeppppp","pppppppsssyyyyyyyykkkkyyyyyykkkkyyyyeeeeeepppppp","pppppppsyyyyyyyyyykkkkyyyyyykkkkyyyykkeepppppppp","pppppppyyyyyyyyyyykkkkyyyyyykkkkyyyykkkppppppppp","ppppppyyyyyyyyyyyykkkkyyyyyykkkkyyyykkkkpppppppp","pppppyyyyyyyyyyyyykkkkyyyyyykkkkyyyykkkkyppppppp","ppppyyyyyyyyyyyyyykkkkyyyyyykkkkyyyykkkkyypppppp","ppppyyywwwwyyyyyyykkkkyyyyyykkkkyyyykkkkyypppppp","pppyyywwwwwwyyyyyykkkkyyyyyykkkkyyyykkkkyyyppppp","pppyyywwwwwwyyyyyykkkkyyyyyykkkkyyyykkkkyykppppp","ppyyyywwkkwwyyyyyykkkkyyyyyykkkkyyyykkkkyykkkppp","ppyyyywwkkwwyyyyyykkkkyyyyyykkkkyyyykkkkyykkkkpp","ppyyyyywwwwyyyyyyykkkkyyyyyykkkkyyyykkkkyykkkkkk","ggyyyyyywwyyyyyyyykkkkyyyyyykkkkyyyykkkkyykkkkkk","ggkkkkyyyyyyyyyyyykkkkyyyyyykkkkyyyykkkkyykkkkgg","ggkkkkyyyyyyyyyyyykkkkyyyyyykkkkyyyykkkkyykkkggg","gggyyyyyyoooyyyyyykkkkyyyyyykkkkyyyykkkkyykggggg","gggyyyyooooooyyyyykkkkyyyyyykkkkyyyykkkkyyyggggg","ggggyyyooooooyyyyykkkkyyyyyykkkkyyyykkkkyygggggg","ggggyyyyoooooyyyyykkkkyyyyyykkkkyyyykkkkyygggggg","gggggyyyyyyyyyyyyykkkkyyyyyykkkkyyyykkkkyggggggg","ggggggyyyyyyyyyyyykkkkyyyyyykkkkyyyykkkkgggggggg","gggggggyyyyyyyyyyykkkkyyyyyykkkkyyyykkkggggggggg","ggggggggyyyyyyyyyykkkkyyyyyykkkkyyyykkgggggggggg","ggggggggggyyyyyyyykkkkyyyyyykkkkyyyygggggggggggg","ggggggggggggyyyyyykkkkyyyyyykkkkyygggggggggggggg","ggggggggggggggyyyykkkkyyyyyykkkkgggggggggggggggg","gggggggggggggggggggkkkyyyyyggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggggggggg"],"pal":"eswkpygo","places":7,"cols":[[[6,24],[6,32],[6,17],[3,15],[6,18],[6,34],[6,18],[3,30],[0,18],[3,30],[4,37],[0,32],[5,33],[5,30],[4,18],[4,19],[0,20],[2,18],[1,22],[1,15],[5,13],[0,14],[2,8],[3,6]],[[6,22],[5,19],[6,24],[6,25],[6,34],[3,28],[3,24],[3,37],[5,17],[4,16],[3,38],[5,26],[2,29],[0,22],[5,16],[5,22],[5,37],[5,20],[1,24],[2,17],[0,14],[0,22],[0,7],[1,4]],[[3,33],[5,31],[3,31],[5,18],[3,16],[5,32],[4,25],[5,17],[3,15],[5,35],[2,18],[5,17],[5,37],[0,26],[0,23],[0,31],[0,23],[5,29],[1,34],[0,15],[2,26],[2,14],[0,14],[1,11]],[[3,37],[6,20],[6,24],[1,17],[5,38],[6,29],[4,18],[7,20],[0,14],[5,36],[3,18],[2,17],[1,14],[2,16],[0,26],[5,27],[5,38],[3,14],[0,15],[2,22],[0,22],[1,17],[4,7],[0,18]]],"sol":"003221233111111120133322000002323221111122211111000120000020010133333333313222331002333000222223"},
+{"name":"Citrouille","rows":["vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvddddddddvvvvvvvvvvvvvvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvdddddddvvvvvvvvvvvvvvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvdddddddvvvvvvvvvvvvvvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvdddddddvvvggggggggvvvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvvddddddvggggggggggggvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvvddddddggggggggggggggvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvvvdddddggggggggggggggvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvvvddddddggggggggggggvvvvvvvvv","vvvvvvvvvvvvvvvvvvvvvvvyyyyvvvvggggggggvvvvvvvvvvv","vvvvvvvoooovvvvoooovvvyyyyyyvvvoooovvvvoooovvvvvvv","vvvvvvoooooooooooooooyyyyyyyyooooooooooooooovvvvvv","vvvnnoooooooooooooooyyyyyyyyyyooooooooooooooovvvnn","nnnnoooooooooooooooyyyyyyyyyyyyooooooooooooooonnnn","nnnooooooooooooooooyyyyyyyyyyyyoooooooooooooooonnn","nnoooooooooooooooooyyyyyyyyyyyyooooooooooooooooonn","nnooooooooooooooooyyyyyyyyyyyyyyoooooooooooooooonn","nnooooooooooookkooyyyyyyyyyyyyyyookkoooooooooooonn","noooooooooooookkkoyyyyyyyyyyyyyyokkkooooooooooooon","nooooooooooookkkkyyyyyyyyyyyyyyyykkkkoooooooooooon","nooooooooooookkkkkyyyyyyyyyyyyyykkkkkoooooooooooon","noooooooooookkkkkkkyyyyyyyyyyyykkkkkkkooooooooooon","oooooooooookkkkkkkkyyyyyyyyyyyykkkkkkkkooooooooooo","oooooooooookkkkkkkkkyyyyyyyyyykkkkkkkkkooooooooooo","ooooooooookkkkkkkkkkyyyyyyyyyykkkkkkkkkkoooooooooo","oooooooooooooooooyyyyyyyyyyyyyyyyooooooooooooooooo","oooooooooooooooooyyyyyyyyyyyyyyyyooooooooooooooooo","oooooooooooooooooyyyyyyyyyyyyyyyyooooooooooooooooo","oooooooooooooooooooyyyyyyyyyyooooooooooooooooooooo","oooooooooooooooooooyyyyyyyyyyooooooooooooooooooooo","oooooooookkkkkkooookkkkkkkkkkooookkkkkkkkooooooooo","oooooooookkkkkkooookkkkkkkkkkooookkkkkkkkooooooooo","aoooooooookkkkkkkkkkkkkkkkkkkkkkkkkkkkkkoooooooooa","aooooooooookkkkkkkkkkkkkkkkkkkkkkkkkkkkooooooooooa","aoooooooooookkkkkkkkkkkkkkkkkkkkkkkkkkoooooooooooa","aooooooooooookkkkkkkkkkkkkkkkkkkkkkkkooooooooooooa","aaoooooooooookkkkkkkkooooookkkkkkkkkkoooooooooooaa","aaooooooooooookkkkkkkooooookkkkkkkkkooooooooooooaa","aaoooooooooooookkkkkkooooookkkkkkkkoooooooooooooaa","aaaoooooooooooookkkkkooooookkkkkkkoooooooooooooaaa","aaaaoooooooooooooooyyyyyyyyyyyyoooooooooooooooaaaa","aaaaaoooooooooooooooyyyyyyyyyyoooooooooooooooaaaaa","aaaaaaoooooooooooooooyyyyyyyyoooooooooooooooaaaaaa","aaaaaaaooooaaaaooooaaayyyyyyaaaooooaaaaooooaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"pal":"vdgyonka","places":7,"cols":[[[3,18],[7,36],[6,28],[4,23],[4,31],[6,19],[3,35],[6,27],[4,26],[6,27],[4,24],[6,16],[4,31],[6,19],[4,25],[0,16],[2,17],[0,22],[0,36],[1,16],[0,17],[4,14],[0,15],[4,21],[0,13],[0,20]],[[4,20],[7,30],[7,14],[4,36],[4,37],[3,19],[7,16],[4,24],[3,35],[6,19],[4,35],[3,33],[0,17],[4,35],[4,27],[0,29],[0,21],[2,21],[0,33],[5,13],[0,21],[0,35],[7,10],[0,2],[2,10],[0,7]],[[4,22],[7,28],[3,15],[4,22],[6,38],[3,30],[3,32],[4,25],[3,27],[4,17],[3,14],[4,36],[6,20],[4,38],[4,15],[4,26],[0,20],[4,20],[0,20],[4,19],[0,24],[3,12],[1,18],[0,11],[5,8],[4,23]],[[6,24],[7,33],[4,23],[7,17],[3,14],[6,18],[4,32],[6,35],[6,18],[4,37],[4,33],[1,18],[0,35],[0,18],[4,29],[4,29],[4,28],[4,38],[0,23],[0,17],[2,20],[4,17],[5,17],[4,2],[6,4]]],"sol":"0000001122111133331100000000000001112220331322222322002222222233323202022211100111133331311131113333333"},
+{"name":"Chaussette","rows":["ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","ssssssssssswwwwwwwwwwwwwwwwwwwwwwwwwwss","sssssssssssssrrrrrrrrrrrrrrrrrrrrrrssss","sssssssssssssrrrrrrrrrrrrrrrrrrrrrrssss","sssssssssssssrrrrrrrrrrrrrrrrrrrrrrssss","sssssssssssssrrrrrrrrrrrrrrrrrrrrrrssss","sssssssssssssyyyyyyyyyyyyyyyyyyyyyyssss","sssssssssssssyyyyyyyyyyyyyyyyyyyyyyssss","sssssssssssssyyyyyyyyyyyyyyyyyyyyyyssss","snnnnnsssssssyyyyyyyyyyyyyyyyyyyyyyssss","nnnnnnnnsssssggggggggggggggggggggggssss","nnnnnnnnnssssggggggggggggggggggggggssss","nnnnnnnnnnsssrrrrrrrrrrrrrrrrrrrrrrssss","nnnnnnnnnnnssrrrrrrrrrrrrrrrrrrrrrrssss","nnnnnnnnnnnnnyyyyyyyyyyyyyyyyyyyyyynnnn","nnnnnnnnnnnnnyyyyyyyyyyyyyyyyyyyyyynnnn","nnnnnnnnnnnnnyyyyyyyyyyyyyyyyyyyyyynnnn","nnnnnnnnnnnnnyyyyyyyyyyyyyyyyyyyyyynnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrnnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrnnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrnnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrrnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrrnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrrnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrrrgnnn","nnnnnnnnnnnnnrrrrrrrrrrrrrrrrrrrrgggnnn","bbbnnnnnnnnnnrrrrrrrrrrrrrrrrrrrggggnnn","bbbbbnnnnnnnnrrrrrrrrrrrrrrrrrggggggnnn","bbbbbbnnnnnnnnrrrrrrrrrrrrrrrgggggggnnn","bbbbbbbnnnnrrrrrrrrrrrrrrrrrrgggggggnnn","bbbbbbrrrrrrrrrrrrrrrrrrrrrrrrggggggnbb","bbbbrggggggrrrrrrrrrrrrrrrrrrrrrggggbbb","bbbggggggggggrrrrrrrrrrrrrrrrrrrrgggbbb","bbbgggggggggggrrrrrrrrrrrrrrrrrrrrrgbbb","bbbggggggggggggrrrrrrrrrrrrrrrrrrrrbbbb","bbggggggggggggggrrrrrrrrrrrrrrrrrrbbbbb","bbggggggggggggggrrrrrrrrrrrrrrrrrbbbbbb","bbggggggggggggggrrrrrrrrrrrrrrrrbbbbbbb","bbbgggggggggggggrrrrrrrrrrrrrrrrbbbbbbb","bbbbggggggggggggrrrrrrrrrrrrrrrbbbbbbbb","bbbbbgggggggggggrrrrrrrrrrrrrrbbbbbbbbb","bbbbbbgggggggggrrrrrrrrrrrrrrbbbbbbbbbb","bbbbbbbgggggggrrrrrrrrrrrrrrbbbbbbbbbbb","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"],"pal":"swryngb","places":6,"cols":[[[6,21],[6,26],[2,20],[6,27],[6,19],[2,16],[4,23],[4,20],[4,30],[4,26],[4,28],[4,30],[3,27],[2,24],[5,14],[2,14],[2,20],[3,16],[1,29],[1,33],[2,20],[1,16]],[[6,18],[6,15],[2,30],[5,36],[6,24],[2,14],[5,36],[2,33],[2,37],[6,18],[2,22],[0,37],[3,19],[4,21],[3,18],[0,37],[0,23],[2,24],[3,16],[5,12],[1,16],[0,10]],[[6,27],[2,23],[5,37],[2,21],[2,22],[2,18],[2,21],[5,14],[2,30],[2,24],[4,22],[0,23],[2,37],[4,17],[3,27],[0,20],[0,18],[1,26],[3,20],[1,17],[1,25]],[[5,35],[6,18],[2,32],[6,14],[2,27],[2,15],[4,15],[5,17],[4,29],[0,28],[0,17],[4,24],[0,17],[3,33],[5,18],[2,33],[2,16],[0,35],[1,22],[1,24],[2,16]]],"sol":"20302222000122330111100111100010112223322201012031113332120110110000333230233323322333"},
+{"name":"Éléphant","rows":["yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyyyyyybbbbbbyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyyybbbbbbbbbbbbyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyybbbbbbbbbbbbbsssssyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyybbbbbbbbbbbbbbssssssssyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyybbbbbbbbbbbbbbsssssssssrrrrrrrrrryyyyyyyyyyyyyyyy","yyyyybbbbbbbbbbbbbssssssssssrrrrrrrrrrrrryyyyyyyyyyyyy","yyyybbbbbbbbbbbbbsssspppppssrrrrrrrrrrrrrrrryyyyyyyyyy","yyybbbbbbwwbbbbbbssssppppppsrrrrrrrrrrrrrrrrbyyyyyyyyy","yyybbbbbwwwwbbbbsssspppppppprrrrrrrrrrrrrrrrbbbyyyyyyy","yyybbbbbwwkkwbbbsssspppppppprrrrrrrrrrrrrrrrbbbbyyyyyy","yybbbbbbwwkkwbbbsssppppppppprrrrrrrrrrrrrrrrbbbbbyyyyy","bbbbbbbbwwwwbbbbssspppppppppyyyyyyyyyyyyyyyybbbbbbffyy","bbbbbbbbbwwbbbbbssspppppppppyyyyyyyyyyyyyyyybbbbbbbfff","bbbbbbbbbbbbbbbbsssppppppppppsssbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbssspppppppppssssbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbssspppppppppssssbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbssssppppppppsssbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbssspppppppssssbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbssssppppppssssbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbbssssppppssssbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbbsssssssssssbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbbbssssssssssbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbwbbbbbbbbbbsssssssbbbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbwwwbbbbbbbbbbbssbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbbbwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb","bbbbbbbbffwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbff","bbbbbbbbffwwwwwwbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfff","bbbbbbbbfffwwwfbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfff","bbbbbbbbfffwffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeff","bbbbbbbbffffffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeef","bbbbbbbbeffffffebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee","bbbbbbbbbbbbeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee","bbbbbbbbbbbbeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee","bbbbbbbbbbbbeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee","bbbbbbbbbbbbeeeebbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbeeeeee","bbbbbbbbbbbbeeeebbbbbbbbbbeebbbbbbbbbbbbbbbbbbbbeeeeee","bbbbbbbbbbbbeeeebbbbbbbbbbeeeeeeeeeeeebbbbbbbbbbeeeeee","eeeeeeeeeeeeeeeewwwwwwwwwweeeeeeeeeeeewwwwwwwwwweeeeee","eeeeeeeeeeeeeeeewwwwwwwwwweeeeeeeeeeeewwwwwwwwwweeeeee","eeeeeeeeeeeeeeeewwwwwwwwwweeeeeeeeeeeewwwwwwwwwweeeeee","eeeeeeeeeeeeeeeewwwwwwwwwweeeeeeeeeeeewwwwwwwwwweeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee"],"pal":"ybsrpwkfe","places":6,"cols":[[[8,21],[8,31],[1,31],[1,27],[8,31],[7,17],[1,24],[1,34],[1,27],[0,37],[1,36],[1,35],[1,22],[0,19],[1,26],[0,15],[1,25],[0,14],[3,19],[0,19],[7,12],[1,13],[1,11],[0,11],[8,8],[2,15],[0,8],[6,4],[0,6]],[[8,35],[8,36],[1,23],[1,18],[1,29],[8,27],[1,24],[1,35],[1,14],[1,18],[1,28],[2,30],[3,21],[4,31],[1,19],[1,25],[4,36],[1,27],[3,28],[1,15],[5,19],[1,34],[1,26],[1,37],[1,8],[4,7],[1,5],[0,34]],[[8,29],[8,14],[1,14],[8,32],[5,37],[5,18],[1,27],[1,36],[1,23],[2,15],[0,17],[1,32],[2,15],[0,14],[3,17],[1,23],[1,28],[1,26],[0,19],[3,18],[1,20],[0,24],[5,10],[1,13],[2,6],[0,19],[5,3],[1,13]],[[8,37],[8,15],[1,31],[1,37],[5,35],[8,16],[1,23],[1,16],[1,24],[1,34],[2,26],[4,15],[1,27],[2,18],[4,18],[0,14],[1,16],[2,15],[0,32],[0,18],[0,25],[0,13],[1,27],[7,11],[0,13],[7,5],[0,16],[0,4]]],"sol":"31120000011111100003333333330003320000000022232222111000111111111000011113322202233110112233332222322332333322222"},
+{"name":"Avocat","rows":["ppppppppppppppppppppppddpppppppppppppppppppppp","pppppppppppppppppppddddddddppppppppppppppppppp","pppppppppppppppppddddddddddddppppppppppppppppp","ppppppppppppppppdddddggggdddddpppppppppppppppp","pppppppppppppppddddggggggggddddppppppppppppppp","pppppppppppppppdddggggggggggdddppppppppppppppp","ppppppppppppppdddggggggggggggdddpppppppppppppp","pppppppppppppdddgggggllllgggggdddppppppppppppp","pppppppppppppdddgggllllllllgggdddppppppppppppp","pppppppppppppddggggllllllllggggddppppppppppppp","ppppppppppppdddgggllllllllllgggdddpppppppppppp","ppppppppppppdddgggllllllllllgggdddpppppppppppp","ppppppppppppddgggllllllllllllgggddpppppppppppp","ppppppppppppddgggllllllllllllgggddpppppppppppp","ppffffppppppddgggllllllllllllgggddpppppppppppp","fffffffpppppddgggllllllllllllgggddpppppppppppf","fffffffffpppddgggllllllllllllgggddppppppppppff","ffffffffffppddgkkllllllllllllkkgddppppppppffff","fffffffffffdddgkkllllllllllllkkgdddppppppfffff","ffffffffffddddgggllllllllllllgggddddppffffffff","fffffffffddddggggllllllllllllggggddddfffffffff","ffffffffddddgppggllkkkkkkkkllggppgddddffffffff","fffffffddddggppllllkkkkkkkkllllppggddddfffffff","fffffffdddggggllllllllllllllllllggggdddfffffff","ffffffdddggggllllllllllllllllllllggggdddffffff","ffffffdddgggllllllllmmmmmmllllllllgggdddffffff","fffffdddggglllllllmmmmmmmmmmlllllllgggdddfffff","fffffdddgggllllllmmmommmmmmmmllllllgggdddfffff","fffffddgggllllllmmooooommmmmmmllllllgggddfffff","fffffddggglllllmmmooooommmmmmmmlllllgggddfffff","yyffdddggglllllmmmooooommmmmmmmlllllgggdddfffy","yyyydddggglllllmmmooooommmmmmmmlllllgggdddfyyy","yyyydddggglllllmmmmmommmmmmmmmmlllllgggdddyyyy","yyyydddggglllllmmmmmmmmmmmmmmmmlllllgggdddyyyy","yyyyyddggglllllmmmmmmmmmmmmmmmmlllllgggddyyyyy","yyyyyddggglllllmmmmmmmmmmmmmmmmlllllgggddyyyyy","yyyyydddgggllllmmmmmmmmmmmmmmmmllllgggdddyyyyy","yyyyydddggglllllmmmmmmmmmmmmmmlllllgggdddyyyyy","yyyyyydddgggllllmmmmmmmmmmmmmmllllgggdddyyyyyy","yyyyyydddggggllllmmmmmmmmmmmmllllggggdddyyyyyy","yyyyyyydddgggglllllmmmmmmmmlllllggggdddyyyyyyy","yyyyyyyddddgggglllllllmmlllllllggggddddyyyyyyy","yyyyyyyyddddgggggllllllllllllgggggddddyyyyyyyy","yyyyyyyyyddddggggggllllllllggggggddddyyyyyyyyy","yyyyyyyyyyddddggggggggggggggggggddddyyyyyyyyyy","yyyyyyyyyyydddddggggggggggggggdddddyyyyyyyyyyy","yyyyyyyyyyyyydddddddggggggdddddddyyyyyyyyyyyyy","yyyyyyyyyyyyyyyddddddddddddddddyyyyyyyyyyyyyyy","yyyyyyyyyyyyyyyyyyddddddddddyyyyyyyyyyyyyyyyyy"],"pal":"pdglfkmoy","places":6,"cols":[[[8,35],[6,22],[6,14],[8,36],[8,27],[2,16],[1,19],[8,37],[3,13],[6,20],[6,17],[0,27],[4,20],[3,22],[0,37],[5,18],[2,26],[3,34],[3,37],[0,20],[2,31],[1,24],[3,12],[6,6],[4,4],[0,12],[1,3],[4,15],[0,15]],[[1,14],[1,16],[3,34],[8,22],[8,30],[3,32],[8,26],[6,35],[4,28],[2,17],[7,17],[1,23],[0,14],[4,15],[0,24],[0,14],[3,22],[0,26],[3,25],[0,21],[0,26],[0,24],[3,19],[1,5],[0,13],[0,17],[0,23],[3,3]],[[1,24],[8,18],[2,27],[3,25],[8,15],[1,33],[6,15],[6,31],[6,19],[3,16],[4,16],[4,20],[2,20],[1,18],[1,36],[4,17],[2,14],[2,22],[0,14],[4,15],[1,23],[0,29],[2,9],[7,5],[0,8],[3,13],[2,12],[8,1]],[[2,15],[8,13],[8,26],[2,14],[3,26],[1,16],[6,19],[3,15],[4,31],[2,23],[1,19],[3,13],[2,18],[4,22],[2,30],[2,13],[3,14],[1,27],[0,25],[0,33],[0,35],[0,23],[5,6],[3,25],[1,15],[2,5],[1,9],[0,5]]],"sol":"02231331231301133000011100112222221122222333110000002201221100003003301131111220322111112220000232200333333333333"},
+{"name":"Lapin","rows":["llllllllllllllllllllllllllllllllllllllllll","llllllllllllllllllllllllllllllllllllllllll","llllllllllllwwllllllllllllllwwllllllllllll","lllllllllllwwwwwllllllllllwwwwwlllllllllll","llllllllllwwwwwwllllllllllwwwwwwllllllllll","lllllllllwwwwwwwwllllllllwwwwwwwwlllllllll","lllllllllwwwwwwwwllllllllwwwwwwwwlllllllll","lllllllllwwwppwwwwllllllwwwwppwwwlllllllll","llllllllwwwwpppwwwllllllwwwpppwwwwllllllll","llllllllwwwppppwwwllllllwwwppppwwwllllllll","llllllllwwwppppwwwllllllwwwppppwwwllllllll","llllllllwwwppppwwwwllllwwwwppppwwwllllllll","llllllllwwwpppppwwwllllwwwpppppwwwllllllll","llllllllwwwpppppwwwllllwwwpppppwwwllllllll","llllllllwwwpppppwwwllllwwwpppppwwwllllllll","llllllllwwwpppppwwwllllwwwpppppwwwllllllll","ttttttllwwwpppppwwwllllwwwpppppwwwllllllll","ttttttttwwwpppppwwwllltwwwpppppwwwllllllll","ttttttttwwwpppppwwwltttwwwpppppwwwllllllll","ttttttttwwwpppppwwltttttwwpppppwwwlllllllt","ttttttttwwwppppwwwttttttwwwppppwwwlllllltt","ttttttttwwwppppwwwwwwwwwwwwppppwwwtttttttt","tttttttttwwppwwwwwwwwwwwwwwwwppwwttttttttt","tttttttttwwwwwwwwwwwwwwwwwwwwwwwwttttttttt","tttttttttwwwwwwwwwwwwwwwwwwwwwwwwttttttttt","tttttttttwwwwwwwwwwwwwwwwwwwwwwwwttttttttt","ttttttttwwwwwwwwwwwwwwwwwwwwwwwwwwtttttttt","tttttttwwwwwwwwwwwwwwwwwwwwwwwwwwwwttttttt","ttttttwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwtttttt","ttttttwwwwwwwkkwwwwwwwwwwwwkkwwwwwwwtttttt","tttttwwwwwwwkwwkwwwwwwwwwwkwwkwwwwwwwttttt","tttttwwwwwwkkwwkkwwwwwwwwkkwwkkwwwwwwttttt","ttttwwwwwwwkkkkkkwwwwwwwwkkkkkkwwwwwwwtttt","ttttwwwwwwwwkkkkwwwwwwwwwwkkkkwwwwwwwwtttt","gggtwwwwwwwwkkkkwwwwwwwwwwkkkkwwwwwwwwtttt","ggggwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwtttg","ggggwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwttgg","ggggwwwwfffwwwwwwwwppppwwwwwwwwfffwwwwgggg","gggggwffffffwwwwwwppppppwwwwwwffffffwggggg","gggggwffffffwwwwwwppppppwwwwwwffffffwggggg","ggggggffffffwwwwwwwkkkkwwwwwwwffffffgggggg","ggggggwwffwwwwwwwwwkkkkwwwwwwwwwffwwgggggg","gggggggwwwwwwwwwwwwkkkkwwwwwwwwwwwwggggggg","ggggggggwwwwwwwwwwwkkkkwwwwwwwwwwwgggggggg","gggggggggwwwwwwkkkkkkkkkkkkwwwwwwggggggggg","ggggggggggwwwwwkkkkkkkkkkkkwwwwwgggggggggg","gggggggggggwwwwwwwwwwwwwwwwwwwwggggggggggg","gggggggggggggwwwwwwwwwwwwwwwwggggggggggggg","gggggggggbbbbbbbbbbyyyybbbbbbbbbbggggggggg","gggggggggbbbbbbbbbbyyyybbbbbbbbbbggggggggg","gggggggggbbbbbbbbbbyyyybbbbbbbbbbggggggggg","gggggggggbbbbbbbbbbyyyybbbbbbbbbbggggggggg","gggggggggbbbbbbbbbbbbbbbbbbbbbbbbggggggggg","gggggggggbbbbbbbbbbbbbbbbbbbbbbbbggggggggg"],"pal":"lwptkgfby","places":6,"cols":[[[7,35],[1,20],[5,37],[5,24],[1,33],[1,23],[5,23],[1,19],[1,29],[5,14],[5,26],[3,19],[5,18],[0,27],[1,23],[1,15],[0,37],[0,19],[7,11],[1,34],[3,17],[5,11],[0,32],[1,9],[6,12],[1,15],[1,16],[0,15]],[[8,16],[5,20],[4,13],[1,14],[4,17],[2,16],[1,31],[2,14],[5,16],[2,15],[1,18],[3,23],[0,21],[3,15],[0,23],[0,17],[3,17],[0,15],[6,11],[1,17],[0,15],[3,13],[3,26],[1,19],[1,29],[0,18],[2,9],[0,17]],[[7,34],[7,13],[4,17],[1,18],[1,28],[4,20],[1,26],[1,36],[5,14],[1,24],[6,23],[0,15],[3,19],[0,16],[0,21],[3,12],[3,19],[0,21],[1,16],[1,26],[1,23],[3,17],[2,16],[1,17],[1,35],[2,34],[3,2]],[[7,35],[1,30],[1,34],[5,26],[5,20],[1,27],[2,32],[5,14],[5,27],[3,30],[0,35],[1,24],[1,27],[0,36],[0,21],[1,11],[3,15],[0,13],[1,31],[1,15],[1,17],[0,32],[4,13],[2,14],[4,4],[1,7],[0,8]]],"sol":"03231100011130332230300020033222233333311110000111100122222331000001120000001111111111122222222233333323322233"},
+{"name":"Avion","rows":["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaabbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaabbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaabbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","rrrrrrrraaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","arrrrrrrraaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaa","arrrrrrrrraaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaaa","arrrrrrrrraaaaaaaaaaaabbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaaa","aarrrrrrrrraaaaaaaaaaabbbbbbbbbaaaaaaaaaaaaaaaaaaaaaaaaaa","aarrrrrrrrrraaaaaaaaaaabbbbbbbbbaaaaaaaaaaaaaaaaassaaaaaa","wwwrrrrrrrrraaaaaaaawwwbbbbbbbbbbwwwwwaaaaaaaasssssssaaaa","swwwwwwwwwrrrawwwwwwwwwwbbbbbbbbbbwwwwwwwwwwasssssssssakk","swwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsswwwwssssssskk","swwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwsssssswwssssskk","sswwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwssssssswwwssskk","sswwwwwwwwwwwwwnnnnwwnnnnwwnnnnwwnnnnwwwwwsssssssswwwwskk","ssswwwwwwwwwwwwnnnnwwnnnnwwnnnnwwnnnnwwwwwssssssssswwwwkk","sswwwwwwwwwwwwwnnnnwwnnnnwwnnnnwwnnnnwwwwwsssssssssswyyyy","sswwwwwwwwwwwwwnnnnwwnnnnwwnnnnwwnnnnwwwwwwwwwwwwwwwwyyyy","sswwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwwyyyy","ssswwwwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbwwwwwwwwwwwwwwwwwyyyy","ssswwrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbrrrrrrrrrrrrrrrrwwwwkk","sssssrrrrrrrrrrrrrrrrrbbbbbbbbbbbbrrrrrrrrrrrrrrrrrwwsskk","oooosswwwwwwwwwwwwwwwwbbbbbbbbbbbwwwwwwwwwwwwwwwwwwwssskk","ooooosssswwwwwwwwwwwwbbbbbbbbbbbwwwwwwwwwwwwwwwwwoosssskk","ooooooossssswwwwwwwwbbbbbbbbbbbwwwwwwwwwwwwwwwoooooossskk","oooooooosssssssswwwbbbbbbbbbbbwwwwwwwwwwwwooooooooooosskk","ooooooooosssssssooobbbbbbbbbbwwwwssssssooooooooooooooooss","ooooooooooossooooobbbbbbbbbboooooossooooooooooooooooooooo","ooooooooooooooooobbbbbbbbbboooooooooooooooooooooooooooooo","ooooooooooooooooobbbbbbbbbooooooooooooooooooooooooooooooo","oooooooooooooooobbbbbbbbboooooooooooooooooooooooooooooooo","ooooooooooooooobbbbbbbbbooooooooooooooooooooooooooooooooo","ooooooooooooooobbbbbbbboooooooooooooooooooooooooooooooooo","oooooooooooooobbbbbbbbboooooooooooooooooooooooooooooooooo","ooooooooooooobbbbbbbbbooooooooooooooooooooooooooooooooooo","oooooooooooobbbbbbbbboooooooooooooooooooooooooooooooooooo","ooooooooooooooooooooooooooooooooooooooooooooooooooooooooo","ooooooooooooooooooooooooooooooooooooooooooooooooooooooooo"],"pal":"abrswknyo","places":6,"cols":[[[8,37],[8,16],[8,35],[8,14],[8,37],[2,20],[8,31],[4,20],[8,37],[0,24],[1,22],[8,16],[8,22],[8,37],[2,15],[4,22],[4,24],[0,22],[3,14],[1,16],[4,17],[4,18],[4,15],[5,12],[2,15],[3,18],[0,14],[1,7]],[[8,32],[4,14],[1,13],[8,20],[4,28],[8,17],[6,27],[8,30],[0,17],[1,18],[3,15],[4,20],[1,13],[4,21],[4,18],[1,30],[0,15],[1,13],[4,25],[0,36],[2,24],[0,34],[0,34],[0,17],[7,16],[5,12],[0,11],[3,2]],[[1,27],[1,19],[8,37],[8,26],[8,31],[8,22],[8,20],[8,20],[4,28],[0,20],[3,17],[4,31],[8,28],[4,25],[0,18],[2,20],[4,36],[0,28],[0,30],[0,14],[2,21],[0,19],[8,10],[0,21],[0,33],[3,8],[4,9],[0,19]],[[8,23],[1,23],[1,15],[1,20],[3,13],[4,35],[0,13],[1,32],[6,18],[4,16],[3,15],[8,14],[0,24],[0,24],[4,21],[3,17],[2,18],[6,19],[0,15],[4,31],[0,13],[3,18],[4,15],[0,27],[0,16],[3,18],[0,5],[0,13]]],"sol":"0123322222220033001113110301100000002221112220330131222011322331300000100030022332233333201111111111212233233333"},
+{"name":"Lion","rows":["eeeeeeeeeeeeeeeeemmmmmmmmmmmmmmeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeemmmmmmmmoommmmmmmmeeeeeeeeeeeeeee","eeeeeeeeeeeeeeemmmmmmmoooommmmmmmeeeeeeeeeeeeeee","eeeeeeeeeeoooommmmmmmmoooommmmmmmmooooeeeeeeeeee","eeeeeeeeeooyyyymmmmmmoooooommmmmmyyyyooeeeeeeeee","eeeeeeeeooyyyyyymmmmmoooooommmmmyyyyyyooeeeeeeee","eeeeeeeooyyyyyyyymmmyyyyyyyymmmyyyyyyyyooeeeeeee","eeeeeeeooyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyooeeeeeee","eeeeeeeooyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyooeeeeeee","eeeeemoooyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyooomeeeee","eeemmmmoooyyyyyyyyyyyyyyyyyyyyyyyyyyyyooommmmeee","eeemmmmooooyyyyyyyyyyyyyyyyyyyyyyyyyyoooommmmeee","eemmmmmoooyyyyyyyyyyyyyyyyyyyyyyyyyyyyooommmmmee","ttmmmmmmooyyyyyyyyyyyyyyyyyyyyyyyyyyyyoommmmmmtt","ttmmmmmmmyyyyyyyyyyyyyyyyyyyyyyyyyyyyyymmmmmmmtt","ttmmmmmmmyyyyyyyyyyyyyyyyyyyyyyyyyyyyyymmmmmmmtt","ttmmmmmmyyyyyyyykkyyyyyyyyyyyykkyyyyyyyymmmmmmtt","ttmmmmmmyyyyyyykwwkyyyyyyyyyykwwkyyyyyyymmmmmmtt","toommmmmyyyyyykkwwkkyyyyyyyykkwwkkyyyyyymmmmmoot","ooommmmyyyyyyykkkkkkyyyyyyyykkkkkkyyyyyyymmmmooo","oooommmyyyyyyyykkkkyyyyyyyyyykkkkyyyyyyyymmmoooo","oooooomyyyyyyyykkkkyyyyyyyyyykkkkyyyyyyyymoooooo","oooooooyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyooooooo","oooooooyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyooooooo","oooooooyyyffffyyyyyyywwwwwwyyyyyyyffffyyyooooooo","toooooooyyfffffyyyywrrrrrrrrwyyyyfffffyyooooooot","ttooooooyyfffffyywwwrrrrrrrrwwwyyfffffyyoooooott","bbmoooooyyffffyyywwwrrrrrrrrwwwyyyffffyyooooombb","bbmmmooooyyyyyyywwwwrrrrrrrrwwwwyyyyyyyoooommmbb","bbmmmmmmmyyyyyyywwwwwwkkkkwwwwwwyyyyyyymmmmmmmbb","bbmmmmmmmmyyyyyywwwwwwkkkkwwwwwwyyyyyymmmmmmmmbb","bbmmmmmmmmyyyyyywwkkkkkkkkkkkkwwyyyyyymmmmmmmmbb","bbbmmmmmmmmyyyyyywkkkkkkkkkkkkwyyyyyymmmmmmmmbbb","bbbmmmmmmmmmyyyyyywwwwwwwwwwwwyyyyyymmmmmmmmmbbb","bbbbbmmmmmmmooyyyyyywwwwwwwwyyyyyyoommmmmmmbbbbb","bbbbbbbmmmoooooyyyyyyyyyyyyyyyyyyooooommmbbbbbbb","bbbbbbbooooooooooyyyyyyyyyyyyyyoooooooooobbbbbbb","bbbbbbboooooooooooomyyyyyyyymoooooooooooobbbbbbb","bbbbbbbbooooooooooommmmmmmmmmooooooooooobbbbbbbb","bbbbbbbbbooooooooommmmmmmmmmmmooooooooobbbbbbbbb","bbbbbbbbbboooooommmmmmmmmmmmmmmmoooooobbbbbbbbbb","bbbbbbbbbbbbbbbmmmmmmmmmmmmmmmmmmbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbmmmmmmmmmmmmmmmmmmbbbbbbbbbbbbbbb","bbbbbbbbbbbbbbbbbmmmmmmmmmmmmmmbbbbbbbbbbbbbbbbb"],"pal":"emoytkwfrb","places":6,"cols":[[[9,18],[1,25],[3,16],[6,22],[9,19],[5,13],[8,12],[9,13],[3,23],[7,20],[8,17],[3,34],[5,12],[6,14],[1,33],[1,15],[3,35],[3,19],[1,16],[0,12],[3,28],[3,28],[2,13],[2,9],[2,23],[4,16],[0,11],[3,36]],[[1,20],[2,20],[9,14],[9,14],[3,32],[3,15],[1,19],[3,15],[9,34],[9,27],[1,20],[1,15],[7,16],[2,22],[3,29],[3,35],[0,14],[1,16],[3,28],[0,26],[0,14],[1,17],[2,12],[0,17],[0,13],[0,12],[3,19],[1,6]],[[1,34],[3,12],[1,17],[2,13],[3,20],[6,31],[2,12],[3,25],[9,16],[5,17],[1,16],[1,21],[2,34],[2,25],[2,34],[1,17],[5,14],[3,15],[2,17],[0,12],[1,15],[1,17],[3,26],[4,6],[2,5],[8,3],[1,6],[2,6]],[[9,29],[9,27],[2,31],[2,30],[3,18],[5,20],[6,17],[3,18],[3,25],[9,21],[3,36],[3,36],[1,18],[1,18],[3,19],[0,13],[3,13],[3,12],[1,17],[0,21],[3,29],[0,21],[0,11],[4,6],[1,6],[0,19],[6,2]]],"sol":"233103033220220301333311102103330200111113111112322200000000000000012233323331121231221113322222222011100122333"},
+{"name":"Théière","rows":["eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeerreeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeerrrrrreeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeerrrrrreeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeerrrrrreeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeerrrrrreeeeeeeeeeeeeeeeeeeeeeeeee","eeeevveeeeeeeeeeeeeeeeeeeerrrrrreeeeeeeeeeeeeeeeeeeeeeeeee","eeevvvveeeeeeeeeeeeeeeyyyyyrrrryyyyyeeeeeeeeeeeeeeeeeeeeee","evvvvvvvveeeeeeeeeeyyyyyyyyyyyyyyyyyyyyeeeeeeeeeeeeeeeeeee","vvvvvvvvvvveeeeeeeyyyyyyyyyyyyyyyyyyyyyyeeeeeeeeeeeeeeeeee","eevvvvvvvvvveeeeeyyyyyyyyyyyyyyyyyyyyyyyyeeeeeeeeeeeeeeeee","eeevvvvvvvvvvveeeyyyyyyyyyyyyyyyyyyyyyyyyeevvvvvvvveeeeeee","llllvvvvvvvvvvvveeyyyyyyyyyyyyyyyyyyyyyyevvvvvvvvvvvveeeee","llllvvvvvvvvvvvvvvvvyyyyyyyyyyyyyyyyyyvvvvvvvvvvvvvvvveeee","lllllvvvvvvvvvvvvvvvvvvvyyyyyyyyyyvvvvvvvvvvvvvvvvvvvvveee","lllllvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvllllvvvvvvvle","llllllvvvvvvvvvvvvvvvvvvppppvvppppvvvvvvvvvvlllllllvvvvvvl","lllllllvvvvvvvvvvvvvvvvppppppppppppvvvvvvvvvvlllllllvvvvvl","lllllllvvvvvvvvvvvvvvvvppppppppppppvvvvvvvvvvllllllllvvvvv","llllllllvvvvvvvvvvvvvvvppppppppppppvvvvvvvvvvvlllllllvvvvv","lllllllllvvvvvvvvvvvvvvppppppppppppvvvvvvvvvvvllllllllvvvv","lllllllllvvvvvvvvvvvvppppppyyyyppppppvvvvvvvvvllllllllvvvv","llllllllllvvvvvvvvvvppppppyyyyyyppppppvvvvvvvvvlllllllvvvv","lllllllllllvvvvvvvvvppppppyyyyyyppppppvvvvvvvvvlllllllvvvv","lllllllllllvvvvvvvvvppppppyyyyyyppppppvvvvvvvvvllllllvvvvv","lllllllllllvvvvvvvvvppppppyyyyyyppppppvvvvvvvvvllllllvvvvv","ssslllllllllvvvvvvvvvppppppyyyyppppppvvvvvvvvvssslllvvvvvl","ssssslllllllvvvvvvvvvvvppppppppppppvvvvvvvvvvvsssssvvvvvvl","ssssssllllllvvvvvvvvvvvppppppppppppvvvvvvvvvvvsssvvvvvvvll","sssssssllllllvvvvvvvvvvppppppppppppvvvvvvvvvvvvvvvvvvvvlll","sssssssssllllvvvvvvvvvvppppppppppppvvvvvvvvvvvvvvvvvvvllll","sssssssssssllsvvvvvvvvvvppppvvppppvvvvvvvvvvvvvvvvvvvsssll","sssssssssssssssvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvvsssssss","ssssssssssssssssvvvvvvvvvvvvvvvvvvvvvvvvvvssssssssssssssss","sssssssssssssssssvvvvvvvvvvvvvvvvvvvvvvvvsssssssssssssssss","ssssssssssssssssssvvvvvvvvvvvvvvvvvvvvvvssssssssssssssssss","ssssssssssssssssssssvvvvvvvvvvvvvvvvvvssssssssssssssssssss","sssssssssssssssssnnnnnnnnnnnnnnnnnnnnnnnnsssssssssssssssss","sssssssssssssssssnnnnnnnnnnnnnnnnnnnnnnnnsssssssssssssssss","sssssssssssssssssnnnnnnnnnnnnnnnnnnnnnnnnsssssssssssssssss","sssssssssssssssssnnnnnnnnnnnnnnnnnnnnnnnnsssssssssssssssss","ssssssssssssssssssssssssssssssssssssssssssssssssssssssssss","ssssssssssssssssssssssssssssssssssssssssssssssssssssssssss"],"pal":"ervylpsn","places":6,"cols":[[[6,36],[7,18],[2,34],[7,19],[6,20],[0,15],[4,17],[6,32],[3,22],[6,15],[6,14],[0,15],[4,33],[3,23],[2,17],[2,29],[2,15],[4,22],[0,36],[5,11],[6,11],[3,14],[0,18],[2,20],[7,9],[0,18],[2,33],[0,8],[2,10],[3,13],[0,11]],[[7,27],[6,18],[2,21],[6,18],[2,35],[5,20],[6,29],[6,13],[0,13],[6,32],[4,24],[4,36],[4,25],[5,19],[2,19],[0,19],[2,19],[2,13],[2,12],[0,34],[0,30],[0,18],[2,15],[1,27],[2,11],[0,30],[5,16],[0,19],[2,30],[0,18]],[[7,23],[6,35],[6,20],[2,34],[2,14],[2,27],[2,13],[5,30],[6,35],[2,28],[3,14],[2,27],[0,21],[3,18],[0,20],[0,22],[0,36],[2,19],[2,24],[0,30],[0,14],[4,27],[3,17],[0,19],[5,14],[1,9],[2,17],[2,5],[3,15],[3,2]],[[6,33],[2,24],[6,30],[6,35],[6,18],[5,26],[5,33],[3,15],[6,24],[5,15],[2,23],[4,16],[2,13],[2,35],[2,20],[2,24],[2,36],[2,14],[0,16],[4,24],[0,14],[3,22],[0,32],[4,11],[0,26],[2,9],[2,28],[3,7],[0,28],[6,4]]],"sol":"0312233320000211111133333333221233300033000000222000002223333111100100022222222000222001111012111220311133311132213333121"},
+{"name":"Cerises","rows":["hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhgghhhhhhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhggggggghhhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhdddhggggggggggggghhhhhh","hhhhhhhhhhhhhhhhhhhhhhhdddgggggggggggggggggghhh","hhhhhhhhhhhhhhhhhhhhhhhddgggggggggggggggggggggh","hhhhhhhhhhhhhhhhhhhhhhddddgllllllllllllllgggghh","hhhhhhhhhhhhhhhhhhhhhhdddhdllllllllllllllggghhh","hhhhhhhhhhhhhhhhhhhhhddddhdgggggggggggggggghhhh","hhhhhhhhhhhhhhhhhhhhhdddhhhdggggggggggggggghhhh","hhhhhhhhhhhhhhhhhhhhddddhhhdgggggggggggggghhhhh","hhhhhhhhhhhhhhhhhhhhdddhhhhhdgggggggggggghhhhhh","hhhhhhhhhhhhhhhhhhhddddhhhhhddgggggggggghhhhhhh","hhhhhhhhhhhhhhhhhhhdddhhhhhhhdddhhhhhhhhhhhhhhh","hhhhhhhhhhhhhhhhhhdddhhhhhhhhdddhhhhhhhhhhhhhhh","hssssshhhhhhhhhhhhdddhhhssssshdddhhhhhhhhhhhhhh","sssssssshhhhhhhhhdddhhssssssssdddhhhhhhhhhhhhss","ssssssssshhhhhhhhdddsssssssssssdddhhhhhhhhhssss","sssssssssshhhhhhdddssssssssssssdddhhhhhhhhsssss","sssssssssssshhhhdddssssssssssssdddhhhhhhsssssss","sssssssssssssssdddssssssssssssssdddssssssssssss","sssssssssssssssdddssssssssssssssdddssssssssssss","ssssssssssssssdddssssssssssssssssdddsssssssssss","ssssssssssssssdddsssssssssssssssrrrrrrrrsssssss","sssssssssrrrrrrdssssssssssssssrrrrrrrrrrrrsssss","sssssssrrrrrrrrrrsssssssssssrrrrrrrrrrrrrrrrsss","sssssrrrrrrrrrrrrrrsssssssssrrrrrrrrrrrrrrrrsss","ssssrrrrrrrrrrrrrrrrsssssssrrrpppprrrrrrrrrrrss","sssrrrrrrrrrrrrrrrrrrsssssrrrpppppprrrrrrrrrrrs","ssrrrrpppprrrrrrrrrrrrssssrrrpppppprrrrrrrrrrrs","ssrrrpppppprrrrrrrrrrrsssrrrrpppppprrrrrrrrrrrr","yrrrrpppppprrrrrrrrrrrryyrrrrpppppprrrrrrrrrrrr","yrrrrpppppprrrrrrrrrrrryyrrrrrpppprrrrrrrrrrrrr","yrrrrpppppprrrrrrrrrrrryyrrrrrrrrrrrrrrrrrrrrrr","rrrrrrpppprrrrrrrrrrrrrryrrrrrrrrrrrrrrrrrrrrrr","rrrrrrrrrrrrrrrrrrrrrrrryrrrrrrrrrrrvvvvvvrrrrr","rrrrrrrrrrrrrrrrrrrrrrrryrrrrrrrrrrvvvvvvvvvrrr","yrrrrrrrrrrrrvvvvvvrrrryyrrrrrrrrrvvvvvvvvvvvrr","yrrrrrrrrrrvvvvvvvvvrrryyyrrrrrrrvvvvvvvvvvvvry","yrrrrrrrrrvvvvvvvvvvvrryyyrrrrrrrvvvvvvvvvvvvry","yrrrrrrrrrvvvvvvvvvvvvryyyyrrrrrrrvvvvvvvvvvvyy","yyrrrrrrrrvvvvvvvvvvvvyyyyyyrrrrrrrvvvvvvvvvyyy","yyyrrrrrrrvvvvvvvvvvvyyyyyyyyrrrrrrrvvvvvvryyyy","yyyrrrrrrrrvvvvvvvvvryyyyyyyyyrrrrrrrrrrrryyyyy","yyyyrrrrrrrrrvvvvvvryyyyyyyyyyyyyrrrrrryyyyyyyy","yyyyyyrrrrrrrrrrrryyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyyrrrrrrrryyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy","yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"],"pal":"hgdlsrpyv","places":5,"cols":[[[7,24],[7,19],[5,12],[5,14],[5,17],[7,17],[0,31],[7,12],[5,24],[8,17],[4,31],[2,14],[5,29],[8,13],[0,21],[0,14],[5,26],[5,20],[0,26],[0,16],[4,18],[3,12],[1,25],[1,23],[2,23],[0,14],[2,7],[3,10],[3,2]],[[8,20],[7,32],[7,35],[7,13],[4,22],[5,29],[4,16],[5,32],[7,26],[5,16],[0,21],[5,33],[5,27],[5,15],[4,16],[0,25],[5,14],[4,26],[0,28],[4,19],[1,21],[0,30],[0,18],[0,35],[0,4],[0,13],[1,8],[1,5],[2,4]],[[5,28],[8,26],[5,23],[8,28],[5,20],[5,36],[7,16],[4,12],[8,14],[5,33],[5,18],[7,13],[6,25],[4,20],[4,31],[2,13],[0,15],[0,20],[4,33],[4,29],[0,21],[0,24],[0,29],[3,4],[1,15],[4,3],[6,1],[0,2],[5,3]],[[7,24],[5,20],[6,21],[7,17],[6,17],[5,29],[7,20],[8,21],[5,26],[8,13],[0,17],[4,19],[0,28],[5,36],[5,18],[4,33],[0,20],[1,15],[2,28],[0,35],[4,34],[2,15],[0,17],[0,4],[1,6],[0,9],[1,15],[4,7],[1,3]]],"sol":"03220222233320111000120000333000000000002222113321111111221111111223110222221033333330033001101333333333322222221011"},
+{"name":"Tasse","rows":["eeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeewweeeeeewweeeeeewweeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeeeeeeeewwwwwwwwwwwweeeeeeeeeeeeeeeeeeeeeee","eeeeeeeeeewwwwwwwwwwwwwwwwwwwwwwwweeeeeeeeeeeeeeeee","eeeeeeewwwwwwwmmmmmmmmmmmmmmmmwwwwwwweeeeeeeeeeeeee","eeffffwwwwmmmmmmmmmmmmmmmmmmmmmmmmwwwweeeeeeeeeffff","fffffwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmwwweeeeeeffffff","fffffwwwmmmmmmmmmmmmmmmmmmmmmmmmmmmmwwweeeeefffffff","fffffbwwwwmmmmmmmmmmmmmmmmmmmmmmmmwwwwbeeefffffffff","fffffbbwwwwwwwmmmmmmmmmmmmmmmmwwwwwwwbbbbbbbfffffff","fffffbbbbbwwwwwwwwwwwwwwwwwwwwwwwwbbbbbbbbbbbbfffff","fffffbbbbbbbbbbbwwwwwwwwwwwwbbbbbbbbbbbbbbbbbbbffff","fffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfff","fffffbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbffbbbbbbbbff","fffffyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyfffffbbbbbbf","fffffyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyffffffbbbbbf","fffffyyyyrryyyyyyrryyyyyyrryyyyyyrryyyyffffffbbbbbf","fffffyyyyrryyyyyyrryyyyyyrryyyyyyrryyyyfffffffbbbbb","fffffyyyyyyyyrryyyyyyrryyyyyyrryyyyyyyyfffffffbbbbb","fffffyyyyyyyyrryyyyyyrryyyyyyrryyyyyyyyfffffffbbbbb","ttfffyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyfffffffbbbbb","ttttfyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyffffttbbbbbf","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbffftttbbbbbt","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbfttttbbbbbbt","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbttbbbbbbbbtt","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbttt","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbtttt","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbttttt","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbttttttt","tttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbtttttttttttt","ttttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbttttttttttttt","ttttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbttttttttttttt","tttttttbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbtttttttttttttt","ttttttttoooooooooooooooooooooooooooottttttttttttttt","ttoooooooooooooooooooooooooooooooooooooooottttttttt","oooooooooooooooooooooooooooooooooooooooooooottttttt","tooooooooooooooooooooooooooooooooooooooooootttttttt","ttttoooooooooooooooooooooooooooooooooooottttttttttt"],"pal":"ewmfbyrto","places":5,"cols":[[[8,21],[8,18],[8,17],[4,28],[8,14],[4,12],[7,26],[4,34],[5,25],[4,31],[7,21],[5,11],[1,15],[5,13],[4,19],[4,31],[1,12],[0,29],[2,22],[0,16],[3,18],[3,11],[0,30],[0,18],[0,13],[1,12],[2,12],[0,29],[0,6],[2,2],[1,4]],[[8,15],[7,33],[8,27],[8,33],[4,22],[4,26],[4,32],[7,17],[6,18],[3,14],[4,28],[5,21],[4,32],[5,17],[7,14],[3,16],[0,11],[0,18],[1,11],[1,15],[0,29],[3,27],[0,13],[0,17],[0,27],[4,19],[5,10],[0,12],[1,5],[0,16],[0,13]],[[7,11],[8,25],[4,32],[4,29],[4,30],[5,22],[4,20],[4,31],[5,33],[5,26],[7,20],[1,15],[3,17],[2,35],[5,15],[1,19],[0,25],[1,25],[0,19],[4,14],[0,21],[1,15],[0,24],[0,28],[0,33],[0,16],[0,13],[1,16],[1,8],[1,4]],[[8,20],[4,13],[4,17],[7,14],[4,18],[5,13],[7,17],[7,14],[5,27],[7,29],[4,22],[2,25],[4,26],[2,14],[3,32],[4,17],[3,18],[3,20],[0,18],[0,11],[0,17],[0,21],[0,19],[3,10],[5,11],[6,10],[2,26],[4,15],[0,12],[3,1]]],"sol":"03001101111110333300003333300302222222221112112102332211100003331303322213320323002200003000000331111111111112223333222222"},
+{"name":"Train","rows":["hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhhwwwwwwhhhhhhhhhhhhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhhhhhhhwwwwwwwwwwhhhhhhhhhhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhhwwwwwwwwwwwwwwwwhhhhhhhhhhhhhhhh","hhhhhhhhhhhhhhhhhhhhhhhwwwwwwwwwwwwwwwwwhhhhhhhhhhhhhhhh","hhkkkkkkkkkkkkkkkkkkkkkwwwwwwwwwwwwwwwwyyyyyyyyyhhhhhhhh","hhkkkkkkkkkkkkkkkkkkkkkkwwwwwwhhhhhhhhyyyyyyyyyyhhhhhhhh","hhkkkkkkkkkkkkkkkkkkkkkkhhwwhhhhhhhhhhyyyyyyyyyyhhhhhhhh","hhkkkkkkkkkkkkkkkkkkkkkkhhhhhhhhhhhhhhyyyyyyyyyyhhhhhhhh","hhkkkkkkkkkkkkkkkkkkkkkkhhhhhhhhhhhhhhhhkkkkkkhhhhhhhhhh","hhkkkkkkkkkkkkkkkkkkkkkkhhhhhhhhhhhhhhhhkkkkkkhhhhhhhhhh","hhhhrrrrrrrrrrrrrrrrrrhhhhhhhhhhhhhhhhhhkkkkkkhhhhhhhhhh","hhssrrrrrrrrrrrrrrrrrrhhhsssshhhhhhhhhhhkkkkkkhssssshhhh","ssssrrrrssssssssssrrrrhssssssshhhhhhhhhhkkkkkkssssssshhh","ssssrrrrssssssssssrrrrssssssssyyyyhhhhhhkkkkkksssssssshh","ssssrrrrssssssssssrrrrsssssssyyyyyyhhhhhkkkkkkssssssssss","ssssrrrrssssssssssrrrrssssssyyyyyyyyhhhhkkkkkkssssssssss","ssssrrrrssssssssssrrrrbbbbbbyyyyyyyybbbbkkkkkkbbbbbsssss","ssssrrrrssssssssssrrrrbbbbbbyyyyyyyybbbbkkkkkkbbbbbbssss","ssssrrrrssssssssssrrrrbbbbbbyyyyyyyybbbbbbbbbbbbbbbbbsss","ssssrrrrssssssssssrrrrbbbbbbbyyyyyybbbbbbbbbbbbbbbbbbbss","ssssrrrrssssssssssrrrrbbbbbbbbyyyybbbbbbbbbbbbbbbbbbbbss","ssssrrrrssssssssssrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbs","ssssrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbs","ssssrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbs","ssssrrrrrrrrrrrrrrrrrryyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyybs","ssssrrrrrrrrrrrrrrrrrryyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyybs","eessrrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbs","eeeerrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbss","eeeerrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbss","eeeerrrrrrrrrrrrrrrrrrbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbsss","eekkkkkkkkrrrrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkss","eekkkkkkrrrrrrrrrrkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkes","eekkkkkrrrrryyrrrrrkkkkkkkkrrrrrrkkkkkkkkrrrrrrkkkkkkkee","eekkkkkrrryyyyyyrrrkkkkkkkrrrrrrrrkkkkkkrrrrrrrrkkkkkkee","eeeeeerrryyyyyyyyrrreeeeerrrryyrrrreeeerrrryyrrrreeeeeee","eeeeeerrryyyyyyyyrrreeeeerrryyyyrrreeeerrryyyyrrreeeeeee","eeeeeerryyyyyyyyyyrreeeeerryyyyyyrreeeerryyyyyyrreeeeeee","eeeeeerryyyyyyyyyyrreeeeerryyyyyyrreeeerryyyyyyrreeeeeee","eeeeeerrryyyyyyyyrrreeeeerrryyyyrrreeeerrryyyyrrreeeeeee","eeeeeerrryyyyyyyyrrreeeeerrrryyrrrreeeerrrryyrrrreeeeeee","eeeeeeerrryyyyyyrrreeeeeeerrrrrrrreeeeeerrrrrrrreeeeeeee","eeeeeeerrrrryyrrrrreeeeeeeerrrrrreeeeeeeerrrrrreeeeeeeee","mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm","mmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmmm"],"pal":"hwkyrsbem","places":5,"cols":[[[8,22],[4,12],[8,26],[7,18],[7,15],[4,32],[7,33],[6,19],[7,12],[4,30],[4,19],[5,11],[0,14],[6,33],[5,14],[5,18],[6,14],[2,22],[6,13],[0,21],[4,12],[3,13],[1,15],[1,12],[5,18],[3,14],[2,13],[6,23],[0,15],[5,12],[0,25],[0,8],[0,12],[2,12],[3,4]],[[8,16],[8,33],[8,15],[4,35],[7,23],[3,15],[2,12],[4,25],[6,26],[2,17],[6,31],[6,19],[4,25],[6,27],[2,16],[0,29],[0,34],[5,23],[2,19],[6,35],[6,16],[0,27],[3,19],[3,13],[6,16],[2,11],[0,15],[2,29],[5,14],[0,19],[5,7],[0,13],[0,16],[6,1],[0,3]],[[3,24],[4,14],[7,12],[3,26],[3,17],[4,21],[6,19],[5,24],[4,30],[3,18],[2,23],[0,14],[4,12],[2,13],[5,28],[0,27],[2,11],[5,34],[4,12],[4,25],[0,14],[0,33],[0,14],[0,13],[0,11],[6,12],[1,20],[4,16],[0,17],[3,12],[0,13],[1,12],[4,6],[5,5],[3,4]],[[7,12],[7,32],[3,21],[7,35],[7,27],[2,33],[4,34],[2,32],[3,14],[3,15],[4,22],[5,28],[4,26],[5,12],[6,21],[4,14],[3,29],[4,12],[2,26],[3,13],[5,16],[0,30],[0,11],[4,18],[0,15],[6,12],[4,16],[2,17],[2,19],[0,13],[0,11],[2,6],[1,14],[0,8],[0,6]]],"sol":"01111211200000022223333333311032222211111313120033023133330000000000001100000001110011122133320222220213330111133322322221231211222221333333"},
+{"name":"Arc-en-ciel","rows":["ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss","ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss","ssssssssssssssssssssssssrrrrrrrrrrrrssssssssssssssssssssssss","ssssssssssssssssssssrrrrrrrrrrrrrrrrrrrrssssssssssssssssssss","ssssssssssssssssssrrrrrrrrrrrrrrrrrrrrrrrrssssssssssssssssss","ssssssssssssssssrrrrrrrrrrrroooorrrrrrrrrrrrssssssssssssssss","ssssssssssssssrrrrrrrrroooooooooooooorrrrrrrrrssssssssssssss","sssssssssssssrrrrrrroooooooooooooooooooorrrrrrrsssssssssssss","sssssssssssrrrrrrroooooooooooooooooooooooorrrrrrrsssssssssss","ssssssssssrrrrrroooooooooyyyyyyyyyyooooooooorrrrrrssssssssss","ssshhhsssrrrrrroooooooyyyyyyyyyyyyyyyyooooooorrrrrrsssssssss","shhhhhhhrrrrroooooooyyyyyyyyyyyyyyyyyyyyooooooorrrrrhsssssss","hhhhhhhrrrrrooooooyyyyyyyyyyyyyyyyyyyyyyyyoooooorrrrrhhsssss","hhhhhhhrrrrooooooyyyyyyyggggggggggggyyyyyyyoooooorrrrhhhssss","hhhhhhrrrroooooyyyyyyyggggggggggggggggyyyyyyyooooorrrrhhhsss","hhhhhrrrrrooooyyyyyyggggggggggggggggggggyyyyyyoooorrrrrhhhss","hhhhhrrrrooooyyyyyyggggggggbbbbbbggggggggyyyyyyoooorrrrhhhhh","hhhhrrrroooooyyyygggggggbbbbbbbbbbbbgggggggyyyyooooorrrrhhhh","hhhhrrrrooooyyyyggggggbbbbbbbbbbbbbbbbggggggyyyyoooorrrrhhhh","hhhrrrrooooyyyyygggggbbbbbbbbbbbbbbbbbbgggggyyyyyoooorrrrhhh","hhhrrrrooooyyyygggggbbbbbbvvvvvvvvbbbbbbgggggyyyyoooorrrrhhh","hhrrrrooooyyyygggggbbbbbvvvvvvvvvvvvbbbbbgggggyyyyoooorrrrhh","hhrrrrooooyyyyggggbbbbbvvvvvvvvvvvvvvbbbbbggggyyyyoooorrrrhh","ttrrrroooyyyyggggbbbbbvvvvvvvhhvvvvvvvbbbbbggggyyyyooorrrrhh","ttrrrooooyyyyggggbbbbvvvvvhhhhhhhhvvvvvbbbbggggyyyyoooorrrhh","trrrrooooyyyggggbbbbvvvvvhhhhhhhhhhvvvvvbbbbggggyyyoooorrrrh","trrrroooyywwwwggbbbbvvvvhhhhhhhhhhhhvvvvbbbbggggyyyywwwwrrrh","trrrrooowwwwwwwwbbbvvvvhhhhhhhhhhhhhhvvvvbbbggggyywwwwwwwwrh","trwwwwwwwwwwwwwwwbbvvvvhhhhhhhhhhhhhhvvvvbbbwwwwwwwwwwwwwwwt","twwwwwwwwwwwwwwwwwbvvvvhhhhhhhhhhhhhhvvvvbbwwwwwwwwwwwwwwwww","wwwwwwwwwwwwwwwwwwbvvvhhhhhhhhhhhhhhhhvvvbwwwwwwwwwwwwwwwwww","wwwwwwwwwwwwwwwwwwbvvvhhhhhhhhhhhhhhhhvvvbwwwwwwwwwwwwwwwwww","wwwwwwwwwwwwwwwwwwttttttttttttttttttttttttwwwwwwwwwwwwwwwwww","wwwwwwwwwwwwwwwwwwttttttttttttttttttttttttwwwwwwwwwwwwwwwwww","wwwwwwwwwwwwwwwwwtttttttttttttttttttttttttwwwwwwwwwwwwwwwwwt","twwwwwwwwwwwwwwwwttttttttttttttttttttttttttwwwwwwwwwwwwwwwwt","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"],"pal":"sroyhgbvtwa","places":5,"cols":[[[10,11],[10,29],[9,13],[9,20],[4,25],[6,24],[5,35],[2,11],[4,22],[5,12],[1,20],[4,15],[5,16],[9,16],[5,28],[1,20],[2,26],[4,11],[6,21],[3,12],[0,30],[1,29],[2,29],[1,26],[0,26],[0,8],[1,21],[4,5],[0,11],[1,8],[10,2],[0,11]],[[10,20],[10,18],[8,34],[9,18],[4,14],[7,14],[3,12],[9,23],[9,21],[4,13],[9,17],[9,27],[3,13],[1,13],[3,15],[2,22],[2,19],[3,11],[5,35],[0,32],[0,18],[1,15],[4,12],[1,17],[0,17],[3,8],[4,18],[1,3],[5,2],[0,7],[9,11],[0,12]],[[10,12],[9,22],[8,24],[4,23],[9,29],[7,13],[1,14],[8,16],[9,18],[6,15],[7,22],[3,35],[2,11],[5,17],[3,14],[2,30],[4,29],[0,29],[6,15],[1,13],[2,26],[0,25],[1,17],[0,12],[0,31],[0,16],[8,3],[0,28],[1,8],[2,8],[9,9],[4,3]],[[10,28],[8,35],[7,12],[4,16],[7,23],[6,32],[9,23],[9,18],[6,17],[6,12],[3,16],[0,27],[9,13],[5,17],[7,14],[1,33],[7,14],[3,13],[1,16],[3,27],[3,18],[2,16],[0,16],[0,22],[0,17],[2,23],[0,14],[2,3],[3,8],[2,12],[1,14]]],"sol":"3113212111330022233333000230022200030000110111112222222122110110330133330221333233112230000320331211221111000110303002222333210"},
+{"name":"Maison","rows":["ssssssssssssssssssssssssssssssssssssssssssssssssssss","ssssssssssssssssssssssssssssssssssssssssssssssssssss","sssssssssssssssssssssssssrrsssssssssssssssssssssssss","ssssssssssssssssssssssssrrrrssssssssssssssssssssssss","sssssssssssssssssssssssrrrrrrsssssssssssssssssssssss","ssssssssssssssssssssssrrrrrrrrssssssmmmmmmssssssssss","sssssssssssssssssssssrrrrrrrrrrsssssmmmmmmssssssssss","ssssssssssssssssssssrrrrrrrrrrrrssssmmmmmmssssssssss","ssssssssssssssssssrrrrrrrrrrrrrrrrssmmmmmmssssssssss","sssssssssssssssssrrrrrrrrrrrrrrrrrrsmmmmmmssssssssss","ssssssssssssssssrrrrrrrrrrrrrrrrrrrrmmmmmmssssssssss","sssssssssssssssrrrrrrrrrrrrrrrrrrrrrrmmmmmssssssssss","ssssssssssssssrrrrrrrrrrryyrrrrrrrrrrrmmmmssssssssss","sssssssssssssrrrrrrrrrryyyyyyrrrrrrrrrrmmmssssssssss","sssssssssssrrrrrrrrrrryyyyyyyyrrrrrrrrrrrmssssssssss","shhhhhssssrrrrrrrrrrrryyyyyyyyrrrrrrrrrrrrsssshhhhhh","hhhhhhhhsrrrrrrrrrrrrryyyyyyyyrrrrrrrrrrrrrsshhhhhhh","hhhhhhhhrrrrrrrrrrrrrryyyyyyyyrrrrrrrrrrrrrrhhhhhhhh","hhhhhhhrrrrrrrrrrrrrrryyyyyyyyrrrrrrrrrrrrrrrhhhhhhh","hhhhhhrrrrrrrrrrrrrrrrryyyyyyrrrrrrrrrrrrrrrrrhhhhhh","hhhhrrrrrrrrrrrrrrrrrrrryyyyrrrrrrrrrrrrrrrrrrrrhhhh","hhhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhhh","hhrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrhh","hrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrh","rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr","hhhhhhcccccccccccccccccccccccccccccccccccccccchhhhhh","hhhhhhcccccccccccccccccccccccccccccccccccccccchhhhhh","hhhhhhcccccccccccccccccccccccccccccccccccccccchhhhhh","hhhhhhcccccccccccccccccccccccccccccccccccccccchhhhhh","hhhhhhccccwwsswwwwccccccccccccccccwwsswwwwcccchhhhhh","hhhhhhccccwwsswwwwccccccccccccccccwwsswwwwcccchhhhhh","hhhhhhccccwwwwwwwwccccccccccccccccwwwwwwwwcccchhhhhh","lllhhhccccwwwwwwwwccccccccccccccccwwwwwwwwcccclllhhh","lllllhcccckkkkkkkkccbbbbbbbbbbbbcckkkkkkkkccccllllhh","llllllcccckkkkkkkkccbbbbbbbbbbbbcckkkkkkkkcccclllllh","llllllccccwwwwsswwccbbbbbbbbbbbbccwwwwsswwccccllllll","llllllccccwwwwsswwccbbbbbbbbbbbbccwwwwsswwccccllllll","llllllccccwwwwwwwwccbbbbbbbbbbbbccwwwwwwwwccccllllll","llllllccccwwwwwwwwccbbbbbbbbbbbbccwwwwwwwwccccllllll","llllllccccccccccccccbbbbbbbbbbbbccccccccccccccllllll","llllllccccccccccccccbbbbbbbbbbbbccccccccccccccllllll","llllllccccccccccccccbbbbbbbbyybbccccccccccccccllllll","llllllccccccccccccccbbbbbbbbyybbccccccccccccccllllll","llllllccccccccccccccbbbbbbbbbbbbccccccccccccccllllll","llllllccccccccccccccbbbbbbbbbbbbccccccccccccccllllll","llllllccccccppccccccbbbbbbbbbbbbccccccppccccccllllll","llllllccccccppccccccbbbbbbbbbbbbccccccppccccccllllll","llppllccggccccggccccbbbbbbbbbbbbccccggccccggccllppll","llppllccggccccggccccbbbbbbbbbbbbccccggccccggccllppll","gggggggggggggggggggggggggggggggggggggggggggggggggggg","gggggggggggggggggggggggggggggggggggggggggggggggggggg"],"pal":"srmyhcwlkbpg","places":5,"cols":[[[11,32],[11,33],[5,32],[9,16],[9,24],[9,29],[5,32],[9,22],[5,31],[4,15],[1,22],[4,18],[4,20],[3,16],[9,14],[4,25],[6,16],[0,15],[3,22],[4,11],[1,14],[1,13],[0,26],[1,16],[1,13],[9,9],[0,27],[0,19],[5,13],[2,21],[5,30],[11,7],[4,4],[8,4],[0,4],[7,4],[2,8],[0,5]],[[5,21],[9,17],[5,33],[5,15],[9,24],[5,17],[5,29],[7,27],[7,24],[7,29],[5,12],[4,10],[0,16],[8,10],[5,29],[1,16],[5,20],[0,29],[0,14],[1,18],[1,12],[0,34],[4,14],[1,24],[0,32],[1,19],[5,11],[3,12],[1,16],[0,9],[1,7],[1,12],[0,20],[6,4],[4,14],[0,6],[0,10]],[[11,15],[5,32],[7,22],[9,11],[5,25],[7,13],[5,26],[7,12],[5,28],[6,16],[6,10],[1,29],[6,24],[1,30],[1,25],[0,12],[5,21],[1,20],[0,21],[1,13],[0,10],[1,28],[1,29],[4,12],[0,28],[0,17],[1,10],[0,16],[1,23],[1,10],[0,10],[5,15],[0,13],[1,10],[0,12],[0,24],[1,1]],[[11,33],[10,16],[5,23],[5,19],[7,30],[9,22],[5,22],[5,15],[7,25],[6,22],[6,12],[8,18],[0,12],[5,10],[1,13],[4,19],[0,16],[1,20],[3,12],[1,20],[4,10],[1,11],[0,12],[2,14],[0,13],[1,17],[1,23],[0,18],[5,15],[0,28],[6,8],[0,26],[0,7],[4,10],[1,26],[5,8],[2,6]]],"sol":"30001110000001111111222333333000333013222221223232222333113333323311000222011021111111122203333300100000000000333330000223331111111122211002222222223"},
+{"name":"Moulin","rows":["ssssssssyyyyssssssssssssssssssssssssssssssssssssssss","sssssssyyyyyysssssssssssssssssssssssssssssssssssysss","sssssyyyyyyyyssssssssssssssssssssssssssssssssssyyyss","sssssyyyyyyyyyssssssssssssssssssssssssssssssssyyyyss","ssssssyyyyyyyyyssssssssssssssssssssssssssssssyyyyyys","sssssssyyyyyyyysssssssssssssssssssssssssssssyyyyyyys","ssssssssyyyyyyyysssssssssssssssssssssssssssyyyyyyyyy","sssssssssyyyyyyyssssssssssssssssssssssssssyyyyyyyyyy","ssssssssssyyyyyyyssssssssssssssssssssssssyyyyyyyyyys","ssssssssssssyyyyyyssssssssssssssssssssssyyyyyyyyysss","sssssssssssssyyyyysssssssssssssssssssssyyyyyyyysssss","ssssssssssssssyyyyysssssssssssssssssssyyyyyyysssssss","sssssssssssssssyyyyysssssssssssssssssyyyyyyyssssssss","ssssssssssssssssyyyysssssssssssssssyyyyyyyssssssssss","sssssssssssssssssyyyyssssrrsssssssyyyyyyssssssssssss","saaaaassssssssssssyyyyssrrrrsssssyyyyysssssssssaaaas","aaaaaaasssssssssssssyyarrrrrrassyyyysssssssssaaaaaaa","aaaaaaaasssssssssssssyyrrrrrrrayyyysssssssssaaaaaaaa","aaaaaaaaaasssssssssaaryyrkkrrryyysssssssssaaaaaaaaaa","aaaaaaaaaaasssssssaaarrkkkkkkyyaaassssssaaaaaaaaaaaa","aaaaaaaaaaaaassaaaaarrrkkkkkkrrraaaassaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaarrrkkkkkkkkrrraaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaarrrrkkkkkkkkrrrraaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaarrrrrrkkkkkkrrrrrraaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaaawwwyykkkkyywwwaaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaawwyyywwwwwwyyywwaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaaaayyywwwwwwwwwyyyyaaaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaaaayyyywwwwwwwwwwwyyyyyaaaaaaaaaaaaaaaa","aaaaaaaaaaaaaayyyyywwwwwwwwwwwwwyyyyyyaaaaaaaaaaaaaa","aaaaaaaaaaaayyyyyywwwwwwwwwwwwwwwwyyyyyaaaaaaaaaaaaa","aaaaaaaaaayyyyyyywwwwwbbbbbbwwwwwwwyyyyyyaaaaaaaaaaa","aaaaaaaayyyyyyyyawwwwwbbbbbbwwwwwwwayyyyyyyaaaaaaaaa","hhaaaaayyyyyyyyaawwwwwbbbbbbwwwwwwwaayyyyyyyyhhaaaaa","hhhhayyyyyyyyyaaawwwwwbbbbbbwwwwwwwaaayyyyyyyyyhhaaa","hhhyyyyyyyyyyaaaawwwwwbbbbbbwwwwwwwaaaayyyyyyyyyyhha","hhyyyyyyyyyyaaaawwwwwwbbbbbbwwwwwwwwaaahyyyyyyyyyyhh","hhhyyyyyyyyaaaahwwwwwwwwwwwwwwwwwwwwaahhhyyyyyyyyyhh","hhhhyyyyyyaaahhhwwwwwwwwwwwwwwwwwwwwhhhhhhyyyyyyyyhh","hhhhyyyyyhhhhhhhwwwwwwwwwwwwwwwwwwwwhhhhhhhyyyyyyhhh","hhhhhyyyhhhhhhhwwwwwwwwwwwwwwwwwwwwwwhhhhhhhyyyyhhhh","hhhhhhyhhhhhhhhwwwwwwwmmmmmmmmwwwwwwwhhhhhhhhyyhhhhh","hhhhhhhhhhhhhhhwwwwwwwmmmmmmmmwwwwwwwhhhhhhhhhhhhhhh","hhrrrrhhpppphhhwwwwwwwmmmmmmmmwwwwwwwhhhpppphhrrrrhh","hhrrrrhhpppphhhwwwwwwwmmmmmmmmwwwwwwwhhhpppphhrrrrhh","hhrrrrhhpppphhwwwwwwwwmmmmmmmmwwwwwwwwhhpppphhrrrrhh","hhrrrrhhpppphhwwwwwwwwmmmmmmmmwwwwwwwwhhpppphhrrrrhh","hhddhhhhddhhhhwwwwwwwwmmmmmmmmwwwwwwwwhhddhhhhddhhhh","hhddhhhhddhhhhwwwwwwwwmmmmmmmmwwwwwwwwhhddhhhhddhhhh","ggddggggddggggwwwwwwwwmmmmmmmmwwwwwwwwggddggggddgggg","ggddggggddgggwwwwwwwwwmmmmmmmmwwwwwwwwwgddggggddgggg","gggggggggggggwwwwwwwwwmmmmmmmmwwwwwwwwwggggggggggggg","ggggggggggggggggggggggmmmmmmmmgggggggggggggggggggggg"],"pal":"syrakwbhmpdg","places":5,"cols":[[[11,14],[8,11],[10,16],[8,11],[5,31],[2,16],[9,16],[1,22],[7,11],[8,15],[1,27],[5,13],[7,19],[3,26],[1,26],[5,24],[3,21],[0,10],[3,30],[1,16],[1,21],[4,18],[3,26],[0,19],[0,20],[0,12],[1,23],[0,23],[0,13],[1,12],[0,16],[0,32],[1,7],[5,9],[0,12],[0,24],[0,1],[3,3],[2,2]],[[5,10],[11,30],[7,22],[5,31],[5,14],[7,25],[8,29],[7,18],[7,22],[1,11],[7,18],[5,13],[5,23],[5,21],[1,27],[3,27],[5,18],[5,12],[7,12],[3,34],[3,12],[3,18],[0,28],[3,25],[0,10],[1,15],[0,25],[1,14],[0,17],[1,17],[0,13],[0,23],[2,15],[0,28],[0,20],[3,7],[5,2],[0,15],[3,2]],[[11,13],[10,16],[11,26],[2,16],[7,23],[5,32],[7,19],[3,11],[3,13],[0,15],[6,22],[8,15],[3,18],[3,20],[3,31],[1,12],[5,15],[7,10],[1,11],[3,11],[4,13],[3,23],[2,22],[0,12],[3,10],[0,15],[0,16],[1,33],[0,30],[1,20],[0,11],[3,10],[1,34],[0,11],[1,8],[0,29],[2,8],[1,3]],[[11,14],[8,15],[9,16],[7,10],[5,18],[7,18],[11,11],[5,27],[7,10],[5,12],[5,22],[1,17],[5,18],[1,15],[3,21],[6,14],[3,17],[5,28],[3,19],[3,12],[3,33],[3,13],[3,28],[0,33],[0,11],[0,19],[0,34],[0,17],[0,31],[1,13],[0,15],[4,9],[1,12],[2,11],[1,3],[0,16],[0,9],[0,15]]],"sol":"0332220111102222310033322331111000001111130000110001111112333333112222222000111110222000011110022333213000331033222110000022000112222232322333223333333333"}
+];
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const INK = '#2b1a10';
+const COLORS = {r:['#ff1f2d','rouge'],o:['#ff8a00','orange'],y:['#ffe100','jaune'],g:['#25c81c','vert'],d:['#006b34','vert foncé'],b:['#0a4dff','bleu'],s:['#19bfff','bleu ciel'],n:['#1a1970','bleu nuit'],p:['#ff4fae','rose'],v:['#8a1fe0','violet'],w:['#ffffff','blanc'],k:['#17111c','noir'],m:['#9a4a12','brun'],c:['#ffcf87','crème'],f:['#ff9a94','saumon'],a:['#b98cff','mauve'],e:['#0fdc9c','menthe'],h:['#9becff','bleu glacé'],l:['#b9f200','citron vert'],t:['#009aa0','turquoise']};
+const lum = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11; };
+const onCol = h => lum(h) > 125 ? INK : '#fff';
+const ANT = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="8.500"/><path d="M4.500 7c5 0 9 4 10.500 11.500M9 2.800c5 1 9 5 10.200 10M3 13c3 .5 5.500 3 6 6.200M17 17.500c1 3 3 4 5 2.500"/></svg>';
+const CHECK = '<svg viewBox="0 0 24 24" aria-label="réussi"><path d="M4 13l5 5L20 6"/></svg>';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('mailles.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('mailles.' + k, JSON.stringify(v)); } catch {} };
+
+const opt = { sound: true, speed: 1, ...load('reglages', {}) };
+const done = load('faits', {});              // nom de l'image -> 1 si réussie
+let li = 0, L, G, hex;                // niveau et partie
+let slots, left = 0, T = 0;                  // affichage : places, mailles restantes, horloge
+let queue, todo, bits, ready, shown, off;    // par colonne : couleurs à tirer dans l'ordre (queue) ; total à tirer ; bouts de fil en vol ; par colonne : prête à, tirées, chute
+let demo = null, ended = false;
+
+/* ---------- partie ---------- */
+function start(l, saved) {
+  li = l; ended = false; demo = null;
+  L = LEVELS[l];
+  hex = [...L.pal].map(c => COLORS[c][0]);
+  G = Engine.create(L);
+  if (saved) { G.low.set(saved.low); G.ptr = saved.ptr; G.parked = saved.parked; G.left = saved.left; }
+  T = 0; bits = []; todo = 0; queue = Array.from({ length: G.w }, () => []); slots = Array(G.places).fill(null);
+  G.parked.forEach((b, i) => slots[i] = { id: b.id, c: b.c, n: b.n, total: b.total, next: 0, quota: 0, rank: 0 });
+  shown = Array.from(G.low, y => G.h - 1 - y); off = shown.slice(); ready = Array(G.w).fill(0);
+  left = G.left; boardOld = true;
+  $('name').innerHTML = `${L.name}<small></small>`;
+  $('end').hidden = true;
+  layout(); renderCols(); keep(); chain();
+}
+// on enregistre l'état du jeu une fois tous les coups en cours terminés
+const keep = () => { if (!demo) save('partie', { l: li, sig: L.sol, low: [...G.low], ptr: G.ptr, parked: G.parked, left: G.left }); };
+const nope = el => { el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); beep(130, .12, 'square', .03); };
+
+function play(col, byDemo) {
+  if (ended || (demo && !byDemo)) return false;
+  const f = Engine.front(G, col); if (!f) return false;
+  const s = slots.indexOf(null);
+  if (s < 0) { nope($('slots')); return false; }
+  slots[s] = { id: f.id, c: f.c, n: f.n, total: f.total, next: T, quota: 0, rank: 0 };
+  const log = []; Engine.launch(G, col, log);
+  send(f.c, log); chain();
+  renderCols(); keep();
+  return true;
+}
+function relaunch(s, quiet) {
+  const b = slots[s];
+  if (ended || !b) return;
+  const p = G.parked.find(p => p.id === b.id);
+  if (!p) return;
+  if (Engine.nearest(G, p.c) < 0) { if (!quiet) nope($('slots').children[s]); return; }
+  const log = []; Engine.relaunch(G, b.id, log);
+  send(b.c, log); keep();
+  if (!quiet) chain();
+}
+function chain() { // une bobine du parking se remet à tirer dès qu'une maille de sa couleur est en bas
+  for (let p; (p = G.parked.find(p => Engine.nearest(G, p.c) >= 0));) relaunch(slots.findIndex(s => s && s.id === p.id), true);
+}
+
+/* ---------- déroulé ---------- */
+const EMIT = 120, FALL = 130, FLY = 320;
+// Le moteur a dit quelles mailles partent ; ici, toutes les bobines de cette couleur se les partagent.
+function send(c, log) {
+  log.forEach(x => { queue[x].push(c); todo++; });
+  const team = slots.filter(b => b && b.c === c), rest = queue.reduce((n, q) => n + q.filter(k => k === c).length, 0);
+  for (const [b, k] of Engine.split(team, rest)) b.quota = k;
+  for (const b of team) {
+    if (b.quota && b.next < T) { b.next = T; b.rank = 0; }
+    b.wave = b.rank + b.quota;
+    const left = b.n - b.quota, p = G.parked.find(p => p.id === b.id);
+    if (p) p.n = left; else if (left) G.parked.push({ id: b.id, c, n: left, total: b.total });
+  }
+  G.parked = G.parked.filter(p => p.n > 0);
+}
+// Chaque bobine tire la prochaine maille libre de sa couleur ; elles se relaient dans les deux sens.
+function pull() {
+  slots.forEach((b, s) => {
+    while (b && b.quota && b.next <= T) {
+      const dir = b.dir ??= s % 2 ? -1 : 1, from = b.col ?? (dir > 0 ? -1 : G.w);
+      const free = x => queue[x][0] === b.c && ready[x] <= T;
+      let x = -1;
+      for (const d of [dir, -dir]) { for (let k = d === dir ? from + d : from; k >= 0 && k < G.w; k += d) if (free(k)) { x = k; b.dir = d; break; } if (x >= 0) break; }
+      if (x < 0) { b.next = T; break; } // tout ce qui reste est en train de tomber
+      queue[x].shift(); todo--; ready[x] = T + FALL;
+      b.col = x; b.quota--; b.n--; b.next += EMIT; if (b.next < T - EMIT) b.next = T;
+      shown[x]++; left--; dirtySlots = true;
+      pop(b.rank++, b.wave);
+      bits.push({ x: colX(x), s, c: b.c, t: T });
+    }
+  });
+}
+
+/* ---------- sons ---------- */
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+// Une boîte = une montée : du grave et doux à l'aigu et plus fort, étalée sur toutes ses mailles.
+const SCALE = [0, 2, 4, 7, 9];
+function tone(rank, wave) {
+  const u = wave > 1 ? rank / (wave - 1) : 1, top = Math.min(12, wave - 1), n = Math.round(u * top);
+  return { f: 262 * 2 ** ((SCALE[n % 5] + 12 * Math.floor(n / 5)) / 12), vol: .012 + .06 * u ** 1.6 * (.4 + .6 * top / 12), last: rank === wave - 1 };
+}
+function pop(rank, wave) {
+  const now = performance.now(), { f, vol, last } = tone(rank, wave);
+  if (now - lastPop < 60 && !last) return;
+  lastPop = now;
+  beep(f, last ? .28 : .13, 'triangle', vol, 0, 1.06);
+  if (last && wave > 5) beep(f * 1.5, .3, 'sine', vol * .6, .05, 1);
+}
+
+// Musique de fin : des notes de carillon douces, qui laissent d'abord mourir le dernier son du jeu.
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+
+/* ---------- dessin ---------- */
+const cv = $('cv'), ctx = cv.getContext('2d');
+let dpr = 1, cell = 10, bx = 0, by = 0, SW = 0, SH = 0, slotXY = [], tiles = [], image;
+const pic = (w, h, f) => { const c = document.createElement('canvas'); c.width = Math.ceil(w * dpr); c.height = Math.ceil(h * dpr); const x = c.getContext('2d'); x.scale(dpr, dpr); f(x); return c; };
+function layout() {
+  renderSlots();
+  const st = $('stage').getBoundingClientRect(), b = $('board').getBoundingClientRect();
+  dpr = Math.min(3, window.devicePixelRatio || 1); SW = st.width; SH = st.height;
+  cv.width = SW * dpr; cv.height = SH * dpr; cv.style.width = SW + 'px'; cv.style.height = SH + 'px';
+  cell = Math.max(5, Math.floor(Math.min((b.width - 20) / G.w, (b.height - 16) / G.h) * dpr) / dpr);
+  bx = Math.round((SW - cell * G.w) / 2); by = Math.round(b.top - st.top + 12 + Math.max(0, b.height - 16 - cell * G.h));
+  slotXY = [...$('slots').children].map(e => { const r = e.getBoundingClientRect(); return [r.left - st.left + r.width / 2, r.top - st.top + r.height * .2]; });
+  $('lawn').style.height = $('cols').getBoundingClientRect().top + 'px';
+  tiles = hex.map(h => pic(cell, cell, x => {
+    x.fillStyle = h; x.fillRect(0, 0, cell, cell); // une maille : deux brins en V
+    x.lineCap = 'round'; x.lineJoin = 'round';
+    const v = (y, w, c) => { x.strokeStyle = c; x.lineWidth = w * cell; x.beginPath(); x.moveTo(0, y * cell); x.lineTo(cell / 2, (y + .5) * cell); x.lineTo(cell, y * cell); x.stroke(); };
+    v(.42, .12, '#00000038'); v(-.58, .12, '#00000038'); v(.2, .1, '#ffffff42');
+    x.fillStyle = '#0000001f'; x.fillRect(0, 0, cell * .07, cell);
+  }));
+  image = pic(cell * G.w, cell * G.h, x => L.rows.forEach((row, j) => [...row].forEach((ch, i) => x.drawImage(tiles[L.pal.indexOf(ch)], i * cell, j * cell, cell, cell))));
+  boardOld = true;
+  dirty = true;
+}
+let dirty = true, boardOld = true;
+const layer = $('layer');
+function paintBoard() { // cadre et fond, peints une seule fois
+  boardOld = false; layer.width = cv.width; layer.height = cv.height; layer.style.width = SW + 'px'; layer.style.height = SH + 'px';
+  const x = layer.getContext('2d'), w = cell * G.w, h = cell * G.h, box = (c, a, b, d, e, r) => { x.fillStyle = c; x.beginPath(); x.roundRect(a, b, d, e, r); x.fill(); };
+  x.scale(dpr, dpr);
+  box('#00000033', bx - 5, by - 3, w + 18, h + 20, 8);
+  box('#c98f4e', bx - 9, by - 9, w + 18, h + 12, [10, 10, 0, 0]); box('#e6b877', bx - 9, by - 9, w + 18, 4, [10, 10, 0, 0]);
+  x.fillStyle = '#fff1d2'; x.fillRect(bx, by, w, h);
+  x.fillStyle = '#f0dcb2'; for (let i = 0; i < G.w; i++) x.fillRect(bx + (i + .5) * cell - .5, by, 1, h);
+  box('#8a5427', bx - 14, by + h, w + 28, 11, 5); box('#b97a3f', bx - 14, by + h, w + 28, 4, 5); // barre du métier
+}
+const colX = x => bx + (x + .5) * cell;
+function draw(dt) {
+  if (boardOld) paintBoard();
+  const floor = by + G.h * cell, won = ended === 'win', cp = Math.round(cell * dpr);
+  pull();
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cv.width, cv.height); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  for (let x = 0; x < G.w; x++) {
+    off[x] = Math.min(shown[x], off[x] + dt / FALL * Math.max(1, shown[x] - off[x]));
+    const n = won ? G.h : G.h - shown[x]; if (n <= 0) continue;
+    ctx.drawImage(image, x * cp, 0, cp, n * cp, bx + x * cell, by + (won ? 0 : off[x]) * cell, cell, n * cell);
+  }
+  // un fil tendu entre chaque bobine et la maille qu'elle tire
+  slots.forEach((b, s) => {
+    if (!b || !b.quota || b.col === undefined) return;
+    const to = colX(b.col); b.x = b.x === undefined ? to : b.x + (to - b.x) * Math.min(1, dt / 45);
+    const [sx, sy] = slotXY[s];
+    for (const [w, c] of [[4.5, '#00000055'], [2.8, hex[b.c]]]) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = 'round'; ctx.beginPath(); ctx.moveTo(b.x, floor - cell * .3); ctx.bezierCurveTo(b.x, floor + 24, sx, sy - 26, sx, sy + 4); ctx.stroke(); }
+    ctx.fillStyle = '#fff'; ctx.strokeStyle = INK; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(b.x, floor + 4, 5, 0, 7); ctx.fill(); ctx.stroke();
+  });
+  bits = bits.filter(p => {
+    const u = (T - p.t) / FLY; if (u >= 1) return false;
+    const [sx, sy] = slotXY[p.s], e = u * u, z = cell * (1.15 - .6 * u);
+    ctx.drawImage(tiles[p.c], p.x + (sx - p.x) * e - z / 2, floor + (sy + 10 - floor) * u - z / 2, z, z);
+    return true;
+  });
+  slots.forEach((b, i) => { if (b && b.n <= 0) { slots[i] = null; dirtySlots = true; } });
+}
+
+let dirtySlots = true;
+function buildSlots() {
+  $('slots').style.gridTemplateColumns = `repeat(${slots.length},1fr)`;
+  $('slots').innerHTML = slots.map((_, i) => `<div data-s="${i}"><svg viewBox="0 0 60 74"><rect class="q" x="22" y="8" width="16" height="54"/><g class="y"><rect x="10" y="14" width="40" height="46" rx="7"/><path class="s" d="M12 21h36M12 29h36M12 37h36M12 45h36M12 53h36"/></g><rect class="w" x="6" y="4" width="48" height="10" rx="4"/><rect class="w" x="4" y="60" width="52" height="12" rx="4"/><rect class="q" x="4" y="67" width="52" height="5" rx="2.500"/></svg><b hidden></b></div>`).join('');
+}
+function renderSlots() {
+  if ($('slots').children.length !== slots.length) buildSlots();
+  slots.forEach((b, i) => {
+    const el = $('slots').children[i], tag = el.lastElementChild;
+    const p = b && G.parked.find(p => p.id === b.id), go = !!p && !ended && Engine.nearest(G, p.c) >= 0;
+    el.classList.toggle('go', go);
+    el.setAttribute('aria-label', !b ? `Place ${i + 1} libre` : `Place ${i + 1}, ${COLORS[L.pal[b.c]][1]}, ${b.n} mailles à tirer${go ? ', à relancer' : ''}`);
+    tag.hidden = !b; el.classList.toggle('on', !!b && b.quota > 0);
+    const y = el.querySelector('.y'); y.style.setProperty('--f', b ? .5 + .5 * (1 - b.n / b.total) : 0); if (b) y.style.fill = hex[b.c];
+    if (b) { const h = hex[b.c]; tag.style.background = h; tag.style.color = onCol(h); }
+    const n = b && b.n ? String(b.n) : ''; if (tag.textContent !== n) tag.textContent = n;
+  });
+  dirtySlots = false;
+  const all = G.w * G.h;
+  const sm = $('name').querySelector('small'); if (sm) sm.textContent = `Niveau ${li + 1} · ${left} / ${all}`;
+}
+function renderCols() {
+  $('cols').style.gridTemplateColumns = `repeat(${G.cols.length},1fr)`;
+  $('cols').innerHTML = G.cols.map((col, i) => {
+    const q = col.slice(G.ptr[i]), st = b => `background:${hex[b.c]};color:${onCol(hex[b.c])}`;
+    if (!q.length) return '<div class="col"></div>';
+    return `<div class="col"><button data-c="${i}" style="${st(q[0])}" aria-label="File ${i + 1} : ${q[0].n} mailles, ${COLORS[L.pal[q[0].c]][1]}">${ANT}${q[0].n}</button>${q.slice(1, 4).map(b => `<i style="${st(b)}">${b.n}</i>`).join('')}${q.length > 4 ? `<small>+ ${q.length - 4}</small>` : ''}</div>`;
+  }).join('');
+  dirtySlots = true;
+}
+
+/* ---------- fin de partie ---------- */
+function finish() {
+  if (!G.left) {
+    ended = 'win';
+    if (!demo) { done[L.name] = 1; save('faits', done); }
+    const nl = (li + 1) % LEVELS.length;
+    $('end').innerHTML = demo ? `<h2>C'était faisable !</h2><div class="row"><button class="big" data-a="again">À moi de jouer</button></div>`
+      : `<h2>Tout est détricoté !</h2><p>${G.w * G.h} mailles, ${G.ptr.reduce((a, b) => a + b, 0)} bobines.</p><div class="row"><button class="big" data-a="next" data-l="${nl}">Niveau suivant</button><button class="big alt" data-a="again">Rejouer</button></div>`;
+    jingle(true);
+  } else {
+    ended = 'lost';
+    const names = [...new Set(G.parked.map(b => COLORS[L.pal[b.c]][1]))], all = G.w * G.h;
+    $('end').innerHTML = `<h2>Parking bloqué</h2><p>Les ${G.places} bobines attendent (${names.join(', ')}) et aucune de ces couleurs n'est en bas d'une colonne.</p><p><b>${Math.round((all - G.left) / all * 100)} % de l'image détricotée.</b></p><div class="row"><button class="big" data-a="again">Recommencer</button><button class="big alt" data-a="demo">Voir une solution</button></div>`;
+    jingle(false);
+  }
+  $('end').hidden = false; dirtySlots = dirty = boardOld = true;
+}
+
+/* ---------- boucle ---------- */
+let prev = 0;
+function frame(now) {
+  const dt = Math.min(60, now - prev); prev = now;
+  if ($('menu').hidden) {
+    const busy = todo || bits.length || off.some((o, x) => o < shown[x]), v = demo ? 4 : opt.speed;
+    if (busy || dirty) { T += dt * v; dirty = false; draw(dt * v); }
+    if (dirtySlots) renderSlots();
+    if (!ended && !todo) {
+      if (G.left ? Engine.lost(G) : !busy) finish();
+      else if (demo && G.left && slots.includes(null)) play(+L.sol[demo.i++], true);
+    }
+  }
+  requestAnimationFrame(frame);
+}
+
+/* ---------- commandes ---------- */
+// On réagit dès l'appui, sans attendre le relâchement ; « click » ne sert plus qu'au clavier (detail 0).
+const press = (id, sel, act) => {
+  $(id).addEventListener('pointerdown', e => { const b = e.button === 0 && e.target.closest(sel); if (b) act(b); });
+  $(id).addEventListener('click', e => { const b = e.detail === 0 && e.target.closest(sel); if (b) act(b); });
+};
+press('cols', '[data-c]', b => { if (!play(+b.dataset.c)) nope(b); });
+addEventListener('keydown', e => { if (e.target.tagName !== 'INPUT' && $('menu').hidden && /^[1-4]$/.test(e.key) && +e.key <= G.cols.length) play(+e.key - 1); });
+$('end').addEventListener('click', e => {
+  const b = e.target.closest('[data-a]'); if (!b) return;
+  if (b.dataset.a === 'next') start(+b.dataset.l);
+  else { start(li); if (b.dataset.a === 'demo') demo = { i: 0 }; }
+});
+// dans la boîte à jeux, le jeu tourne dans un cadre nommé « jeu »
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+$('bAgain').onclick = () => start(li);
+const showSpeed = () => $('bSpeed').textContent = '×' + opt.speed;
+$('bSpeed').onclick = () => { opt.speed = opt.speed % 3 + 1; save('reglages', opt); showSpeed(); };
+const showSound = () => { $('bSound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/><path d="${opt.sound ? 'M17 9c1.500 1.800 1.500 4.200 0 6M19.500 6.500c3 3.500 3 7.500 0 11' : 'M17 9.500l5 5M22 9.500l-5 5'}"/></svg>`; $('bSound').setAttribute('aria-pressed', opt.sound); };
+$('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); showSound(); beep(500, .1); };
+$('bMenu').onclick = () => {
+  $('list').innerHTML = LEVELS.map((l, i) => `<button data-l="${i}" ${i === li ? 'aria-current="true"' : ''}><canvas width="${l.rows[0].length}" height="${l.rows.length}"></canvas><span>${i + 1}. ${l.name}${done[l.name] ? CHECK : ''}</span></button>`).join('');
+  [...$('list').querySelectorAll('canvas')].forEach((c, i) => { const x = c.getContext('2d'); LEVELS[i].rows.forEach((r, y) => [...r].forEach((ch, k) => { x.fillStyle = COLORS[ch][0]; x.fillRect(k, y, 1, 1); })); });
+  $('menu').hidden = false; $('bClose').focus({ preventScroll: true });
+};
+const closeMenu = () => { $('menu').hidden = true; dirty = dirtySlots = true; };
+$('bClose').onclick = closeMenu;
+addEventListener('keydown', e => { if (e.key === 'Escape') closeMenu(); });
+$('list').addEventListener('click', e => { const b = e.target.closest('[data-l]'); if (b) { closeMenu(); start(+b.dataset.l); } });
+addEventListener('resize', () => layout());
+document.fonts?.ready.then(() => layout());
+
+showSpeed(); showSound();
+const p = load('partie', null);
+const fresh = Math.max(0, LEVELS.findIndex(l => !done[l.name]));
+try { p && p.l in LEVELS ? start(p.l, p.low && LEVELS[p.l].sol === p.sig ? p : null) : start(fresh); } catch { start(fresh); }
+requestAnimationFrame(frame);
+}
+</script></body></html>

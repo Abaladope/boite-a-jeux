@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Tombe pile !</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--fond:#2a1b66;--ink:#17111c;--creme:#fff4d9;--rouge:#e3262e}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--fond) repeating-linear-gradient(60deg,#ffffff09 0 9px,transparent 9px 18px);color:var(--creme);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#stage{height:100%;max-width:900px;margin:auto;padding:0 12px 12px;display:flex;flex-direction:column;gap:10px}
+header{display:flex;align-items:center;gap:8px;padding-top:8px}
+header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 #150c3a;display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+header button:active{transform:translateY(2px);box-shadow:0 1px 0 #150c3a}
+header button svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+h1{flex:1;margin:0;font-size:21px;line-height:1.05;font-weight:800}h1 small{display:block;font-size:14px;font-weight:700;margin-top:2px}
+#zone{flex:1;min-height:0;position:relative;display:grid;place-items:center}
+canvas{display:block}#cv{border:6px solid #150c3a;border-radius:12px;background:#120a33;flex:none}
+#jeu{display:flex;gap:12px;align-items:flex-start;justify-content:center}
+#gauche,#droite{width:112px;display:flex;flex-direction:column;gap:10px}
+.bloc{display:flex;flex-direction:column;align-items:center;width:100%;padding:8px;border-radius:14px;background:#150c3a}.bloc span{font-weight:700;font-size:15px;line-height:1.1}.bloc b{font-size:25px;line-height:1.1;font-weight:800}
+#carte{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(88%,360px);padding:22px;border-radius:24px;background:var(--creme);color:var(--ink);text-align:center;box-shadow:0 7px 0 #0006}
+#carte h2{margin:0;font-size:30px;line-height:1.05;font-weight:800}#carte p{margin:8px 0 16px;font-size:18px}
+.big{min-height:52px;padding:0 26px;border-radius:16px;background:var(--rouge);color:#fff;font-weight:800;font-size:20px;box-shadow:0 4px 0 #921a15}.big:active{transform:translateY(3px);box-shadow:0 1px 0 #921a15}
+#aide{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;align-items:center;justify-content:center;width:max-content;max-width:100%;margin:14px auto 18px;text-align:left;font-size:17px;line-height:1.15}
+#aide b{min-width:44px;padding:5px 9px;border-radius:9px;background:#ecd6a8;box-shadow:0 3px 0 #bd9f66;text-align:center;font-size:16px}
+@media(max-width:560px){header button span{display:none}h1{font-size:18px}
+#stage{padding:0 8px 8px}#jeu{display:grid;grid-template:"g d" auto "c c" auto/1fr auto;gap:8px;width:100%;justify-items:center}#cv{grid-area:c}
+#gauche{grid-area:g;width:100%;flex-direction:row;gap:6px}#droite{grid-area:d;width:138px}.bloc{padding:5px;border-radius:11px;height:66px;gap:2px}.bloc span{font-size:13px}.bloc b{font-size:19px;margin:auto 0}}
+</style></head><body>
+<main id="stage">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button>
+<h1>Tombe pile !<small id="record"></small></h1>
+<button id="bPause" aria-label="Pause"></button><button id="bSound" aria-label="Son"></button></header>
+<div id="zone"><div id="jeu">
+<div id="gauche"><button class="bloc" id="bGarde" aria-label="Mettre la pièce en réserve"><span>Réserve</span><canvas id="reserve"></canvas></button><div class="bloc nb"><span>Score</span><b id="score">0</b></div><div class="bloc nb"><span>Niveau</span><b id="niveau">1</b></div><div class="bloc nb"><span>Lignes</span><b id="lignes">0</b></div></div>
+<canvas id="cv"></canvas>
+<div id="droite"><div class="bloc"><span>Suite</span><canvas id="suite"></canvas></div></div></div>
+<div id="carte" role="dialog"></div></div>
+</main>
+<script>
+// Tetris classique : règles pures. Grille de 10 × 20 (plus 2 rangées cachées en haut), tirage par sacs de 7 pièces,
+// rotation officielle avec décalages contre les murs, réserve, 10 lignes par niveau.
+const Engine = {
+  W: 10, H: 22, CACHE: 2,
+  PIECES: {
+    I: ['....', 'XXXX', '....', '....'], J: ['X..', 'XXX', '...'], L: ['..X', 'XXX', '...'], O: ['XX', 'XX'],
+    S: ['.XX', 'XX.', '...'], T: ['.X.', 'XXX', '...'], Z: ['XX.', '.XX', '...'],
+  },
+  // décalages essayés quand la rotation ne rentre pas : [x, y] vers le bas, pour une rotation à droite depuis r
+  COUPS: {
+    n: [[[0, 0], [-1, 0], [-1, -1], [0, 2], [-1, 2]], [[0, 0], [1, 0], [1, 1], [0, -2], [1, -2]], [[0, 0], [1, 0], [1, -1], [0, 2], [1, 2]], [[0, 0], [-1, 0], [-1, 1], [0, -2], [-1, -2]]],
+    I: [[[0, 0], [-2, 0], [1, 0], [-2, 1], [1, -2]], [[0, 0], [-1, 0], [2, 0], [-1, -2], [2, 1]], [[0, 0], [2, 0], [-1, 0], [2, -1], [-1, 2]], [[0, 0], [1, 0], [-2, 0], [1, 2], [-2, -1]]],
+  },
+  cases(k, r) {
+    const memo = Engine._c || (Engine._c = {}); if (memo[k + r]) return memo[k + r];
+    let f = Engine.PIECES[k].map(l => [...l]); for (let i = 0; i < r; i++) f = f[0].map((_, x) => f.map(l => l[x]).reverse());
+    const c = []; f.forEach((l, y) => l.forEach((v, x) => v === 'X' && c.push([x, y]))); return memo[k + r] = c;
+  },
+  create(rnd = Math.random) {
+    const G = { g: Array(Engine.W * Engine.H).fill(''), file: [], p: null, reserve: null, echange: true, score: 0, lignes: 0, niveau: 1, serie: -1, perdu: false };
+    Engine.suivante(G, rnd); return G;
+  },
+  remplit(G, rnd) { // au moins 7 pièces d'avance ; chaque sac contient les 7 formes une fois
+    while (G.file.length < 7) { const s = Object.keys(Engine.PIECES); for (let i = s.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [s[i], s[j]] = [s[j], s[i]]; } G.file.push(...s); }
+  },
+  libre(G, k, r, x, y) { return Engine.cases(k, r).every(([a, b]) => x + a >= 0 && x + a < Engine.W && y + b < Engine.H && (y + b < 0 || !G.g[(y + b) * Engine.W + x + a])); },
+  entre(G, k) {
+    G.p = { k, r: 0, x: k === 'O' ? 4 : 3, y: 0 };
+    if (!Engine.libre(G, k, 0, G.p.x, G.p.y)) G.perdu = true; else if (Engine.libre(G, k, 0, G.p.x, G.p.y + 1)) G.p.y++;
+  },
+  suivante(G, rnd = Math.random) { Engine.remplit(G, rnd); G.echange = true; Engine.entre(G, G.file.shift()); Engine.remplit(G, rnd); },
+  bouge(G, dx, dy) { const p = G.p; if (G.perdu || !Engine.libre(G, p.k, p.r, p.x + dx, p.y + dy)) return false; p.x += dx; p.y += dy; return true; },
+  tourne(G, s) { // s = 1 à droite, -1 à gauche
+    const p = G.p, r = (p.r + s + 4) % 4; if (G.perdu || p.k === 'O') return false;
+    const T = Engine.COUPS[p.k === 'I' ? 'I' : 'n'], l = s > 0 ? T[p.r] : T[r].map(([x, y]) => [-x, -y]);
+    for (const [x, y] of l) if (Engine.libre(G, p.k, r, p.x + x, p.y + y)) { p.r = r; p.x += x; p.y += y; return true; }
+    return false;
+  },
+  garde(G, rnd = Math.random) { // une seule fois par pièce
+    if (!G.echange || G.perdu) return false;
+    const k = G.reserve; G.reserve = G.p.k; if (k) Engine.entre(G, k); else Engine.suivante(G, rnd); G.echange = false; return true;
+  },
+  ombre(G) { let y = G.p.y; while (Engine.libre(G, G.p.k, G.p.r, G.p.x, y + 1)) y++; return y; },
+  // Fixe la pièce, retire les lignes pleines et fait entrer la suivante. Renvoie { lignes: [y], cases }.
+  pose(G, rnd = Math.random) {
+    const { k, r, x, y } = G.p, W = Engine.W, cases = Engine.cases(k, r).map(([a, b]) => [x + a, y + b]);
+    for (const [a, b] of cases) if (b >= 0) G.g[b * W + a] = k;
+    const lignes = []; for (let l = 0; l < Engine.H; l++) if (G.g.slice(l * W, l * W + W).every(Boolean)) lignes.push(l);
+    for (const l of lignes) { G.g.splice(l * W, W); G.g.unshift(...Array(W).fill('')); }
+    if (lignes.length) { G.serie++; G.score += ([0, 100, 300, 500, 800][lignes.length] + 50 * G.serie) * G.niveau; G.lignes += lignes.length; G.niveau = 1 + Math.floor(G.lignes / 10); } else G.serie = -1;
+    if (cases.every(([, b]) => b < Engine.CACHE)) G.perdu = true; // posée entièrement au-dessus du cadre
+    else Engine.suivante(G, rnd);
+    return { lignes, cases, k };
+  },
+  // durée d'une chute d'une case, en ms (courbe officielle)
+  rythme(G) { const n = Math.min(G.niveau, 20) - 1; return 1000 * (.8 - n * .007) ** n; },
+};
+
+</script>
+<script>
+{
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+const $ = id => document.getElementById(id), W = Engine.W, H = Engine.H, CA = Engine.CACHE;
+const TON = { I: '#19bfff', J: '#2a62ff', L: '#ff8a00', O: '#ffe100', S: '#25c81c', T: '#b03cff', Z: '#ff1f2d' };
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('tetris.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('tetris.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) }, tactile = matchMedia('(pointer:coarse)').matches;
+const cv = $('cv'), cx = cv.getContext('2d');
+let record = load('record', 0), G = load('partie', null), etat = 'pret', u = 20, dpr = 1; // etat : pret, joue, pause, fini
+let avant = 0, chute = 0, sol = 0, sursis = 0, vide = null, eclats = [], secoue = 0; // vide : lignes en train de disparaître
+if (!G || G.perdu || !G.p) G = Engine.create(); else etat = 'pause';
+
+/* ---------- dessin ---------- */
+function mesure() {
+  const z = $('zone'), etroit = innerWidth <= 560, l = etroit ? z.clientWidth : z.clientWidth - 248, h = z.clientHeight - (etroit ? 74 : 0);
+  u = Math.max(8, Math.floor(Math.min((l - 12) / W, (h - 12) / (H - CA)))); dpr = Math.min(3, devicePixelRatio || 1);
+  cv.width = W * u * dpr; cv.height = (H - CA) * u * dpr; cv.style.width = W * u + 12 + 'px'; cv.style.height = (H - CA) * u + 12 + 'px'; petits(); dessine();
+}
+function bloc(c, x, y, s, k, fin) { // une case : dessus clair, dessous foncé
+  const t = TON[k], m = s * .04, e = s - 2 * m, r = s * .16;
+  if (fin) { c.lineWidth = Math.max(1.5, s * .08); c.strokeStyle = t; c.globalAlpha = .75; c.beginPath(); c.roundRect(x + m * 2, y + m * 2, s - 4 * m, s - 4 * m, r); c.stroke(); c.globalAlpha = 1; return; }
+  c.fillStyle = t; c.beginPath(); c.roundRect(x + m, y + m, e, e, r); c.fill();
+  c.fillStyle = '#0003'; c.beginPath(); c.roundRect(x + m, y + s * .76, e, s * .24 - m, [0, 0, r, r]); c.fill();
+  c.fillStyle = '#fff6'; c.beginPath(); c.roundRect(x + s * .14, y + s * .12, s * .72, s * .14, s * .07); c.fill();
+}
+function vignette(id, l, larg, haut, sens) { // réserve et pièces suivantes
+  const c = $(id), x = c.getContext('2d'); c.width = larg * dpr; c.height = haut * dpr; c.style.width = larg + 'px'; c.style.height = haut + 'px'; x.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const n = Math.max(1, l.length), pw = sens ? larg / n : larg, ph = sens ? haut : haut / n, s = Math.min(pw / 4.4, ph / 2.5);
+  l.forEach((k, i) => { if (!k) return; const C = Engine.cases(k, 0), x0 = Math.min(...C.map(a => a[0])), x1 = Math.max(...C.map(a => a[0])) + 1, y0 = Math.min(...C.map(a => a[1])), y1 = Math.max(...C.map(a => a[1])) + 1;
+    const ox = (sens ? i * pw : 0) + (pw - (x1 + x0) * s) / 2, oy = (sens ? 0 : i * ph) + (ph - (y1 + y0) * s) / 2; for (const [a, b] of C) bloc(x, ox + a * s, oy + b * s, s, k); });
+}
+function petits() {
+  const e = innerWidth <= 560; vignette('reserve', [G.reserve], e ? 52 : 90, e ? 34 : 62); $('reserve').style.opacity = G.echange ? 1 : .4;
+  vignette('suite', G.file.slice(0, 3), e ? 126 : 90, e ? 34 : 190, e);
+  $('score').textContent = G.score.toLocaleString('fr-BE'); $('niveau').textContent = G.niveau; $('lignes').textContent = G.lignes; $('record').textContent = `Record : ${record.toLocaleString('fr-BE')}`;
+}
+function dessine() {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.fillStyle = '#120a33'; cx.fillRect(0, 0, W * u, (H - CA) * u);
+  if (secoue > 0) cx.translate(0, secoue / 30);
+  cx.fillStyle = '#ffffff0b'; for (let y = 0; y < H - CA; y++) for (let x = y % 2; x < W; x += 2) cx.fillRect(x * u, y * u, u, u);
+  const g = vide ? vide.g : G.g; // pendant l'effacement on montre la grille d'avant
+  for (let y = CA; y < H; y++) { const part = vide && vide.lignes.includes(y); for (let x = 0; x < W; x++) { const k = g[y * W + x]; if (!k) continue;
+    if (part) { const f = Math.min(1, Math.max(0, (vide.t - Math.abs(x - 4.5) * 22) / 130)); if (f >= 1) continue; const s = u * (1 - f); cx.globalAlpha = 1 - f * .5; cx.fillStyle = '#fff'; cx.fillRect(x * u + (u - s) / 2, (y - CA) * u + (u - s) / 2, s, s); cx.globalAlpha = 1; }
+    else bloc(cx, x * u, (y - CA) * u, u, k); } }
+  if (!vide && etat !== 'fini' && etat !== 'pret') { const p = G.p, o = Engine.ombre(G), C = Engine.cases(p.k, p.r);
+    if (o !== p.y) for (const [a, b] of C) if (o + b >= CA) bloc(cx, (p.x + a) * u, (o + b - CA) * u, u, p.k, true);
+    for (const [a, b] of C) if (p.y + b >= CA) bloc(cx, (p.x + a) * u, (p.y + b - CA) * u, u, p.k); }
+  for (const e of eclats) { cx.globalAlpha = Math.max(0, e.v / 500); cx.fillStyle = e.c; cx.fillRect(e.x * u, e.y * u, u * .22, u * .22); } cx.globalAlpha = 1;
+}
+
+/* ---------- partie ---------- */
+const AIDE = tactile ? [['↔', 'Glisser pour déplacer'], ['Toucher', 'Tourner'], ['↓', 'Glisser vite : lâcher'], ['Réserve', 'Toucher pour garder']] : [['← →', 'Déplacer'], ['↑', 'Tourner'], ['↓', 'Descendre'], ['Espace', 'Lâcher'], ['C', 'Garder en réserve'], ['P', 'Pause']];
+function carte(h, p, b, aide) {
+  $('carte').hidden = !h; if (!h) return;
+  $('carte').innerHTML = `<h2>${h}</h2>${aide ? `<div id="aide">${AIDE.map(([a, b]) => `<b>${a}</b><span>${b}</span>`).join('')}</div>` : `<p>${p}</p>`}<button class="big" id="go">${b}</button>`;
+  $('go').onclick = lance; $('go').focus({ preventScroll: true });
+}
+function etatVers(e) {
+  etat = e; $('bPause').innerHTML = e === 'joue' ? '<svg viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z" fill="currentColor"/></svg>'; $('bPause').setAttribute('aria-label', e === 'joue' ? 'Pause' : 'Jouer');
+  if (e === 'joue') carte(); else if (e === 'pause') carte('Pause', `Niveau ${G.niveau}, ${G.lignes} ligne${G.lignes > 1 ? 's' : ''}.`, 'Continuer'); else if (e === 'pret') carte('Prêt ?', '', 'Jouer', true);
+  save('partie', e === 'pause' || e === 'joue' ? G : null); petits();
+}
+function lance() {
+  if (etat === 'joue') return;
+  if (etat === 'fini') { G = Engine.create(); eclats = []; }
+  if (etat !== 'pause') { chute = sol = sursis = 0; vide = null; } lache(); avant = performance.now(); beep(330, .06, 'sine', .04); etatVers('joue');
+}
+function pause() { if (etat === 'joue') { lache(); etatVers('pause'); } }
+const actif = () => etat === 'joue' && !vide;
+// Posée, la pièce laisse une demi-seconde pour bouger encore ; chaque geste relance ce délai, quinze fois au plus.
+function touche() { if (sursis < 15) { sol = 0; sursis++; } }
+function bouge(d) { if (!actif() || !Engine.bouge(G, d, 0)) return false; touche(); beep(220, .025, 'triangle', .03, 0, 1); return true; }
+function tourne(s) { if (!actif()) return; if (Engine.tourne(G, s)) { touche(); beep(340, .05, 'triangle', .045, 0, 1.2); } }
+function descend() { if (!actif() || !Engine.bouge(G, 0, 1)) return false; G.score++; chute = 0; $('score').textContent = G.score.toLocaleString('fr-BE'); return true; }
+function tombe() { if (!actif()) return; const y = Engine.ombre(G); G.score += 2 * (y - G.p.y); G.p.y = y; secoue = 130; fixe(true); }
+function garde() { if (!actif()) return; if (Engine.garde(G)) { chute = sol = sursis = 0; beep(294, .08, 'triangle', .05, 0, 1.5); petits(); if (G.perdu) fin(); } else beep(130, .1, 'square', .02); }
+const GAMME = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+function fixe(fort) {
+  const g = [...G.g], n = G.niveau, p = { ...G.p }, r = Engine.pose(G); chute = sol = sursis = 0;
+  beep(fort ? 110 : 140, .1, 'triangle', fort ? .12 : .07, 0, .6);
+  if (r.lignes.length) { // les lignes s'effacent du centre vers les bords, une note par colonne, plus haut à chaque ligne et à chaque série
+    for (const [a, b] of r.cases) if (b >= 0) g[b * W + a] = p.k;
+    vide = { g, lignes: r.lignes, t: 0 }; const base = 262 * 2 ** (Math.min(12, (r.lignes.length - 1) * 2 + Math.max(0, G.serie) * 2) / 12);
+    for (let i = 0; i < 5; i++) beep(base * 2 ** (GAMME[i + r.lignes.length - 1] / 12), .14, 'sine', .04 + .004 * i, i * .045, 1);
+    if (r.lignes.length === 4) [523, 659, 784, 1047].forEach((f, i) => beep(f, .22, 'triangle', .05, .26 + i * .08, 1));
+    if (G.niveau > n) [392, 523, 659].forEach((f, i) => beep(f, .2, 'sine', .05, .4 + i * .1, 1));
+    for (const y of r.lignes) for (let x = 0; x < W; x++) eclats.push({ x: x + .4, y: y - CA + .4, dx: (x - 4.5) * .0022, dy: -.002 - Math.random() * .004, v: 500, c: TON[g[y * W + x]] });
+  }
+  if (G.score > record) { record = G.score; save('record', record); }
+  save('partie', G); petits(); if (G.perdu && !vide) fin();
+}
+function fin() {
+  const neuf = G.score > 0 && G.score >= record; etatVers('fini'); jingle(neuf);
+  setTimeout(() => { if (etat === 'fini') carte(neuf ? 'Nouveau record !' : 'Ça déborde !', `${G.score.toLocaleString('fr-BE')} points, ${G.lignes} ligne${G.lignes > 1 ? 's' : ''}, niveau ${G.niveau}.`, 'Rejouer'); }, 500);
+}
+function frame(now) {
+  const dt = Math.min(100, now - avant); avant = now;
+  if (etat === 'joue') {
+    if (vide) { vide.t += dt; if (vide.t > 260) { vide = null; if (G.perdu) fin(); } }
+    else { repete(dt); if (etat === 'joue' && !vide) { const R = Engine.rythme(G); chute += dt;
+      while (chute >= R && Engine.bouge(G, 0, 1)) { chute -= R; sol = 0; }
+      if (!Engine.libre(G, G.p.k, G.p.r, G.p.x, G.p.y + 1)) { chute = 0; sol += dt; if (sol >= 500) fixe(); } } }
+  }
+  if (secoue > 0) secoue -= dt; for (const e of eclats) { e.x += e.dx * dt; e.y += e.dy * dt; e.dy += .00002 * dt; e.v -= dt; } eclats = eclats.filter(e => e.v > 0);
+  dessine(); requestAnimationFrame(frame);
+}
+
+/* ---------- commandes ---------- */
+let cote = 0, tenu = 0, bas = false, tb = 0; const appuis = new Set();   // cote : -1 ou 1 tant qu'une flèche est tenue
+const lache = () => { cote = 0; bas = false; appuis.clear(); };
+function repete(dt) { // flèche tenue : un pas, une petite attente, puis tout droit jusqu'au mur
+  if (cote) { tenu += dt; while (tenu >= 170 + 35) { tenu -= 35; if (!bouge(cote)) { tenu = 170; break; } } }
+  if (bas) { tb += dt; while (tb >= 40) { tb -= 40; if (!descend()) { tb = 0; break; } } }
+}
+addEventListener('keydown', e => {
+  const c = e.code; if (e.ctrlKey || e.metaKey || e.altKey) return;
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(c)) e.preventDefault(); if (e.repeat) return;
+  if (etat !== 'joue') { if ((c === 'Space' || c === 'Enter' || c === 'KeyP') && !$('carte').hidden && !e.target.closest?.('header button')) { e.preventDefault(); lance(); } return; }
+  if (c === 'ArrowLeft' || c === 'ArrowRight') { appuis.add(c); cote = c === 'ArrowLeft' ? -1 : 1; tenu = 0; bouge(cote); }
+  else if (c === 'ArrowDown') { bas = true; tb = 0; descend(); }
+  else if (c === 'ArrowUp' || c === 'KeyX') tourne(1); else if (e.key.toLowerCase() === 'z' || c === 'KeyZ') tourne(-1);
+  else if (c === 'Space') tombe(); else if (c === 'KeyC' || c.startsWith('Shift')) garde(); else if (c === 'KeyP' || c === 'Escape') pause();
+});
+addEventListener('keyup', e => {
+  if (e.code === 'ArrowDown') bas = false;
+  if (appuis.delete(e.code)) { const a = [...appuis].pop(); const d = a ? a === 'ArrowLeft' ? -1 : 1 : 0; if (d !== cote) { cote = d; tenu = 0; if (d) bouge(d); } }
+});
+let doigt = null;
+$('zone').addEventListener('pointerdown', e => { if (!e.target.closest('button') && etat === 'joue') doigt = { id: e.pointerId, x: e.clientX, y: e.clientY, x0: e.clientX, y0: e.clientY, t: performance.now(), bouge: false, p: G.p }; });
+addEventListener('pointermove', e => {
+  const d = doigt; if (!d || e.pointerId !== d.id) return; const pas = Math.max(18, u * .9);
+  if (d.p !== G.p) return; // la pièce suivante demande un nouveau geste
+  while (Math.abs(e.clientX - d.x) >= pas) { const s = Math.sign(e.clientX - d.x); d.x += s * pas; d.bouge = true; d.y = e.clientY; bouge(s); }
+  if (performance.now() - d.t > 220) while (e.clientY - d.y >= pas) { d.y += pas; d.bouge = true; descend(); }
+});
+addEventListener('pointerup', e => {
+  const d = doigt; if (!d || e.pointerId !== d.id) return; doigt = null; if (d.p !== G.p) return; const y = e.clientY - d.y0, x = e.clientX - d.x0, t = performance.now() - d.t;
+  if (!d.bouge && y > 45 && y > Math.abs(x) * 1.3 && t < 320) tombe(); else if (!d.bouge && Math.hypot(x, y) < 14) tourne(1);
+});
+addEventListener('pointercancel', () => { doigt = null; });
+$('bGarde').onclick = () => { garde(); $('bGarde').blur(); };
+$('bPause').onclick = () => { $('bPause').blur(); if (etat === 'joue') pause(); else if (!$('carte').hidden) lance(); };
+$('bHome').onclick = () => { pause(); if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }); addEventListener('blur', pause); addEventListener('pagehide', pause);
+const son = () => { $('bSound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${opt.sound ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>' : '<path d="M17 10l4 4M21 10l-4 4"/>'}</svg>`; $('bSound').setAttribute('aria-pressed', opt.sound); };
+$('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(440, .1); $('bSound').blur(); };
+new ResizeObserver(mesure).observe($('zone')); son(); etatVers(etat); requestAnimationFrame(n => { avant = n; frame(n); });
+
+}
+</script></body></html>

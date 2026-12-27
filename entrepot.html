@@ -1,0 +1,971 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>L'Entrepôt</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--sol:#46506a;--sol2:#343c52;--ink:#17111c;--creme:#fff4d9;--rouge:#e3262e;--jaune:#ffd21f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--sol) repeating-linear-gradient(60deg,#ffffff08 0 9px,transparent 9px 18px);color:var(--creme);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+svg{display:block}.ic{width:100%;height:100%}.pc{width:1.15em;height:1.15em;flex:none}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+#stage{position:relative;height:100%;max-width:600px;margin:auto;padding:0 10px;display:grid;gap:8px;grid-template:"tete" auto "camions" auto "cour" 1fr "recettes" auto "atelier" auto "quai" auto "nav" auto/1fr}
+header{grid-area:tete;display:flex;align-items:center;gap:8px;padding-top:8px}
+header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 #1f2536;display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+header button:active{transform:translateY(2px);box-shadow:0 1px 0 #1f2536}
+header svg:not(.pc){width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+h1{flex:1;margin:0;font-size:21px;line-height:1.05;font-weight:800}
+#prog{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700;margin-top:3px;white-space:nowrap}
+#prog span{flex:1;max-width:120px;height:9px;border-radius:5px;background:#0005;overflow:hidden}#xp{display:block;height:100%;background:var(--jaune);border-radius:5px;transition:width .5s}
+.fete{transform-origin:left;animation:fete .4s 4}@keyframes fete{50%{transform:scale(1.12);color:var(--jaune)}}
+.sous{display:flex;align-items:center;gap:5px;font-size:22px;font-weight:800;line-height:1;min-width:64px;justify-content:flex-end}
+#cour{grid-area:cour;min-height:120px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8px}
+#hangar{position:relative;flex:none;background:#e9dcc0;background-image:linear-gradient(#0000001c 2px,transparent 2px),linear-gradient(90deg,#0000001c 2px,transparent 2px);background-size:var(--u) var(--u);background-position:-1px -1px;box-shadow:0 0 0 0 #000}
+#hangar::before{content:"";position:absolute;inset:-12px -12px -10px;border:12px solid #b23a2e;border-bottom:0;border-radius:12px 12px 0 0;pointer-events:none}
+#hangar.droite::before{border-right-color:transparent}#hangar.haut::before{border-top-color:transparent}
+#hangar::after{content:"";position:absolute;left:-12px;right:-12px;bottom:-9px;height:9px;background:repeating-linear-gradient(120deg,var(--jaune) 0 12px,var(--ink) 12px 24px)}
+#hangar .cs{position:absolute;left:0;top:0;transition:transform .12s}
+.cs{display:block;cursor:grab;touch-action:none;flex:none}.cs svg{width:100%;height:100%;overflow:visible;pointer-events:none}
+.tuile{width:min(100%,50px);aspect-ratio:1;max-height:100%;padding:3px;border-radius:9px;border:2.500px solid var(--ink);background:var(--c)}.tuile svg{background:#fffbe9;border-radius:50%;padding:12%}.tuile.pro{background:#f6dfb4;border-bottom:7px solid var(--c);box-shadow:0 0 0 2px var(--ink)}.tuile.pro svg{background:none;padding:0}
+#hangar .cs{pointer-events:none}#hangar .cs svg g{pointer-events:auto}
+.tenu{opacity:.22}
+.no{animation:no .3s}@keyframes no{25%{translate:-6px}75%{translate:6px}}
+#zq{grid-area:quai;display:flex;gap:8px;align-items:flex-end}
+#quai{display:flex;gap:6px;height:76px;padding:6px;border-radius:14px;background:var(--sol2)}
+.pl{flex:1;display:flex;align-items:center;justify-content:center;border-radius:10px;background:#ffffff12}
+#cadeau{position:relative;width:62px;height:76px;border-radius:14px;background:var(--rouge);padding:10px 12px;flex:none}
+#cadeau b,#benne b{position:absolute;right:-5px;top:-7px;min-width:25px;height:25px;border-radius:13px;background:var(--creme);color:var(--ink);font-size:15px;line-height:25px;text-align:center;padding:0 5px}
+#choix{position:absolute;z-index:6;max-width:calc(100% - 16px);flex-wrap:wrap;display:flex;gap:6px;padding:8px;border-radius:16px;background:var(--creme);box-shadow:0 5px 0 #1f2536}#choix button{position:relative;width:50px;height:50px;padding:6px;border-radius:12px;background:#ecd6a8}
+#camions{grid-area:camions;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.camion{position:relative;display:flex;align-items:flex-end;height:92px;padding:18px 0 10px}
+.benn{flex:1;height:58px;display:grid;grid-template-columns:repeat(auto-fit,minmax(26px,1fr));grid-auto-rows:1fr;gap:3px;padding:4px;border:3px solid var(--ink);border-radius:7px 3px 3px 7px;background:var(--creme)}
+.w{border-radius:6px;display:grid;place-items:center;overflow:hidden}.w svg{width:auto;height:100%;max-width:100%;max-height:44px}
+.w.ok{background:#8be07c}.w.ok svg{opacity:.35}.w.ok::after{content:"✓";position:absolute;color:#0c5a1b;font-weight:800;font-size:24px;line-height:1}
+.cab{width:32px;height:44px;margin-left:-3px;flex:none}
+.camion i{position:absolute;bottom:0;width:19px;height:19px;border-radius:50%;background:#8b93a8;border:6px solid var(--ink)}.r1{left:12px}.r2{left:36px}.r3{right:5px}
+.paie{position:absolute;left:4px;top:0;display:flex;align-items:center;gap:4px;font-size:17px;font-weight:800;line-height:1}
+.ref{position:absolute;right:-2px;top:-12px;width:36px;height:36px;display:grid;place-items:center;opacity:.75}.ref svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.w.ok svg{pointer-events:none}.w.non{outline:3px dashed var(--rouge);outline-offset:-4px}
+.env{position:absolute;z-index:2;left:0;top:-9px;height:34px;display:flex;align-items:center;gap:5px;padding:0 9px;border-radius:12px;background:#25c81c;color:var(--ink);font-size:17px;font-weight:800;line-height:1;box-shadow:0 3px 0 #14690e;animation:bat 1s infinite}.env .go{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}.env span{display:none}
+.prio{position:absolute;right:-3px;bottom:4px;width:38px;height:50px;display:grid;place-items:end center}.prio b{width:25px;height:25px;margin-bottom:5px;border-radius:50%;border:2.500px solid var(--ink);background:var(--creme);color:var(--ink);font-size:16px;font-weight:800;line-height:20px;text-align:center}.prio.un b{background:var(--jaune)}
+.garde::after{content:"";position:absolute;right:3px;top:3px;width:18px;height:18px;border-radius:50%;background:var(--rouge);border:2.500px solid var(--ink)}
+.part .env{visibility:hidden}
+.inter{width:62px;height:36px;margin:0 12px;padding:4px;border-radius:18px;background:#b9a67a}.inter i{display:block;width:28px;height:28px;border-radius:50%;background:#fff;transition:translate .15s}.inter[aria-pressed=true]{background:#25a81c}.inter[aria-pressed=true] i{translate:26px}
+.veut .benn{background:#fff;box-shadow:0 0 0 4px var(--jaune)}
+.part{animation:part .9s ease-in forwards;pointer-events:none}@keyframes part{25%{transform:none}100%{transform:translateX(calc(var(--sens,1)*105vw))}}
+#atelier{grid-area:atelier;display:flex;gap:8px;align-items:flex-end}#benne{height:62px}
+.gz{flex:none;width:92px}#gros,.gros{position:relative;height:62px;display:flex;align-items:flex-end;padding-bottom:8px}
+#gros .benn,.gros .benn{height:50px;display:flex;align-items:center;justify-content:center;gap:2px;padding:2px;color:var(--ink);font-weight:800;font-size:17px}.gz .benn .ic,.gros .benn .ic{width:30px;height:30px;flex:none}
+.benn>svg:not(.ic){width:26px;fill:none;stroke:#9a8a63;stroke-width:4;stroke-linecap:round}.dispo .benn>svg:not(.ic){stroke:#14690e}
+#gros .cab,.gros .cab{width:27px;height:37px}#gros i,.gros i{position:absolute;bottom:0;width:17px;height:17px;border-radius:50%;background:#8b93a8;border:5px solid var(--ink)}.gz .r1{left:9px}.gz .r3{right:4px}
+#gTitre button{display:flex;align-items:center;gap:4px;margin:-14px 0 -4px -6px;height:33px;padding:0 9px;border-radius:12px;background:#25c81c;color:var(--ink);font-size:17px;font-weight:800;line-height:1;box-shadow:0 3px 0 #14690e}#gTitre .go{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+#choix b{position:absolute;right:-4px;top:-6px;min-width:23px;height:23px;border-radius:12px;background:var(--ink);color:var(--creme);font-size:14px;line-height:23px;text-align:center}
+.zone{flex:1}.zone.gz{flex:none}.zone>b{display:block;font-size:15px;line-height:1;font-weight:700;margin:0 0 5px 6px}
+#finis{display:grid;grid-template-columns:repeat(var(--n2),1fr);grid-auto-rows:52px;gap:5px;padding:5px;border-radius:14px;background:#2f6b4f}
+.gene{animation:gene .35s 2}#hangar .gene{z-index:4}@keyframes gene{50%{filter:brightness(1.5) drop-shadow(0 0 5px #fff)}}
+.sert{animation:sert .35s 2}@keyframes sert{50%{background:var(--jaune);transform:scale(1.04)}}
+#recettes{grid-area:recettes;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}
+.re{display:flex;align-items:center;gap:1px;flex:none;height:44px;padding:0 6px;border-radius:12px;background:#ecd6a8;color:var(--ink);cursor:pointer}.re.veut{background:var(--creme);box-shadow:inset 0 0 0 3px var(--jaune)}
+.re em{width:30px;height:30px;padding:2px;border-radius:8px}.re em.la{background:#8be07c}.re .res{width:36px;height:36px}.re i{font-style:normal;font-weight:800;font-size:17px}
+.re.ok{background:#25c81c;box-shadow:inset 0 -4px 0 #0003;cursor:pointer}@keyframes bat{50%{transform:scale(1.05)}}
+#benne{position:relative;width:54px;flex:none;border-radius:6px 6px 14px 14px;border:3px solid var(--ink);background:linear-gradient(0deg,#9aa3b5 calc(var(--n)*100%),#5d6780 0);display:grid;place-items:center}
+#benne svg:not(.pc){width:28px;fill:none;stroke:#fff;stroke-width:2.200;stroke-linecap:round;stroke-linejoin:round}#benne b{display:flex;align-items:center;gap:2px}#benne.pleine{background:var(--rouge)}
+nav{grid-area:nav;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:10px}
+nav button{position:relative;height:46px;border-radius:14px;background:var(--sol2);font-weight:700;font-size:17px}nav [aria-pressed=true]{background:var(--creme);color:var(--ink)}
+nav .pt::after{content:"";position:absolute;right:10px;top:9px;width:13px;height:13px;border-radius:50%;background:var(--jaune)}
+#page{grid-area:camions/camions/quai/quai;z-index:4;overflow:auto;border-radius:20px;background:var(--creme);color:var(--ink);padding:16px;touch-action:pan-y}
+#page h2{font-size:24px;line-height:1.1;font-weight:800;margin:0 0 10px}#page ul+h2{margin-top:22px}
+#page ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+#page li{display:grid;grid-template-columns:52px 1fr auto;gap:12px;align-items:center;padding:8px 10px;border-radius:16px;background:#f3dfb4}
+.vig{width:52px;height:52px;padding:6px;border-radius:12px;background:#fff}
+li b{font-size:17px;line-height:1.1}li p{margin:2px 0 0;font-size:15px;line-height:1.2}
+.big{display:flex;align-items:center;justify-content:center;gap:6px;min-width:86px;min-height:46px;padding:0 12px;border-radius:14px;background:#25a81c;color:#fff;font-weight:800;font-size:18px;box-shadow:0 4px 0 #14690e}.big:active{transform:translateY(3px);box-shadow:0 1px 0 #14690e}
+.big:disabled{background:#c9b88f;color:#4a3d25;box-shadow:none;cursor:default}
+.niv,.fait{font-weight:700;font-size:15px;min-width:86px;text-align:center}.fait{font-size:24px;color:#14690e}
+.alt{display:block;margin:24px auto 4px;min-height:44px;padding:0 16px;border-radius:14px;background:#ecd6a8;font-weight:700}
+section{margin-bottom:22px;position:relative}section.off>.recs{opacity:.55}section.off .big,section.off .niv{position:absolute;right:0;top:-8px}
+.recs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px}
+.rec{display:flex;align-items:center;gap:8px;padding:8px 12px;border-radius:14px;background:#f3dfb4;text-align:left;min-height:56px}.rec>svg{width:40px;height:40px;flex:none}.rec b{line-height:1.05}
+.rec span{display:flex;align-items:center;gap:2px}.rec em{width:32px;height:32px;padding:2px;border-radius:8px}.rec em.la{background:#8be07c}.rec i{font-style:normal;font-weight:800}
+button.rec{cursor:default}.rec.ok{background:#25c81c;box-shadow:0 4px 0 #14690e;cursor:pointer}
+.vol{position:fixed;left:0;top:0;z-index:20;pointer-events:none}.vol svg{width:100%;height:100%;overflow:visible}.vol.po{width:28px;height:28px}
+.main{z-index:21;filter:drop-shadow(0 7px 4px #0006)}.main.colle{filter:drop-shadow(0 3px 2px #0006)}.main.mini{opacity:.85}.main.mini svg{scale:.7}
+#bulle{pointer-events:none;position:fixed;z-index:8;padding:9px 14px;border-radius:16px;background:var(--creme);color:var(--ink);box-shadow:0 5px 0 #1f2536;text-align:center}
+#bulle div{display:flex;align-items:center;justify-content:center;gap:5px;margin-top:3px}#bulle i{font-style:normal;font-weight:800;font-size:19px}#bulle .ic{width:36px;height:36px}#bulle .s .ic{width:26px;height:26px}
+#doigt{position:fixed;z-index:15;width:44px;pointer-events:none;filter:drop-shadow(0 3px 2px #0006)}
+@media(max-width:560px){header button span{display:none}h1{font-size:18px}}
+@media(min-width:900px) and (min-height:480px){
+#stage{max-width:1240px;gap:12px 22px;grid-template:"tete tete tete" auto "camions cour recettes" 1fr "camions atelier recettes" auto "camions quai recettes" auto "nav nav nav" auto/250px 1fr 270px;padding:0 20px}
+#camions{grid-template:repeat(3,1fr)/1fr;align-items:center;align-content:center;max-height:560px;align-self:center}
+.camion{height:150px;padding:28px 0 14px;flex-direction:row-reverse;--sens:-1}.cab{transform:scaleX(-1);margin:0 -3px 0 0}.benn{height:106px}.w svg{max-height:54px}.cab{width:52px;height:72px}.camion i{width:28px;height:28px;border-width:8px}.env{left:42px;top:-15px;height:40px;font-size:19px}.env span{display:inline}.prio{right:auto;left:0;bottom:10px;width:54px;height:76px}.prio b{width:32px;height:32px;font-size:20px;line-height:27px;margin-bottom:10px}.r1{left:auto;right:18px}.r2{left:auto;right:54px}.r3{right:auto;left:10px}.paie{font-size:22px;left:52px}
+#finis{grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:62px}.zone>b{font-size:17px}.gz{width:148px}#gros{height:72px}#gros .benn,.gros .benn{height:58px;font-size:22px}.gz .benn .ic,.gros .benn .ic{width:38px;height:38px}#gros .cab,.gros .cab{transform:none;width:34px;height:46px;margin:0 0 0 -3px}
+#recettes{flex-direction:column;align-self:center;max-height:100%;overflow:hidden auto;touch-action:pan-y;scrollbar-width:thin}.re{height:46px;justify-content:center;padding:0 10px;gap:5px}.re em{width:37px;height:37px}.re .res{width:43px;height:43px}
+#benne{width:70px;height:72px}#benne svg:not(.pc){width:34px}
+#quai{height:88px}#cadeau{width:80px;height:88px}
+nav{width:min(100%,560px);justify-self:center}#page{grid-area:2/2/5/3}
+}
+@media(max-height:640px) and (max-width:899px){#quai{height:62px}.camion{height:80px;padding-top:14px}.benn{height:50px}#finis{grid-template-columns:repeat(var(--n),1fr);grid-auto-rows:42px}.zone>b{font-size:13px;margin-bottom:3px}#benne,#gros{height:48px}#gros .benn{height:40px}.re{height:38px}nav button{height:40px}}
+@media(prefers-reduced-motion:reduce){.env,.fete{animation:none}}
+</style></head><body>
+<main id="stage">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button>
+<div style="flex:1"><h1>L'Entrepôt</h1><div id="prog"><b id="niv"></b><span><i id="xp"></i></span></div></div>
+<div class="sous"><svg class="pc" viewBox="0 0 24 24" aria-label="Pièces"><circle cx="12" cy="12" r="10.500" fill="#ffd21f" stroke="#17111c" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#c98a00" stroke-width="2"/></svg><span id="pieces"></span></div>
+<button id="bSound" aria-label="Son"></button></header>
+<div id="cour"><div id="hangar"></div></div>
+<div id="zq"><div class="zone"><b>Arrivée</b><div id="quai"></div></div><button id="cadeau" aria-label="Caisse offerte" hidden><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round"><path d="M4 11h16v10H4zM2.500 7h19v4h-19zM12 7v14M12 7C8 7 6 2 9 2s3 5 3 5 0-5 3-5 1 5-3 5z"/></svg><b></b></button></div>
+<div id="camions"></div>
+<div id="recettes"></div>
+<div id="atelier"><div class="zone"><b>Produits finis</b><div id="finis"></div></div><div class="zone gz"><b id="gTitre">Surplus</b><div id="gros"></div></div><button id="benne" aria-label="Benne"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 14h10l1-14M10 11v6M14 11v6"/></svg><b></b></button></div>
+<div id="page" hidden></div>
+<div id="choix" hidden></div>
+<nav><button id="tEnt" aria-pressed="true">Entrepôt</button><button id="tAte" aria-pressed="false">Atelier</button><button id="tAgr" aria-pressed="false">Agrandir</button></nav>
+</main>
+<div id="bulle" hidden></div>
+<svg id="doigt" viewBox="0 0 44 54" hidden aria-hidden="true"><path d="M12 6c0-5 8-5 8 0v16l3-3c3-1 5 1 5 3 3-2 5 0 5 2 3-1 6 0 6 4v9c0 9-5 15-14 15-8 0-11-4-14-10L3 31c-1-5 5-6 9 1z" fill="#fff" stroke="#17111c" stroke-width="3" stroke-linejoin="round"/></svg>
+<script>
+// L'Entrepôt : règles pures, sans affichage. L'état S est un objet simple, enregistrable tel quel.
+const Engine = {
+  // brut : ce que livrent les camions. Le reste se fabrique : m = machine, de = ingrédients.
+  ITEMS: {
+    bois: { nom: 'Bois', f: ['###'], val: 4 },
+    fer: { nom: 'Fer', f: ['##', '##'], val: 5 },
+    charbon: { nom: 'Charbon', f: ['##', '#.'], val: 5 },
+    sable: { nom: 'Sable', f: ['##.', '.##'], val: 5 },
+    laine: { nom: 'Laine', f: ['###', '.#.'], val: 6 },
+    cuivre: { nom: 'Cuivre', f: ['###', '#..'], val: 8 },
+    tabouret: { nom: 'Tabouret', f: ['##'], m: 'etabli', de: ['bois', 'bois'] },
+    outil: { nom: 'Outils', f: ['##'], m: 'etabli', de: ['bois', 'fer'] },
+    verre: { nom: 'Verre', f: ['##'], m: 'four', de: ['sable', 'charbon'] },
+    acier: { nom: 'Acier', f: ['###'], m: 'four', de: ['fer', 'charbon'] },
+    tissu: { nom: 'Tissu', f: ['##'], m: 'metier', de: ['laine', 'laine'] },
+    coussin: { nom: 'Coussin', f: ['#'], m: 'metier', de: ['tissu', 'laine'] },
+    fenetre: { nom: 'Fenêtre', f: ['##', '##'], m: 'chaine', de: ['verre', 'bois'] },
+    lampe: { nom: 'Lampe', f: ['#', '#'], m: 'chaine', de: ['verre', 'acier'] },
+    fauteuil: { nom: 'Fauteuil', f: ['##', '##'], m: 'chaine', de: ['tabouret', 'tissu'] },
+    horloge: { nom: 'Horloge', f: ['###'], m: 'chaine', de: ['acier', 'verre', 'bois'] },
+    velo: { nom: 'Vélo', f: ['###', '#.#'], m: 'chaine', de: ['acier', 'acier', 'outil'] },
+    fil: { nom: 'Fil', f: ['#'], m: 'labo', de: ['cuivre'] },
+    radio: { nom: 'Radio', f: ['##'], m: 'labo', de: ['fil', 'bois', 'acier'] },
+    robot: { nom: 'Robot', f: ['##', '##', '##'], m: 'labo', de: ['radio', 'acier', 'outil'] },
+  },
+  // une machine apporte ses recettes, et les matières qu'elle demande commencent à être livrées
+  MACHINES: {
+    etabli: { nom: 'Établi', apporte: ['bois', 'fer'], prix: 0, niv: 1 },
+    four: { nom: 'Four', apporte: ['charbon', 'sable'], prix: 70, niv: 2 },
+    metier: { nom: 'Métier à tisser', apporte: ['laine'], prix: 180, niv: 4 },
+    chaine: { nom: "Chaîne de montage", apporte: [], prix: 420, niv: 6 },
+    labo: { nom: 'Labo électrique', apporte: ['cuivre'], prix: 1100, niv: 9 },
+  },
+  TAILLES: [[5, 5], [6, 5], [6, 6], [7, 6], [7, 7], [8, 7], [8, 8], [9, 8], [9, 9], [10, 9], [10, 10], [11, 10], [11, 11], [12, 11], [12, 12]],
+  // travaux : prix(n) = prix du n-ième achat, niv(n) = niveau demandé, max = nombre d'achats possibles
+  TRAVAUX: {
+    travee: { max: 14, prix: n => Math.round(20 * 1.5 ** n / 5) * 5, niv: n => 1 + Math.floor(n * .8) },
+    etabliPlus: { max: 5, prix: n => 40 * 2 ** n, niv: n => 2 + n * 2 },
+    quai: { max: 2, prix: n => 90 * 4 ** n, niv: n => 3 + n * 4 },
+    droite: { max: 1, prix: () => 150, niv: () => 4 },
+    haut: { max: 1, prix: () => 500, niv: () => 7 },
+    chariot: { max: 1, prix: () => 260, niv: () => 5 },
+    tapis: { max: 1, prix: () => 1000, niv: () => 8 },
+  },
+  BENNE: 3,
+  GROS: 6, // caisses que prend le camion des surplus
+
+  create(seed) {
+    const S = { v: 1, seed: seed >>> 0 || 1, id: 1, w: 5, h: 5, caisses: [], quai: [], finis: [], machines: ['etabli'], travaux: {}, camions: [],
+      pieces: 0, xp: 0, niveau: 1, livrees: 0, benne: 0, bonus: 0, gros: { k: null, n: 0 } };
+    S.quai = ['bois', 'fer', 'bois', 'bois'].map(k => Engine.neuve(S, k));
+    S.camions = [['bois'], ['fer', 'bois'], ['tabouret']].map(want => Engine.commande(S, want));
+    return S;
+  },
+  // Anciennes parties : l'étagère et la sortie de l'atelier n'existent plus. Rien n'est perdu.
+  migre(S) {
+    S.gros ||= { k: null, n: 0 };
+    if (S.travaux.contremaitre) { delete S.travaux.contremaitre; S.pieces += 600; } // aide retirée du jeu : remboursée
+    if (S.finis) return S;
+    S.finis = [...S.sortie]; const reste = S.etagere; delete S.sortie; delete S.etagere;
+    for (const c of S.caisses.filter(c => Engine.ITEMS[c.k].de)) Engine.auxFinis(S, c.id);
+    for (const c of reste) {
+      delete c.x; delete c.y; c.r = 0;
+      if (Engine.ITEMS[c.k].de) { S.finis.push(c); continue; }
+      S.quai.push(c); const p = Engine.place(S, c.id); if (p) Engine.pose(S, c.id, ...p);
+    }
+    return S;
+  },
+  rnd(S) { let t = S.seed = (S.seed + 0x6D2B79F5) >>> 0; t = Math.imul(t ^ t >>> 15, t | 1); t ^= t + Math.imul(t ^ t >>> 7, t | 61); return ((t ^ t >>> 14) >>> 0) / 4294967296; },
+  neuve(S, k) { return { id: S.id++, k, r: 0 }; },
+  valeur(k) { const I = Engine.ITEMS[k]; return I.val || (I.val = Math.round(I.de.reduce((n, d) => n + Engine.valeur(d), 0) * 1.35 + 3)); },
+  brut(k) { const I = Engine.ITEMS[k]; return I.de ? I.de.flatMap(Engine.brut) : [k]; },
+  matieres(S) { return S.machines.flatMap(m => Engine.MACHINES[m].apporte); },
+  // ce qu'on sait fabriquer, tous ingrédients compris
+  produits(S) {
+    const has = k => { const I = Engine.ITEMS[k]; return I.de ? S.machines.includes(I.m) && I.de.every(has) : Engine.matieres(S).includes(k); };
+    return Object.keys(Engine.ITEMS).filter(k => Engine.ITEMS[k].de && has(k));
+  },
+  places(S) { return { finis: 5 + (S.travaux.etabliPlus || 0), quai: 6 + (S.travaux.quai || 0) }; },
+
+  /* ---------- formes et déplacements ---------- */
+  forme(k, r) {
+    const memo = Engine._f || (Engine._f = {}), key = k + r;
+    if (memo[key]) return memo[key];
+    let f = Engine.ITEMS[k].f.map(l => [...l].map(c => c === '#'));
+    for (let i = 0; i < r; i++) f = f[0].map((_, x) => f.map(l => l[x]).reverse());
+    const cells = []; f.forEach((l, y) => l.forEach((v, x) => v && cells.push([x, y])));
+    return memo[key] = { w: f[0].length, h: f.length, cells };
+  },
+  plan(S, sauf) {
+    const g = new Int32Array(S.w * S.h);
+    for (const c of S.caisses) if (c.id !== sauf) for (const [x, y] of Engine.forme(c.k, c.r).cells) g[(c.y + y) * S.w + c.x + x] = c.id;
+    return g;
+  },
+  // Toutes les positions qu'une caisse peut atteindre en glissant et en tournant, sans traverser les autres.
+  // Sans position de départ, elle vient de dehors. Renvoie { dans: [[x, y, r]], sort: peut-elle rejoindre le quai }.
+  atteint(S, k, depuis, sauf) {
+    const M = 4, W = S.w + 2 * M, H = S.h + 2 * M, g = Engine.plan(S, sauf), seen = new Uint8Array(W * H * 4), q = [], dans = [];
+    const libre = (x, y) => {
+      if (x >= 0 && y >= 0 && x < S.w && y < S.h) return !g[y * S.w + x];
+      if (x < -M || y < -M || x >= S.w + M || y >= S.h + M) return false;
+      return y >= S.h ? x >= 0 && x < S.w || !!S.travaux.droite : x >= S.w ? !!S.travaux.droite : y < 0 && x >= 0 && !!S.travaux.haut;
+    };
+    const add = (x, y, r) => {
+      const i = ((y + M) * W + x + M) * 4 + r;
+      if (x < -M || y < -M || x >= W - M || y >= H - M || seen[i]) return;
+      for (const [a, b] of Engine.forme(k, r).cells) if (!libre(x + a, y + b)) return;
+      seen[i] = 1; q.push([x, y, r]);
+    };
+    if (depuis) add(depuis.x, depuis.y, depuis.r);
+    else for (let r = 0; r < 4; r++) {
+      for (let x = 0; x < S.w; x++) add(x, S.h, r);
+      if (S.travaux.droite) for (let y = 0; y < S.h; y++) add(S.w, y, r);
+      if (S.travaux.haut) for (let x = 0; x < S.w; x++) add(x, -Engine.forme(k, r).h, r);
+    }
+    let sort = !depuis;
+    for (let i = 0; i < q.length; i++) {
+      const [x, y, r] = q[i], f = Engine.forme(k, r);
+      if (x >= 0 && y >= 0 && x + f.w <= S.w && y + f.h <= S.h) dans.push(q[i]);
+      else if (y >= S.h || x >= S.w || y + f.h <= 0) sort = true;
+      add(x + 1, y, r); add(x - 1, y, r); add(x, y + 1, r); add(x, y - 1, r);
+      const t = (r + 1) % 4, u = (r + 3) % 4;
+      for (const n of [t, u]) { add(x, y, n); add(x - 1, y, n); add(x + 1, y, n); add(x, y - 1, n); add(x, y + 1, n); }
+    }
+    return { dans, sort };
+  },
+
+  /* ---------- où est une caisse, et où peut-elle aller ---------- */
+  trouve(S, id) {
+    for (const lieu of ['caisses', 'quai', 'finis']) { const c = S[lieu].find(c => c.id === id); if (c) return { lieu, c }; }
+    return null;
+  },
+  peutSortir(S, c) { return Engine.atteint(S, c.k, c, c.id).sort; },
+  // Les caisses qui, à elles seules, empêchent celle-ci de sortir.
+  genent(S, c) { return S.caisses.filter(o => o !== c && Engine.peutSortir({ ...S, caisses: S.caisses.filter(x => x !== o) }, c)); },
+  // Au quai et aux produits finis, une caisse garde sa case (c.q) : rien ne se décale sous la souris. Renvoie la liste des cases.
+  cases(l, n) {
+    const out = Array(Math.max(n, l.length)).fill(null);
+    for (const c of l) if (c.q >= 0 && c.q < out.length && !out[c.q]) out[c.q] = c;
+    for (const c of l) if (out[c.q] !== c) out[c.q = out.indexOf(null)] = c;
+    return out;
+  },
+  retire(S, id) {
+    const { lieu, c } = Engine.trouve(S, id);
+    S[lieu] = S[lieu].filter(o => o !== c); delete c.x; delete c.y; delete c.q;
+    return c;
+  },
+  veut(camion, k) { return camion.want.filter(w => w === k).length > camion.got.filter(w => w === k).length; },
+  // L'appelant a vérifié le passage (atteint) ; ici on vérifie seulement que la place existe.
+  pose(S, id, x, y, r) {
+    const { c } = Engine.trouve(S, id), g = Engine.plan(S, id);
+    for (const [a, b] of Engine.forme(c.k, r).cells) if (x + a < 0 || y + b < 0 || x + a >= S.w || y + b >= S.h || g[(y + b) * S.w + x + a]) return false;
+    Engine.retire(S, id); S.caisses.push(Object.assign(c, { x, y, r })); Engine.arrivage(S);
+    return true;
+  },
+  // La meilleure place libre pour ranger d'un clic : au fond, contre les autres, près de ses semblables,
+  // et surtout sans enfermer une caisse qui pouvait encore sortir. Renvoie [x, y, r] ou null.
+  place(S, id) {
+    const { c } = Engine.trouve(S, id), g = Engine.plan(S, id), kind = new Map(S.caisses.map(o => [o.id, o.k]));
+    const note = ([x, y, r]) => {
+      const f = Engine.forme(c.k, r); let n = 0;
+      for (const [a, b] of f.cells) {
+        n -= (y + b) * 2;
+        for (const [i, j] of [[1, 0], [-1, 0], [0, -1], [0, 1]]) { const X = x + a + i, Y = y + b + j, v = X < 0 || Y < 0 || X >= S.w ? -1 : Y >= S.h ? 0 : g[Y * S.w + X]; if (v) n += 1.2 + (kind.get(v) === c.k ? .5 : 0); }
+      }
+      return n / f.cells.length;
+    };
+    const l = Engine.atteint(S, c.k, null, id).dans.map(p => [note(p), p]).sort((a, b) => b[0] - a[0]);
+    const libres = S.caisses.filter(o => o.id !== id && Engine.peutSortir(S, o)); let best = null;
+    // quelques bonnes places, puis quelques-unes réparties dans le reste, pour trouver celle qui n'enferme personne
+    for (const [n, [x, y, r]] of l.filter((_, i) => i < 10 || i % Math.ceil(l.length / 10) === 0)) {
+      const T = { ...S, caisses: [...S.caisses.filter(o => o.id !== id), { id, k: c.k, x, y, r }] };
+      const v = n - 2.5 * libres.filter(o => !Engine.peutSortir(T, o)).length;
+      if (!best || v > best.v) best = { v, p: [x, y, r] };
+    }
+    return best && best.p;
+  },
+  // La zone des produits finis : seulement ce qu'on a fabriqué.
+  auxFinis(S, id) {
+    const t = Engine.trouve(S, id);
+    if (t.lieu === 'finis' || !Engine.ITEMS[t.c.k].de || S.finis.length >= Engine.places(S).finis) return false;
+    S.finis.push(Engine.retire(S, id)); Engine.arrivage(S); return true;
+  },
+  surQuai(S, id) {
+    if (S.quai.length >= Engine.places(S).quai || Engine.trouve(S, id).lieu === 'quai') return false;
+    S.quai.push(Engine.retire(S, id)); return true;
+  },
+  benne(S, id) {
+    if (S.benne >= Engine.BENNE) return false;
+    Engine.retire(S, id); S.benne++; Engine.arrivage(S); return true;
+  },
+  prixBenne(S) { return Math.min(S.pieces, 5 + 3 * S.niveau); },
+  videBenne(S) { S.pieces -= Engine.prixBenne(S); S.benne = 0; },
+  // t.non : ce que le joueur a retiré de ce camion ; le chariot automatique n'y remet pas ces objets
+  charge(S, id, i) {
+    const t = S.camions[i], c = Engine.trouve(S, id).c;
+    if (!Engine.veut(t, c.k)) return false;
+    Engine.retire(S, id); t.got.push(c.k); t.non = (t.non || []).filter(k => k !== c.k);
+    Engine.arrivage(S);
+    return true;
+  },
+  // Reprend une caisse chargée tant que le camion n'est pas parti : un produit retourne aux finis, une matière au magasin.
+  decharge(S, i, k) {
+    const t = S.camions[i], j = t.got.indexOf(k); if (j < 0) return null;
+    const c = Engine.neuve(S, k); S.quai.push(c);
+    if (!Engine.auxFinis(S, c.id)) { const p = Engine.place(S, c.id); if (p) Engine.pose(S, c.id, ...p); } // plus de place nulle part : elle attend à l'arrivée
+    c.garde = true; // le joueur la garde : aucune aide n'y touche
+    t.got.splice(j, 1); t.non = [...new Set([...(t.non || []), k])];
+    return c;
+  },
+  complet(t) { return t.got.length === t.want.length; },
+  // le camion part quand le joueur le décide
+  envoie(S, i) {
+    const t = S.camions[i]; if (!Engine.complet(t)) return null;
+    S.pieces += t.paie; S.livrees++; S.benne = 0; S.xp += t.want.reduce((n, k) => n + Engine.brut(k).length, 0);
+    const avant = S.niveau; while (S.xp >= Engine.seuil(S.niveau)) S.niveau++;
+    S.camions[i] = Engine.commande(S);
+    return { ...t, monte: S.niveau > avant };
+  },
+  // Ordre de priorité choisi par le joueur : numéros des camions, le plus important d'abord. Sans choix, l'ancienneté.
+  ordre(S) { const rang = i => S.camions[i].rang ?? S.camions[i].id; return S.camions.map((_, i) => i).sort((a, b) => rang(a) - rang(b)); },
+  prioritaire(S, i) { const t = S.camions[Engine.ordre(S)[0]]; S.camions[i].rang = (t.rang ?? t.id) - 1; },
+  // Quel camion servir quand le joueur envoie une caisse : le plus prioritaire qui l'attend. Renvoie son numéro, ou -1.
+  camionPour(S, k) {
+    const l = Engine.ordre(S).filter(i => Engine.veut(S.camions[i], k));
+    return l.find(i => !(S.camions[i].non || []).includes(k)) ?? l[0] ?? -1;
+  },
+  // Ce que le chariot peut charger : [[camion, objet]]. Les composants utiles à un camion prioritaire lui sont réservés.
+  aCharger(S, dispo) {
+    const stock = {}, out = []; for (const c of dispo) stock[c.k] = (stock[c.k] || 0) + 1;
+    const besoin = k => { if (stock[k] > 0) stock[k]--; else (Engine.ITEMS[k].de || []).forEach(besoin); };
+    for (const i of Engine.ordre(S)) {
+      const t = S.camions[i], got = [...t.got], reste = t.want.filter(k => { const j = got.indexOf(k); if (j < 0) return true; got.splice(j, 1); return false; });
+      for (const k of reste) if (!(t.non || []).includes(k)) { if (stock[k] > 0) out.push([i, k]); besoin(k); }
+    }
+    return out;
+  },
+  seuil(n) { return Math.round(4 * n + 3.2 * n * n); }, // expérience pour quitter le niveau n
+
+  // caisse offerte (images terminées dans les autres jeux) : on choisit la matière
+  offerte(S, k) {
+    if (S.quai.length > Engine.places(S).quai) return false;
+    S.bonus++; S.quai.push(Engine.neuve(S, k)); return true;
+  },
+
+  /* ---------- atelier ---------- */
+  // Une caisse de cette sorte qu'on peut prendre tout de suite : d'abord les produits finis, puis l'arrivée, puis le magasin.
+  prenable(S, k, sauf = []) { return [...S.finis, ...S.quai, ...S.caisses].find(c => c.k === k && !sauf.includes(c) && (c.x === undefined || Engine.peutSortir(S, c))) || null; },
+  // Les caisses que prendrait cette recette, ou null s'il manque quelque chose.
+  ingredients(S, k) {
+    const pris = []; for (const d of Engine.ITEMS[k].de) { const c = Engine.prenable(S, d, pris); if (!c) return null; pris.push(c); }
+    return pris;
+  },
+  // Le produit doit trouver une case dans les finis, y compris celles que ses ingrédients libèrent.
+  tient(S, pris) { return S.finis.filter(c => !pris.includes(c)).length < Engine.places(S).finis; },
+  peutFaire(S, k) { const l = Engine.ingredients(S, k); return !!l && Engine.tient(S, l); },
+  fabrique(S, k, pris = Engine.ingredients(S, k)) {
+    if (!pris || !Engine.tient(S, pris)) return null;
+    for (const c of pris) Engine.retire(S, c.id);
+    const c = Engine.neuve(S, k); S.finis.push(c); Engine.arrivage(S); return c;
+  },
+
+  /* ---------- commandes et arrivages ---------- */
+  commande(S, want) {
+    if (!want) {
+      const pro = Engine.produits(S), n = 1 + Math.floor(Engine.rnd(S) * Math.min(4, 1.6 + S.niveau * .3)), { reste } = S.camions.length ? Engine.bilan(S) : { reste: {} }, fini = S.finis.map(c => c.k);
+      // Les clients aussi suivent le stock : ils demandent plus souvent ce qui écoule les matières qui dorment.
+      const ecoule = k => { const r = { ...reste }; let n = 0; const l = Engine.brut(k); for (const m of l) if (r[m] > 0) { r[m]--; n += 1 + r[m] * .2; } return n / l.length; };
+      const pick = () => {
+        const u = Engine.rnd(S); let k;
+        if (u < .15 && fini.length) k = fini.splice(Math.floor(Engine.rnd(S) * fini.length), 1)[0];
+        else if (u < .3) k = Object.keys(reste).sort((a, b) => reste[b] - reste[a])[0] || 'bois';
+        else { // les recettes les plus récentes reviennent plus souvent
+          const l = Array.from({ length: 2 }, () => pro[Math.floor(pro.length * Math.sqrt(Engine.rnd(S)))]);
+          k = l.sort((a, b) => ecoule(b) - ecoule(a))[0];
+        }
+        for (const m of Engine.brut(k)) if (reste[m] > 0) reste[m]--;
+        return k;
+      };
+      want = Array.from({ length: n }, pick).sort();
+    }
+    return { id: S.id++, want, got: [], paie: Math.round(want.reduce((n, k) => n + Engine.valeur(k), 0) * (1 + .12 * (want.length - 1))), tete: Math.floor(Engine.rnd(S) * 6) };
+  },
+  refuse(S, i) { if (S.camions[i].got.length) return false; S.camions[i] = Engine.commande(S); return true; },
+  // Ce que demandent les commandes en cours, stock déduit : manque = matières à livrer, reste = matières dont rien n'a besoin.
+  bilan(S) {
+    const stock = {}; for (const l of ['caisses', 'quai', 'finis']) for (const c of S[l]) stock[c.k] = (stock[c.k] || 0) + 1;
+    const manque = [], besoin = k => { if (stock[k] > 0) return void stock[k]--; const I = Engine.ITEMS[k]; I.de ? I.de.forEach(besoin) : manque.push(k); };
+    for (const t of S.camions) { const got = [...t.got]; for (const k of t.want) { const i = got.indexOf(k); i >= 0 ? got.splice(i, 1) : besoin(k); } }
+    return { manque, reste: Object.fromEntries(Engine.matieres(S).map(k => [k, stock[k] || 0])) };
+  },
+  manque(S) { return Engine.bilan(S).manque; },
+  // Une nouvelle livraison n'arrive que quand l'arrivée est vide. D'abord ce qui manque aux commandes, puis de l'avance,
+  // et surtout pas de ce qui dort déjà : plus il reste d'une matière, moins il en vient.
+  arrivage(S) {
+    if (S.quai.length) return;
+    const usage = Object.fromEntries(Engine.matieres(S).map(k => [k, .3])), pro = Engine.produits(S);
+    for (const p of pro) for (const k of Engine.brut(p)) usage[k] += 1 / pro.length;
+    for (let i = Engine.places(S).quai; i--;) {
+      const { manque, reste } = Engine.bilan(S); let k;
+      if (manque.length && Engine.rnd(S) < .3) k = manque[Math.floor(Engine.rnd(S) * manque.length)];
+      else { const l = Object.keys(usage).map(k => [k, usage[k] / (1 + reste[k])]); let u = Engine.rnd(S) * l.reduce((n, [, p]) => n + p, 0); k = (l.find(([, p]) => (u -= p) < 0) || l[0])[0]; }
+      S.quai.push(Engine.neuve(S, k));
+    }
+  },
+
+  /* ---------- le camion des surplus ---------- */
+  // Toujours là : il prend une seule sorte de matière, au choix du joueur, et la paie moins cher qu'une commande.
+  // Ce qu'on peut lui donner tout de suite sans toucher aux commandes en cours : { matière: nombre }.
+  surplus(S) {
+    const { reste } = Engine.bilan(S), out = {};
+    for (const k in reste) { const n = Math.min(reste[k], [...S.quai, ...S.caisses].filter(c => c.k === k).length); if (n && Engine.prenable(S, k)) out[k] = n; }
+    return out;
+  },
+  grosVeut(S, k) { return !Engine.ITEMS[k].de && S.gros.n < Engine.GROS && (!S.gros.n || S.gros.k === k); },
+  grosCharge(S, id) {
+    const { c } = Engine.trouve(S, id); if (!Engine.grosVeut(S, c.k)) return false;
+    Engine.retire(S, id); S.gros = { k: c.k, n: S.gros.n + 1 }; Engine.arrivage(S); return true;
+  },
+  grosReprend(S) {
+    const g = S.gros; if (!g.n) return null;
+    const c = Engine.neuve(S, g.k); S.quai.push(c); S.gros = { k: g.n > 1 ? g.k : null, n: g.n - 1 };
+    const p = Engine.place(S, c.id); if (p) Engine.pose(S, c.id, ...p);
+    return c;
+  },
+  grosPaie(S) { return S.gros.n ? Math.ceil(Engine.valeur(S.gros.k) * S.gros.n * .5) : 0; },
+  grosEnvoie(S) { const p = Engine.grosPaie(S); if (!p) return 0; S.pieces += p; S.gros = { k: null, n: 0 }; return p; },
+
+  /* ---------- agrandir ---------- */
+  offre(S, k) {
+    const M = Engine.MACHINES[k];
+    if (M) return S.machines.includes(k) ? null : { prix: M.prix, niv: M.niv };
+    const t = Engine.TRAVAUX[k], n = S.travaux[k] || 0;
+    return n >= t.max ? null : { prix: t.prix(n), niv: t.niv(n), n };
+  },
+  achete(S, k) {
+    const o = Engine.offre(S, k);
+    if (!o || S.niveau < o.niv || S.pieces < o.prix) return false;
+    S.pieces -= o.prix;
+    if (Engine.MACHINES[k]) S.machines.push(k);
+    else { S.travaux[k] = (S.travaux[k] || 0) + 1; if (k === 'travee') { const [w, h] = Engine.TAILLES[S.travaux.travee]; for (const c of S.caisses) c.y += h - S.h; S.w = w; S.h = h; } }
+    return true;
+  },
+  // le prochain geste des aides achetées : { id, camion } | { range, pos }. On ne fabrique jamais à la place du joueur.
+  aide(S) {
+    const T = Object.fromEntries(Object.entries(S.travaux).filter(([k]) => !(S.arret || {})[k])), dispo = [...S.finis, ...S.quai, ...S.caisses].filter(c => !c.garde), ok = c => c.x === undefined || Engine.peutSortir(S, c);
+    if (T.chariot) for (const [i, k] of Engine.aCharger(S, dispo)) { const c = dispo.find(c => c.k === k && ok(c)); if (c) return { id: c.id, camion: i }; }
+    if (T.tapis && S.quai.length) { // il range l'arrivée, en gardant un tiers du magasin libre
+      const plein = S.caisses.reduce((n, c) => n + Engine.forme(c.k, c.r).cells.length, 0);
+      for (const c of S.quai) if (!c.garde && plein + Engine.forme(c.k, 0).cells.length <= S.w * S.h * .66) { const pos = Engine.place(S, c.id); if (pos) return { range: c.id, pos }; }
+    }
+    return null;
+  },
+};
+
+</script>
+<script>
+{
+const $ = id => document.getElementById(id);
+const I = Engine.ITEMS, INK = '#17111c';
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('entrepot.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('entrepot.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) };
+
+/* ---------- dessins ---------- */
+const TON = { bois: '#d9822b', fer: '#7d93b2', charbon: '#3b3547', sable: '#ffd21f', laine: '#ff4fae', cuivre: '#ff6a2b', tabouret: '#b0561c', outil: '#ff1f2d', verre: '#19bfff', acier: '#5468a8', tissu: '#c026d3', coussin: '#ff7ac6', fenetre: '#0a4dff', lampe: '#ffb300', fauteuil: '#25a81c', horloge: '#8a1fe0', velo: '#00a88f', fil: '#e4572e', radio: '#d8322b', robot: '#00a3d9' };
+const st = 'stroke="#17111c" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"', ln = c => `fill="none" stroke="${c}" stroke-linecap="round" stroke-linejoin="round"`;
+const ART = {
+  bois: `<g ${st}><rect x="3" y="17" width="26" height="9" rx="4.500" fill="#c46f24"/><rect x="3" y="7" width="26" height="9" rx="4.500" fill="#e39243"/><circle cx="24.500" cy="11.500" r="4.500" fill="#ffd9a0"/><circle cx="24.500" cy="21.500" r="4.500" fill="#ffd9a0"/></g>`,
+  fer: `<g ${st}><path d="M5 25l3-9h7l3 9z" fill="#9fb2cc"/><path d="M15 25l3-9h7l3 9z" fill="#b9c8dc"/><path d="M10 15l3-9h7l3 9z" fill="#dbe5f1"/></g>`,
+  charbon: `<g ${st}><path d="M4 22l4-10 9-5 9 6 3 9-7 5H9z" fill="#4a4358"/><path d="M8 12l7 5 11-4M15 17l-3 10" fill="none"/><path d="M12 11l4-2" stroke="#b7acd0"/></g>`,
+  sable: `<g ${st}><path d="M3 26c5-2 7-14 13-14s8 12 13 14z" fill="#ffe27a"/><path d="M12 20h.1M17 17h.1M19 22h.1M14 24h.1"/></g>`,
+  laine: `<g ${st}><circle cx="15" cy="16" r="11" fill="#ff8fcb"/><path d="M7 9c8 0 14 6 15 15M14 5c6 1 11 6 12 12M4 18c5 0 9 4 10 9" fill="none"/><path d="M24 24c2 4 4 3 5 1" fill="none"/></g>`,
+  cuivre: `<g ${st}><path d="M4 24l3-9h18l3 9z" fill="#ff8a4a"/><path d="M8 15l3-8h10l3 8z" fill="#ffb081"/></g>`,
+  tabouret: `<g ${st}><path d="M9 13L6 28M23 13l3 15M8 21h16" fill="none" stroke-width="3"/><rect x="4" y="7" width="24" height="6" rx="3" fill="#e39243"/></g>`,
+  outil: `<g ${st}><path d="M14 12h5v17h-5z" fill="#e39243"/><path d="M6 5h15l5 4v3H6z" fill="#c5d2e2"/></g>`,
+  verre: `<g ${st}><rect x="5" y="4" width="22" height="24" rx="2" fill="#bdf0ff"/><path d="M10 14l7-6M10 21l13-11" stroke="#fff"/></g>`,
+  acier: `<g ${st}><path d="M4 6h24v5h-9v10h9v5H4v-5h9V11H4z" fill="#8fa5d8"/></g>`,
+  tissu: `<g ${st}><path d="M5 8h18v18H5z" fill="#e879f9"/><ellipse cx="25" cy="17" rx="3.500" ry="9" fill="#f5b8ff"/><path d="M5 14h16M5 20h16" stroke="#fff"/></g>`,
+  coussin: `<g ${st}><path d="M5 7q11 4 22 0-4 9 0 18-11-4-22 0 4-9 0-18z" fill="#ff9ad4"/><circle cx="16" cy="16" r="2" fill="#fff"/></g>`,
+  fenetre: `<g ${st}><rect x="4" y="4" width="24" height="24" rx="2" fill="#e39243"/><path d="M8 8h7v7H8zM17 8h7v7h-7zM8 17h7v7H8zM17 17h7v7h-7z" fill="#bdf0ff"/></g>`,
+  lampe: `<g ${st}><path d="M10 4h12l5 12H5z" fill="#ffe100"/><path d="M16 16v9" stroke-width="3"/><path d="M9 28q7-6 14 0z" fill="#8fa5d8"/></g>`,
+  fauteuil: `<g ${st}><path d="M8 5h16v14H8z" fill="#4fd646"/><path d="M4 13h5v8h14v-8h5v13H4z" fill="#25a81c"/><path d="M8 26v3M24 26v3"/></g>`,
+  horloge: `<g ${st}><circle cx="16" cy="16" r="12" fill="#e39243"/><circle cx="16" cy="16" r="8.500" fill="#fff"/><path d="M16 11v5l4 2" fill="none"/></g>`,
+  velo: `<g ${st}><circle cx="8" cy="21" r="6" fill="none"/><circle cx="24" cy="21" r="6" fill="none"/><path d="M8 21l5-10h8l3 10M13 11l4 10H8M17 21l4-10M11 8h5M21 11l-1-4h4" ${ln('#00a88f')} stroke-width="2.500"/></g>`,
+  fil: `<g ${st}><ellipse cx="16" cy="9" rx="11" ry="5" fill="#ffb081"/><path d="M5 9v13c0 3 5 6 11 6s11-3 11-6V9c0 3-5 5-11 5S5 12 5 9z" fill="#ff8a4a"/><path d="M5 15c1 3 6 5 11 5s10-2 11-5" fill="none"/></g>`,
+  radio: `<g ${st}><path d="M9 9L23 3" fill="none"/><rect x="3" y="9" width="26" height="18" rx="3" fill="#ff5a52"/><circle cx="11" cy="18" r="5" fill="#fff4d9"/><path d="M20 14h6M20 18h6M20 22h6"/></g>`,
+  robot: `<g ${st}><path d="M16 3v5" fill="none"/><circle cx="16" cy="3.500" r="1.500" fill="#ff1f2d"/><rect x="6" y="8" width="20" height="12" rx="3" fill="#7fe0ff"/><circle cx="12" cy="14" r="2.200" fill="#17111c"/><circle cx="20" cy="14" r="2.200" fill="#17111c"/><path d="M9 22h14v7H9z" fill="#c5d2e2"/></g>`,
+};
+const icone = k => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true">${ART[k]}</svg>`;
+// Une caisse : matières en bois de couleur, produits en carton à bande de couleur. L'icône reste toujours droite.
+function caisse(k, r) {
+  const F = Engine.forme(k, r), U = 40, has = (x, y) => F.cells.some(c => c[0] === x && c[1] === y), pro = !!I[k].de, ton = TON[k];
+  const bloc = d => F.cells.map(([x, y]) => `<rect x="${x * U + d}" y="${y * U + d}" width="${U - 2 * d}" height="${U - 2 * d}" rx="6"/>` + (has(x + 1, y) ? `<rect x="${x * U + 14}" y="${y * U + d}" width="${U + 2}" height="${U - 2 * d}"/>` : '') + (has(x, y + 1) ? `<rect x="${x * U + d}" y="${y * U + 14}" width="${U - 2 * d}" height="${U + 2}"/>` : '') + (has(x + 1, y) && has(x, y + 1) && has(x + 1, y + 1) ? `<rect x="${x * U + 14}" y="${y * U + 14}" width="${U}" height="${U}"/>` : '')).join('');
+  const cx = F.cells.reduce((n, c) => n + c[0], 0) / F.cells.length, cy = F.cells.reduce((n, c) => n + c[1], 0) / F.cells.length;
+  const plein = F.cells.length === F.w * F.h, [ix, iy] = plein ? [cx, cy] : F.cells.reduce((a, c) => Math.hypot(c[0] - cx, c[1] - cy) < Math.hypot(a[0] - cx, a[1] - cy) - .01 ? c : a);
+  const deco = F.cells.map(([x, y]) => pro ? '' : `<path d="M${x * U + 7} ${y * U + 13.500}h${U - 14}M${x * U + 7} ${y * U + 26.500}h${U - 14}"/>`).join('');
+  const big = plein && F.w > 1 && F.h > 1 ? 50 : 31;
+  return `<svg viewBox="0 0 ${F.w * U} ${F.h * U}" aria-hidden="true"><g fill="${INK}">${bloc(.5)}</g><g fill="${pro ? '#f6dfb4' : ton}">${bloc(3)}</g>${pro ? `<g fill="${ton}">${bloc(3).replace(/<rect x="([\d.]+)" y="([\d.]+)" width="([\d.]+)" height="([\d.]+)" rx="6"\/>/g, (_, x, y) => `<rect x="${+x}" y="${+y + 27}" width="34" height="7" rx="3"/>`).replace(/<rect x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+"\/>/g, '')}</g>` : `<g stroke="#0002" stroke-width="2.500">${deco}</g>`}<svg x="${ix * U + 20 - big / 2}" y="${iy * U + (pro ? 17 : 20) - big / 2}" width="${big}" height="${big}" viewBox="0 0 32 32">${pro ? '' : '<circle cx="16" cy="16" r="16" fill="#fffbe9"/><g transform="translate(3.200 3.200) scale(.8)">'}${ART[k]}${pro ? '' : '</g>'}</svg></svg>`;
+}
+const PIECE = '<svg class="pc" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.500" fill="#ffd21f" stroke="#17111c" stroke-width="2"/><circle cx="12" cy="12" r="6" fill="none" stroke="#c98a00" stroke-width="2"/></svg>';
+const TETES = ['#ff1f2d', '#0a4dff', '#25a81c', '#8a1fe0', '#ff8a00', '#00a88f'];
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+/* ---------- partie ---------- */
+let S = load('partie', null);
+if (!S || S.v !== 1) S = Engine.create((Math.random() * 2 ** 31) | 0);
+Engine.migre(S);
+let cell = 60, drag = null, page = null, vus = load('vus', {});   // vus : gestes déjà faits, pour ne plus les montrer
+const keep = () => save('partie', S);
+const nope = el => { if (!el) return; el.classList.remove('no'); void el.offsetWidth; el.classList.add('no'); beep(130, .12, 'square', .025); };
+const toc = n => { beep(150 - 6 * n, .09, 'triangle', .11, 0, .55); beep(90, .1, 'sine', .1, .01, .6); };
+
+// caisses gagnées dans les autres jeux : une par image terminée, une par millier de blocs minés
+function cadeaux() {
+  const lit = k => { try { return JSON.parse(localStorage.getItem(k)) || {}; } catch { return {}; } };
+  const n = ['fourmis', 'mailles', 'voitures', 'mine'].reduce((n, g) => n + Object.keys(lit(g + '.faits')).length, 0);
+  return Math.max(0, n + Math.floor(Object.values(lit('mine.coffre')).reduce((a, b) => a + (+b || 0), 0) / 1000) - S.bonus);
+}
+
+/* ---------- affichage ---------- */
+const html = (el, h) => { if (el._h !== h) { el._h = h; el.innerHTML = h; } }; // on ne recrée un bouton que s'il a changé
+const taille = (c, u) => { const f = Engine.forme(c.k, c.r); return `width:${f.w * u}px;height:${f.h * u}px`; };
+const nomme = c => `Caisse : ${I[c.k].nom}`;
+const petit = (c, u) => `<button class="cs" data-id="${c.id}" aria-label="${nomme(c)}" style="${taille(c, u)}">${caisse(c.k, c.r)}</button>`;
+function rendHangar() {
+  const box = $('cour'), W = box.clientWidth - 28, H = box.clientHeight - 26;
+  cell = Math.floor(Math.min(W / S.w, H / S.h, 78));
+  const h = $('hangar'); h.style.width = S.w * cell + 'px'; h.style.height = S.h * cell + 'px'; h.style.setProperty('--u', cell + 'px');
+  h.classList.toggle('droite', !!S.travaux.droite); h.classList.toggle('haut', !!S.travaux.haut);
+  const vieux = new Map([...h.children].map(e => [+e.dataset.id, e]));
+  for (const c of S.caisses) {
+    let e = vieux.get(c.id); vieux.delete(c.id);
+    if (!e) { h.insertAdjacentHTML('beforeend', petit(c, cell)); e = h.lastElementChild; e._r = c.r; }
+    else if (e._r !== c.r) { e.innerHTML = caisse(c.k, c.r); e._r = c.r; }
+    e.classList.toggle('garde', !!c.garde); e.style.cssText = taille(c, cell) + `;transform:translate(${c.x * cell}px,${c.y * cell}px)`;
+  }
+  vieux.forEach(e => e.remove());
+}
+function rendQuai() {
+  const P = Engine.places(S), u = Math.min(30, ($('quai').clientWidth - 40) / (P.quai * 3.3));
+  html($('quai'), Engine.cases(S.quai, P.quai).map(c => `<div class="pl">${c ? petit(c, u) : ''}</div>`).join(''));
+  const n = cadeaux(); $('cadeau').hidden = !n; $('cadeau').lastElementChild.textContent = n;
+}
+let ordreRec = [], cleRec = ''; // les recettes ne changent de place qu'avec une nouvelle commande, jamais entre deux clics
+function rendAtelier() {
+  const P = Engine.places(S), fini = Engine.cases(S.finis, P.finis), connues = Engine.produits(S);
+  $('finis').style.setProperty('--n', fini.length); $('finis').style.setProperty('--n2', fini.length > 6 ? Math.ceil(fini.length / 2) : fini.length);
+  html($('finis'), fini.map(c => `<div class="pl">${c ? `<button class="cs tuile pro${c.garde ? ' garde' : ''}" data-id="${c.id}" aria-label="${I[c.k].nom}" style="--c:${TON[c.k]}">${icone(c.k)}</button>` : ''}</div>`).join(''));
+  const etapes = f => { const l = new Set(), va = k => { if (I[k].de) { l.add(k); I[k].de.forEach(va); } }; S.camions.forEach(t => t.want.forEach(k => f(t, k) && va(k))); return l; };
+  const cle = S.camions.map(t => t.id).sort() + '|' + connues.length;
+  if (cle !== cleRec) { cleRec = cle; const l = etapes(() => true); ordreRec = [...connues.filter(k => l.has(k)), ...connues.filter(k => !l.has(k))]; }
+  const veut = etapes(Engine.veut);
+  html($('recettes'), ordreRec.map(k => `<button class="re${Engine.peutFaire(S, k) ? ' ok' : ''}${veut.has(k) ? ' veut' : ''}" data-fab="${k}" aria-label="${I[k].nom} : ${I[k].de.map(d => I[d].nom).join(' + ')}">${dosage(k)}<i>=</i><em class="res">${icone(k)}</em></button>`).join(''));
+  $('benne').style.setProperty('--n', S.benne / Engine.BENNE); $('benne').classList.toggle('pleine', S.benne >= Engine.BENNE);
+  $('benne').lastElementChild.innerHTML = S.benne >= Engine.BENNE ? PIECE + Engine.prixBenne(S) : `${S.benne}/${Engine.BENNE}`;
+}
+// les ingrédients d'une recette ; sur fond vert, ceux qu'on a sous la main
+function dosage(k) { const pris = []; return I[k].de.map(d => { const c = Engine.prenable(S, d, pris); if (c) pris.push(c); return `<em class="${c ? 'la' : ''}">${icone(d)}</em>`; }).join('<i>+</i>'); }
+function rendCamion(i, cl) {
+  const t = S.camions[i], got = [...t.got], el = $('camions').children[i], plein = Engine.complet(t), rang = Engine.ordre(S).indexOf(i) + 1;
+  el.className = 'camion ' + (cl || '') + (plein ? ' plein' : ''); el.style.setProperty('--t', TETES[t.tete]);
+  html(el, `<div class="benn">${t.want.map(k => { const j = got.indexOf(k); if (j >= 0) got.splice(j, 1); return `<button class="w${j >= 0 ? ' ok' : (t.non || []).includes(k) ? ' non' : ''}" data-info="${k}" aria-label="${I[k].nom}${j >= 0 ? ', chargé, cliquer pour le reprendre' : ' demandé'}">${icone(k)}</button>`; }).join('')}</div>
+  <svg class="cab" viewBox="0 0 34 46" aria-hidden="true"><path d="M2 6h17l11 15v19H2z" fill="var(--t)" stroke="#17111c" stroke-width="3" stroke-linejoin="round"/><path d="M8 12h8l7 10H8z" fill="#d8f4ff" stroke="#17111c" stroke-width="2.500" stroke-linejoin="round"/></svg><i class="r1"></i><i class="r2"></i><i class="r3"></i><button class="prio${rang === 1 ? ' un' : ''}" data-prio="${i}" aria-label="Priorité ${rang}, cliquer pour le passer en premier"><b>${rang}</b></button>
+  ${plein ? `<button class="env" data-env="${i}" aria-label="Envoyer ce camion">${PIECE}${t.paie}<span>Envoyer</span><svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>` : `<b class="paie">${PIECE}${t.paie}</b>`}${t.got.length ? '' : `<button class="ref" data-ref="${i}" aria-label="Demander une autre commande"><svg viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 3-6.200M4 4v5h5"/></svg></button>`}`);
+}
+// Le camion des surplus, toujours là : vide, un clic propose les matières en trop ; chargé, « Envoyer » les vend.
+function rendGros() {
+  const g = S.gros, u = Engine.surplus(S), n = Object.values(u).reduce((a, b) => a + b, 0), el = $('gros');
+  el.classList.toggle('dispo', !g.n && n > 0);
+  html(el, `<button class="benn" id="gCaisse" aria-label="${g.n ? `Surplus : ${g.n} ${I[g.k].nom}, cliquer pour en reprendre un` : 'Vendre un surplus de matières'}">${g.n ? `${icone(g.k)}<b>×${g.n}</b>` : '<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>'}</button>
+  <svg class="cab" viewBox="0 0 34 46" aria-hidden="true"><path d="M2 6h17l11 15v19H2z" fill="#ff4fae" stroke="#17111c" stroke-width="3" stroke-linejoin="round"/><path d="M8 12h8l7 10H8z" fill="#d8f4ff" stroke="#17111c" stroke-width="2.500" stroke-linejoin="round"/></svg><i class="r1"></i><i class="r3"></i>`);
+  html($('gTitre'), g.n ? `<button id="gEnv" aria-label="Envoyer les surplus">${PIECE}${Engine.grosPaie(S)}<svg class="go" viewBox="0 0 24 24"><path d="M4 12h15M13 6l6 6-6 6"/></svg></button>` : 'Surplus');
+}
+let pieceVue = S.pieces;
+function rendTete() {
+  const bas = S.niveau > 1 ? Engine.seuil(S.niveau - 1) : 0;
+  $('niv').textContent = `Niveau ${S.niveau}`; $('xp').style.width = (S.xp - bas) / (Engine.seuil(S.niveau) - bas) * 100 + '%';
+  $('pieces').textContent = pieceVue;
+  const peut = [...Object.keys(Engine.MACHINES), ...Object.keys(Engine.TRAVAUX)].some(k => { const o = Engine.offre(S, k); return o && o.niv <= S.niveau && o.prix <= S.pieces; });
+  $('tAgr').classList.toggle('pt', peut);
+}
+function tout() { rendHangar(); rendQuai(); rendAtelier(); S.camions.forEach((_, i) => rendCamion(i)); rendGros(); rendTete(); if (page) rendPage(); montre(); keep(); }
+
+/* ---------- pages Atelier et Agrandir ---------- */
+const DITS = {
+  travee: ['Une travée de plus', n => { const [w, h] = Engine.TAILLES[n + 1]; return `${w} × ${h} cases`; }],
+  etabliPlus: ['Plus de produits finis', () => 'Une place de plus pour ce que tu fabriques'],
+  quai: ['Quai plus long', () => 'Une caisse de plus par livraison'],
+  droite: ['Porte à droite', () => 'Les caisses passent aussi par le côté'],
+  haut: ['Porte du fond', () => 'Les caisses passent aussi par le fond'],
+  chariot: ['Chariot automatique', () => 'Il charge les camions, tu les envoies'],
+  tapis: ['Tapis roulant', () => "Il range l'arrivée dans le magasin"],
+};
+const PIC = {
+  travee: '<rect x="4" y="8" width="15" height="17" rx="2" fill="#ff8a00"/><path d="M22 8h6v17h-6" stroke-dasharray="3 3" fill="none"/>', etabliPlus: '<path d="M4 9h24M4 18h24M4 27h24M5 5v23M27 5v23" fill="none"/><rect x="9" y="11" width="7" height="7" fill="#19bfff"/><rect x="16" y="20" width="7" height="7" fill="#ff4fae"/>',
+  quai: '<rect x="3" y="18" width="26" height="8" rx="2" fill="#ffd21f"/><path d="M6 14h16M18 9l5 5-5 5" fill="none"/>', droite: '<path d="M22 5H5v22h17" fill="none"/><path d="M12 16h16M23 11l5 5-5 5" fill="none"/>', haut: '<path d="M5 10v17h22V10" fill="none"/><path d="M16 20V4M11 9l5-5 5 5" fill="none"/>',
+  chariot: '<path d="M4 22V10h8l4 12z" fill="#ffd21f"/><path d="M20 5v19h8M4 22h16" fill="none"/><circle cx="8" cy="25" r="3" fill="#17111c"/><circle cx="16" cy="25" r="3" fill="#17111c"/>', tapis: '<rect x="3" y="17" width="26" height="9" rx="4.500" fill="#7d93b2"/><circle cx="8" cy="21.500" r="1.500"/><circle cx="24" cy="21.500" r="1.500"/><rect x="10" y="7" width="10" height="10" fill="#ff8a00"/>',
+};
+const pic = k => `<svg class="ic" viewBox="0 0 32 32" aria-hidden="true"><g stroke="#17111c" stroke-width="2.200" stroke-linejoin="round" stroke-linecap="round">${PIC[k]}</g></svg>`;
+function prix(k, o) {
+  if (!o && ['chariot', 'tapis'].includes(k)) { const m = !S.arret?.[k]; return `<button class="inter" data-arret="${k}" aria-pressed="${m}" aria-label="Marche ou arrêt"><i></i></button>`; }
+  if (!o) return '<span class="fait">✓</span>';
+  if (o.niv > S.niveau) return `<span class="niv">Niveau ${o.niv}</span>`;
+  return `<button class="big" data-ach="${k}"${o.prix > S.pieces ? ' disabled' : ''}>${PIECE}${o.prix}</button>`;
+}
+const recette = k => `${I[k].de.map(d => icone(d)).join('<i>+</i>')}<i>=</i>${icone(k)}`;
+function rendPage() {
+  const y = $('page').scrollTop;
+  if (page === 'atelier') {
+    const carte = k => `<button class="rec${Engine.peutFaire(S, k) ? ' ok' : ''}" data-fab="${k}"><span>${dosage(k)}<i>=</i></span>${icone(k)}<b>${I[k].nom}</b></button>`;
+    html($('page'), Object.entries(Engine.MACHINES).map(([m, M]) => { const a = S.machines.includes(m), l = Object.keys(I).filter(k => I[k].m === m);
+      return `<section class="${a ? '' : 'off'}"><h2>${M.nom}</h2>${a ? '' : prix(m, Engine.offre(S, m))}<div class="recs">${a ? l.map(carte).join('') : l.map(k => `<div class="rec">${icone(k)}<b>${I[k].nom}</b></div>`).join('')}</div></section>`; }).join(''));
+  } else {
+    const ligne = (ic, nom, mot, k) => `<li><div class="vig">${ic}</div><div><b>${nom}</b><p>${mot}</p></div>${prix(k, Engine.offre(S, k))}</li>`;
+    html($('page'), `<h2>Agrandir</h2><ul>${Object.entries(DITS).map(([k, [nom, mot]]) => { const o = Engine.offre(S, k); return ligne(pic(k), nom, o ? mot(o.n) : k === 'travee' ? 'Taille maximale' : S.arret?.[k] ? 'À l\'arrêt' : 'Installé', k); }).join('')}</ul><h2>Machines</h2><ul>${Object.entries(Engine.MACHINES).slice(1).map(([k, M]) => ligne(icone(Object.keys(I).find(i => I[i].m === k)), M.nom, Object.keys(I).filter(i => I[i].m === k).map(i => I[i].nom).join(', '), k)).join('')}</ul>
+    <button class="alt" id="zero">Recommencer depuis le début</button>`);
+  }
+  $('page').scrollTop = y;
+}
+function ouvre(p) { page = p; $('page').hidden = !p; for (const [id, v] of [['tEnt', null], ['tAte', 'atelier'], ['tAgr', 'agrandir']]) $(id).setAttribute('aria-pressed', v === p); if (p) { $('page').scrollTop = 0; rendPage(); } bulle(); montre(); }
+
+/* ---------- mouvements ---------- */
+const milieu = r => ({ x: r.left + r.width / 2, y: r.top + r.height / 2 });
+function vole(k, r, de, vers, ms = 420) { // une copie voyage d'un endroit à l'autre
+  if (!de || !vers) return Promise.resolve();
+  const a = milieu(de), b = milieu(vers), f = Engine.forme(k, r), e = document.createElement('div');
+  e.className = 'vol'; e.style.cssText = `width:${f.w * 34}px;height:${f.h * 34}px;left:${a.x - f.w * 17}px;top:${a.y - f.h * 17}px`; e.innerHTML = caisse(k, r); document.body.append(e);
+  const an = e.animate([{ transform: 'none' }, { transform: `translate(${(b.x - a.x) / 2}px,${(b.y - a.y) / 2 - 30}px) scale(1.1)`, offset: .5 }, { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(.45)` }], { duration: ms, easing: 'ease-in-out' });
+  return new Promise(ok => { an.onfinish = () => { e.remove(); ok(); }; });
+}
+function gagne(n, el) { // les pièces sautent du camion jusqu'au compteur, une note par pièce
+  const a = milieu(el.getBoundingClientRect()), b = milieu($('pieces').getBoundingClientRect()), N = Math.min(12, 3 + Math.round(n / 9)), but = S.pieces, de = but - n;
+  for (let i = 0; i < N; i++) setTimeout(() => {
+    const e = document.createElement('div'); e.className = 'vol po'; e.innerHTML = PIECE; e.style.cssText = `left:${a.x - 14 + (i % 4 - 1.5) * 12}px;top:${a.y - 14}px`; document.body.append(e);
+    e.animate([{ transform: 'none' }, { transform: `translate(${(b.x - a.x) * .3}px,-50px)`, offset: .35 }, { transform: `translate(${b.x - a.x}px,${b.y - a.y}px) scale(.7)` }], { duration: 520, easing: 'ease-in' }).onfinish = () => { e.remove(); pieceVue = i === N - 1 ? S.pieces : Math.min(S.pieces, Math.max(pieceVue, Math.round(de + n * (i + 1) / N))); $('pieces').textContent = pieceVue; };
+    beep(440 * 2 ** ([0, 2, 4, 7, 9, 12, 14, 16, 19, 21, 24, 26][i] / 12), .16, 'sine', .022 + .003 * i, .45, 1);
+  }, i * 70);
+}
+function charger(id, i) {
+  if (!Engine.charge(S, id, i)) return false;
+  vus.charge = 1; save('vus', vus);
+  toc(0); beep(330 * 2 ** (S.camions[i].got.length * 2 / 12), .12, 'sine', .05, .05, 1);
+  if (Engine.complet(S.camions[i])) { beep(523, .12, 'triangle', .05, .18, 1); beep(784, .2, 'triangle', .05, .3, 1); }
+  tout(); return true;
+}
+function reprendre(k, i, el) { // une caisse chargée redescend du camion
+  const de = el.getBoundingClientRect(), c = Engine.decharge(S, i, k); if (!c) return nope($('hangar'));
+  beep(260, .08, 'triangle', .05, 0, .8); tout(); glisse(c.id, de);
+}
+function envoyer(i) {
+  const el = $('camions').children[i], r = el.getBoundingClientRect(), g = el.cloneNode(true), t = Engine.envoie(S, i); if (!t) return;
+  vus.envoi = 1; save('vus', vus);
+  // un double s'en va pendant que la commande suivante prend déjà la place : on n'attend jamais un camion
+  g.classList.add('part'); g.inert = true; g.style.cssText += `;position:fixed;z-index:7;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.append(g); setTimeout(() => g.remove(), 900);
+  beep(392, .1, 'triangle', .05, .1, 1); beep(494, .16, 'triangle', .05, .22, 1); gagne(t.paie, g);
+  if (t.monte) setTimeout(() => { jingle(true); $('niv').parentElement.classList.add('fete'); setTimeout(() => $('niv').parentElement.classList.remove('fete'), 1600); }, 700);
+  tout(); arrive(i);
+}
+function versGros(id) { // une caisse rejoint le camion des surplus
+  const { c } = Engine.trouve(S, id), de = ou(id); if (!Engine.grosCharge(S, id)) return false;
+  if (!page) vole(c.k, c.r, de, $('gCaisse').getBoundingClientRect(), 320); beep(262 * 2 ** (S.gros.n * 2 / 12), .1, 'triangle', .05, 0, 1); return true;
+}
+function chargeGros(k) { // d'un clic, tout le surplus de cette matière qui peut sortir ; les commandes gardent leur part
+  let n = Engine.surplus(S)[k] || 0, t = 0;
+  const suite = () => { const c = n-- > 0 && Engine.grosVeut(S, k) && Engine.prenable(S, k); if (c && versGros(c.id)) { tout(); t++; } else n = 0; if (n > 0) setTimeout(suite, 70); };
+  suite(); if (!t) nope($('gros'));
+}
+function envoieGros() {
+  const el = $('gros'), r = el.getBoundingClientRect(), g = el.cloneNode(true), p = Engine.grosEnvoie(S); if (!p) return;
+  g.removeAttribute('id'); g.classList.add('gros', 'part'); g.inert = true; g.style.cssText = `position:fixed;z-index:7;margin:0;left:${r.left}px;top:${r.top}px;width:${r.width}px;height:${r.height}px`; document.body.append(g); setTimeout(() => g.remove(), 900);
+  beep(392, .1, 'triangle', .05, .1, 1); gagne(p, g); tout(); el.animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], 260);
+}
+function choisir(el, l) { // une petite liste de matières au-dessus du bouton
+  const c = $('choix'); if (!c.hidden && c._de === el.id) { c.hidden = true; return; }
+  c._de = el.id; c.innerHTML = l; c.hidden = false; const r = el.getBoundingClientRect(), z = $('stage').getBoundingClientRect();
+  c.style.left = Math.max(8, Math.min(z.width - c.offsetWidth - 8, r.left - z.left + r.width / 2 - c.offsetWidth / 2)) + 'px'; c.style.top = r.top - z.top - c.offsetHeight - 14 + 'px';
+}
+const arrive = i => $('camions').children[i].animate([{ opacity: 0, transform: 'scale(.7)' }, { opacity: 1, transform: 'none' }], 260);
+function fabriquer(k, el) { // un clic : les ingrédients partent d'où ils sont, le produit arrive dans les finis
+  const pris = Engine.ingredients(S, k);
+  if (!pris) { nope(el); coince(I[k].de); return; }
+  const de = pris.map(c => [c.k, c.r, ou(c.id)]), c = Engine.fabrique(S, k, pris);
+  if (!c) { nope(el); nope($('finis')); return; }
+  vus.fab = 1; save('vus', vus);
+  if (!page) { const but = $('recettes').querySelector(`[data-fab="${k}"]`)?.getBoundingClientRect(); de.forEach(([k, r, d]) => vole(k, r, d, but, 260)); }
+  beep(220, .08, 'square', .018); beep(277, .08, 'square', .018, .1); beep(330, .08, 'square', .018, .2); beep(523, .25, 'sine', .05, .32, 1);
+  tout(); $('finis').querySelector(`[data-id="${c.id}"]`)?.animate([{ transform: 'scale(0)' }, { transform: 'scale(1.25)', offset: .7 }, { transform: 'none' }], { duration: 300, delay: 120, fill: 'backwards' });
+}
+
+/* ---------- glisser une caisse ---------- */
+const dansR = (e, el, m = 0) => { const r = el.getBoundingClientRect(); return e.x >= r.left - m && e.x <= r.right + m && e.y >= r.top - m && e.y <= r.bottom + m; };
+function prends(ev, el) {
+  const t = Engine.trouve(S, +el.dataset.id); if (!t) return;
+  const { c, lieu } = t, R = Engine.atteint(S, c.k, lieu === 'caisses' ? c : null, c.id), f = Engine.forme(c.k, c.r);
+  // on garde sous le doigt l'endroit saisi
+  const h = $('hangar').getBoundingClientRect(), gx = lieu === 'caisses' ? (ev.clientX - h.left - c.x * cell) / (f.w * cell) - .5 : 0, gy = lieu === 'caisses' ? (ev.clientY - h.top - c.y * cell) / (f.h * cell) - .5 : 0;
+  drag = { c, lieu, el, R, r: c.r, x: ev.clientX, y: ev.clientY, x0: ev.clientX, y0: ev.clientY, dx: gx * f.w, dy: gy * f.h, t: performance.now(), ptr: ev.pointerId, bouge: false, cible: null };
+}
+function commence() {
+  const d = drag; d.bouge = true; d.el.classList.add('tenu');
+  d.g = document.createElement('div'); d.g.className = 'vol main'; document.body.append(d.g); dessine();
+  S.camions.forEach((t, i) => { if (d.R.sort && Engine.veut(t, d.c.k)) $('camions').children[i].classList.add('veut'); });
+  beep(260, .05, 'sine', .04); bulle(); $('doigt').setAttribute('hidden', '');
+}
+function dessine() { const d = drag, f = Engine.forme(d.c.k, d.r); d.g.innerHTML = caisse(d.c.k, d.r); d.g.style.width = f.w * cell + 'px'; d.g.style.height = f.h * cell + 'px'; suis(); }
+function suis() {
+  const d = drag, h = $('hangar').getBoundingClientRect(), f = Engine.forme(d.c.k, d.r), e = { x: d.x, y: d.y };
+  const px = d.x - (f.w / 2 + d.dx) * cell, py = d.y - (f.h / 2 + d.dy) * cell, X = (px - h.left) / cell, Y = (py - h.top) / cell;
+  d.cible = null; let x = px, y = py;
+  const dehors = d.R.sort && !(e.x > h.left - cell * .4 && e.x < h.right + cell * .4 && e.y > h.top - cell * .4 && e.y < h.bottom + cell * .3);
+  if (dehors) {
+    const i = [...$('camions').children].findIndex(t => dansR(e, t, 4));
+    if (i >= 0) d.cible = { camion: i };
+    else if (dansR(e, $('gros'), 4)) d.cible = { gros: 1 };
+    else if (dansR(e, $('finis'), 6)) d.cible = { finis: 1 };
+    else if (dansR(e, $('benne'), 4)) d.cible = { benne: 1 };
+    else if (dansR(e, $('quai'), 6)) d.cible = { quai: 1 };
+  } else { // dans l'entrepôt : la caisse glisse jusqu'à la place libre atteignable la plus proche
+    let m = 1e9; for (const p of d.R.dans) if (p[2] === d.r) { const q = (p[0] - X) ** 2 + (p[1] - Y) ** 2; if (q < m) { m = q; d.cible = { pos: p }; } }
+    if (d.cible) { x = h.left + d.cible.pos[0] * cell; y = h.top + d.cible.pos[1] * cell; }
+  }
+  const cle = d.cible?.pos ? d.cible.pos.join() : ''; if (cle && d.cle !== undefined && cle !== d.cle) beep(190, .025, 'triangle', .035); d.cle = cle;
+  d.g.classList.toggle('colle', !!d.cible?.pos); d.g.classList.toggle('mini', !!d.cible && !d.cible.pos);
+  d.g.style.transform = `translate(${x}px,${y}px)`;
+}
+function surPlace(id, el) { // clic droit sur une caisse rangée
+  const { c } = Engine.trouve(S, id), R = Engine.atteint(S, c.k, c, id).dans, d = p => Math.abs(p[0] - c.x) + Math.abs(p[1] - c.y);
+  for (let i = 1; i < 4; i++) { const p = R.filter(p => p[2] === (c.r + i) % 4 && d(p) <= 1).sort((a, b) => d(a) - d(b))[0]; if (p) { Engine.pose(S, id, ...p); beep(300, .05, 'triangle', .05); return tout(); } }
+  nope(el);
+}
+function tourne() { // R, clic droit ou deuxième doigt pendant qu'on tient la caisse
+  const d = drag; for (let i = 1; i < 4; i++) { const r = (d.r + i) % 4; if (d.R.sort || d.R.dans.some(p => p[2] === r)) { d.r = r; [d.dx, d.dy] = [-d.dy, d.dx]; d.vire = 1; beep(300, .05, 'triangle', .05); return dessine(); } }
+}
+/* ---------- d'un clic, la caisse part à l'étape suivante ---------- */
+function glisse(id, de) { // la caisse, déjà à sa nouvelle place, y arrive en glissant depuis l'ancienne
+  const e = document.querySelector(`.cs[data-id="${id}"]`); if (!e || !de) return;
+  const v = e.getBoundingClientRect(), a = milieu(de), b = milieu(v), z = Math.min(2, Math.max(de.width, de.height) / Math.max(v.width, v.height));
+  e.style.zIndex = 5; e.style.pointerEvents = 'none'; e.animate([{ translate: `${a.x - b.x}px ${a.y - b.y}px`, scale: z }, { translate: '0 0', scale: 1 }], { duration: 300, easing: 'cubic-bezier(.3,0,.2,1)' }).onfinish = () => { e.style.zIndex = e.style.pointerEvents = ''; };
+}
+const ou = id => document.querySelector(`.cs[data-id="${id}"]`)?.getBoundingClientRect();
+function auCamion(id, i) { // elle vole jusqu'au camion, puis la commande se coche
+  const { c } = Engine.trouve(S, id); vole(c.k, c.r, ou(id), $('camions').children[i].getBoundingClientRect(), 320); return charger(id, i);
+}
+function auMagasin(id) {
+  const p = Engine.place(S, id), de = ou(id); if (!p) return nope($('hangar'));
+  Engine.pose(S, id, ...p); vus.range = 1; save('vus', vus); toc(4); tout(); glisse(id, de);
+}
+function secoue(el, cl) { if (!el) return; el.classList.remove(cl); void el.offsetWidth; el.classList.add(cl); setTimeout(() => el.classList.remove(cl), 700); }
+const elt = id => document.querySelector(`.cs[data-id="${id}"]`);
+function bloquee(c) { nope(elt(c.id)); Engine.genent(S, c).forEach(o => secoue(elt(o.id), 'gene')); } // on montre qui la gêne
+function coince(l) { for (const k of new Set(l)) if (!Engine.prenable(S, k)) { const c = S.caisses.find(c => c.k === k); if (c) bloquee(c); } }
+function clic(id) {
+  const { c, lieu } = Engine.trouve(S, id);
+  if (lieu === 'quai') return auMagasin(id);
+  if (lieu === 'caisses' && !Engine.peutSortir(S, c)) return bloquee(c);
+  const i = Engine.camionPour(S, c.k); if (i >= 0) return auCamion(id, i);
+  if (S.gros.n && Engine.grosVeut(S, c.k) && versGros(id)) return tout(); // le camion des surplus est en train de prendre cette matière
+  if (lieu === 'caisses' && I[c.k].de) { const de = ou(id); if (Engine.auxFinis(S, id)) { toc(1); tout(); return glisse(id, de); } }
+  nope(elt(id)); // aucun camion n'en veut : on montre à quoi elle peut servir
+  $('recettes').querySelectorAll('.re').forEach(e => I[e.dataset.fab].de.includes(c.k) && secoue(e, 'sert'));
+}
+const demiTour = d => { const p = d.cible?.pos; return p && !d.vire && d.lieu === 'caisses' && p[0] === d.c.x && p[1] === d.c.y && p[2] === d.c.r; };
+function lache(annule) {
+  const d = drag; drag = null; if (!d) return;
+  d.el.classList.remove('tenu'); d.g?.remove(); $('camions').querySelectorAll('.veut').forEach(e => e.classList.remove('veut'));
+  if (annule) return tout();
+  const { c } = d, id = c.id;
+  // la main a un peu bougé pendant le clic, ou la caisse retombe là d'où elle vient : c'est un clic
+  const loin = Math.hypot(d.x - d.x0, d.y - d.y0), vite = performance.now() - d.t < 260;
+  if (!d.bouge || !d.vire && (loin < 14 || vite && loin < 40 && (!d.cible || demiTour(d) || d.cible.quai))) { if (d.bouge) tout(); return clic(id); }
+  const k = d.cible; let ok = false;
+  if (k?.pos) { ok = Engine.pose(S, id, ...k.pos); if (ok) { toc(Engine.forme(c.k, c.r).cells.length); vus.range = 1; } }
+  else if (k?.camion !== undefined) { if (charger(id, k.camion)) return; nope($('camions').children[k.camion]); }
+  else if (k?.gros) { if (Engine.grosCharge(S, id)) toc(1); else nope($('gros')); }
+  else if (k?.finis) { ok = Engine.auxFinis(S, id); if (ok) toc(1); else if (d.lieu !== 'finis') nope($('finis')); }
+  else if (k?.benne) { ok = Engine.benne(S, id); if (ok) beep(110, .22, 'sawtooth', .03, 0, .5); else nope($('benne')); }
+  else if (k?.quai) { ok = Engine.surQuai(S, id); if (ok) toc(1); }
+  tout();
+}
+
+/* ---------- petites aides ---------- */
+function bulle(el, k) { // la recette d'un objet demandé
+  const b = $('bulle'); if (!el || (!b.hidden && b._k === el)) { b.hidden = true; b._k = null; return; }
+  b._k = el; const f = I[k];
+  b.innerHTML = `<b>${f.nom}</b>${f.de ? `<div>${recette(k)}</div>${f.de.filter((d, i) => I[d].de && f.de.indexOf(d) === i).map(d => `<div class="s">${recette(d)}</div>`).join('')}` : ''}`;
+  b.hidden = false; const r = el.getBoundingClientRect(), w = b.offsetWidth, h = b.offsetHeight;
+  b.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + 'px'; b.style.top = (r.top - h - 10 > 8 ? r.top - h - 10 : r.bottom + 10) + 'px';
+}
+let main = null;
+function montre() { // tout au début, un doigt montre les gestes, sans texte
+  main?.cancel(); main = null; const m = $('doigt'); m.setAttribute('hidden', '');
+  if (page || drag || (vus.fab && vus.envoi) || (S.niveau > 2 && vus.envoi)) return;
+  let a = null;
+  const plein = $('camions').querySelector('.plein .env');
+  if (plein && !vus.envoi) a = plein;
+  else if (S.niveau <= 2 && !vus.charge) a = [...$('camions').querySelectorAll('.w:not(.ok)')].find(w => Engine.prenable(S, w.dataset.info));
+  else if (S.niveau <= 2 && !vus.fab) a = $('recettes').querySelector('.ok.veut');
+  const b = a;
+  if (!a || !b) return;
+  const p = milieu(a.getBoundingClientRect()), q = milieu(b.getBoundingClientRect()); m.removeAttribute('hidden'); m.style.left = p.x - 8 + 'px'; m.style.top = p.y - 4 + 'px';
+  const v = `translate(${q.x - p.x}px,${q.y - p.y}px)`;
+  main = m.animate(a === b ? [{ transform: 'none' }, { transform: 'scale(.8)' }, { transform: 'none' }] : [{ transform: 'none', opacity: 0 }, { transform: 'scale(.85)', opacity: 1, offset: .2 }, { transform: v + ' scale(.85)', opacity: 1, offset: .75 }, { transform: v, opacity: 0 }], { duration: a === b ? 900 : 2200, iterations: Infinity, easing: 'ease-in-out' });
+}
+let occupe = false, appui = false; // appui : un doigt ou la souris est enfoncé, on ne touche pas aux boutons
+async function aides() { // chariot et tapis : un geste à la fois, jamais pendant qu'on tient une caisse
+  if (drag || appui || occupe || document.hidden) return;
+  const a = Engine.aide(S); if (!a) return;
+  if (a.range) { const de = ou(a.range); Engine.pose(S, a.range, ...a.pos); toc(4); tout(); if (!page) glisse(a.range, de); return; }
+  if (page) return void charger(a.id, a.camion);
+  const el = elt(a.id), { c } = Engine.trouve(S, a.id), t0 = S.camions[a.camion];
+  occupe = true; el.classList.add('tenu');
+  await vole(c.k, c.r, el.getBoundingClientRect(), $('camions').children[a.camion].getBoundingClientRect(), 480); occupe = false;
+  const t = Engine.trouve(S, a.id); elt(a.id)?.classList.remove('tenu');
+  // le joueur a pu agir entre-temps : on recommencera au prochain tour
+  if (!t || drag || appui || S.camions[a.camion] !== t0 || t.lieu === 'caisses' && !Engine.peutSortir(S, t.c)) return;
+  charger(a.id, a.camion);
+}
+
+/* ---------- commandes ---------- */
+// La caisse visée. Dans le magasin on regarde la case, pas le dessin : une caisse encore en mouvement répond déjà.
+function sous(e) {
+  const cour = e.target.closest('#hangar,#cour'), h = $('hangar').getBoundingClientRect();
+  if (cour) { const x = Math.floor((e.clientX - h.left) / cell), y = Math.floor((e.clientY - h.top) / cell); return x < 0 || y < 0 || x >= S.w || y >= S.h ? null : elt(Engine.plan(S)[y * S.w + x]); }
+  return e.target.closest('.cs') || e.target.closest('.pl')?.querySelector('.cs');
+}
+addEventListener('pointerdown', () => { appui = true; }, true);
+for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { appui = false; }), true);
+document.addEventListener('pointerdown', e => {
+  if (drag) { e.preventDefault(); if (e.pointerId !== drag.ptr || e.button === 2) { if (!drag.bouge) commence(); tourne(); } return; }
+  const el = sous(e); if (!e.target.closest('[data-info]')) bulle();
+  if (!e.target.closest('#cadeau,#choix,#gCaisse')) $('choix').hidden = true;
+  if (el && e.button === 0) { e.preventDefault(); prends(e, el); }
+  if (!el && e.button === 0) { const b = e.target.closest(GESTES); if (b) e.pointerType === 'mouse' ? agit(b) : (tape = { id: e.pointerId, x: e.clientX, y: e.clientY, b, cle: cleDe(b) }); }
+  if (el && e.button === 2 && el.closest('#hangar')) surPlace(+el.dataset.id, el);
+});
+document.addEventListener('pointermove', e => {
+  if (!drag || e.pointerId !== drag.ptr) return;
+  drag.x = e.clientX; drag.y = e.clientY;
+  if (e.buttons & 2 && !drag.droit) { drag.droit = 1; if (!drag.bouge) commence(); tourne(); } else if (!(e.buttons & 2)) drag.droit = 0;
+  if (!drag.bouge && Math.hypot(e.clientX - drag.x0, e.clientY - drag.y0) > 6) commence();
+  if (drag.bouge) suis();
+});
+document.addEventListener('pointerup', e => {
+  const t = tape; if (!t || t.id !== e.pointerId) return; tape = null; if (Math.hypot(e.clientX - t.x, e.clientY - t.y) > 16) return;
+  const b = t.b.isConnected ? t.b : document.querySelector(t.cle); if (b) agit(b); // redessiné entre-temps : c'est toujours le même
+});
+document.addEventListener('pointercancel', () => { tape = null; });
+document.addEventListener('pointerup', e => { if (drag && e.pointerId === drag.ptr) lache(); });
+document.addEventListener('pointercancel', e => { if (drag && e.pointerId === drag.ptr) lache(true); });
+document.addEventListener('contextmenu', e => e.preventDefault());
+document.addEventListener('wheel', e => { if (drag?.bouge && !(performance.now() - (drag.w || 0) < 180)) { drag.w = performance.now(); tourne(); } }, { passive: true });
+addEventListener('keydown', e => { if (drag && /^r$| /i.test(e.key)) { e.preventDefault(); if (!drag.bouge) commence(); tourne(); } if (e.key === 'Escape') { if (drag) lache(true); else if (page) ouvre(null); } });
+// Les gestes du jeu répondent dès l'appui à la souris ; au doigt, au relâcher, pour laisser défiler les recettes.
+const GESTES = '#stage [data-env],#stage [data-prio],#stage [data-info],#recettes [data-fab],#gCaisse,#gEnv';
+let tape = null;
+const cleDe = b => { const d = b.dataset; return b.id ? '#' + b.id : d.fab ? `#recettes [data-fab="${d.fab}"]` : d.env ? `[data-env="${d.env}"]` : d.prio ? `[data-prio="${d.prio}"]` : `.camion:nth-child(${[...$('camions').children].indexOf(b.closest('.camion')) + 1}) [data-info]:nth-child(${[...b.parentNode.children].indexOf(b) + 1})`; };
+function agit(b) {
+  const d = b.dataset;
+  if (b.id === 'gEnv') return envoieGros();
+  if (b.id === 'gCaisse') {
+    if (S.gros.n) { const de = b.getBoundingClientRect(), c = Engine.grosReprend(S); beep(260, .08, 'triangle', .05, 0, .8); tout(); return glisse(c.id, de); }
+    const l = Object.entries(Engine.surplus(S)).sort((a, b) => b[1] - a[1]); if (!l.length) return nope($('gros'));
+    return choisir(b, l.map(([k, n]) => `<button data-gros="${k}" aria-label="${n} ${I[k].nom} en trop">${icone(k)}<b>${Math.min(n, Engine.GROS)}</b></button>`).join(''));
+  }
+  if (d.fab) return fabriquer(d.fab, b);
+  if (d.env) return envoyer(+d.env);
+  if (d.prio) { const i = +d.prio; Engine.prioritaire(S, i); beep(392, .08, 'triangle', .05, 0, 1); beep(587, .12, 'triangle', .05, .08, 1); tout(); $('camions').children[i].querySelector('.prio b')?.animate([{ transform: 'scale(1.7)' }, { transform: 'none' }], 300); return; }
+  // une demande : on la sert si on l'a, sinon on montre sa recette ; déjà chargée : on la reprend
+  const i = [...$('camions').children].indexOf(b.closest('.camion')), k = d.info, c = Engine.prenable(S, k);
+  if (b.classList.contains('ok')) return reprendre(k, i, b);
+  if (c) return auCamion(c.id, i);
+  coince([k]); bulle(b, k);
+}
+document.addEventListener('click', e => {
+  const q = s => e.target.closest(s); let b;
+  if (!e.detail && (b = q(GESTES))) return void agit(b); // au clavier ; à la souris et au doigt, c'est déjà fait
+  if (!e.detail && (b = q('.cs'))) return void clic(+b.dataset.id);
+  if (b = q('[data-arret]')) { const k = b.dataset.arret; S.arret = { ...S.arret, [k]: !S.arret?.[k] }; beep(300, .06, 'triangle', .05); tout(); return; }
+  if (b = q('.rec[data-fab]')) return void fabriquer(b.dataset.fab, b);
+  if (b = q('[data-ref]')) { const i = +b.dataset.ref; if (Engine.refuse(S, i)) { beep(240, .08, 'triangle', .05); tout(); arrive(i); } return; }
+  if (b = q('[data-ach]')) { const w = S.w; if (Engine.achete(S, b.dataset.ach)) { pieceVue = S.pieces; jingleAchat(); tout(); if (S.w !== w || b.dataset.ach === 'travee') { ouvre(null); $('hangar').animate([{ transform: 'scale(.86)' }, { transform: 'scale(1.03)', offset: .7 }, { transform: 'none' }], { duration: 500 }); } } return; }
+  if (b = q('[data-gros]')) { $('choix').hidden = true; return void chargeGros(b.dataset.gros); }
+  if (b = q('[data-mat]')) { $('choix').hidden = true; if (Engine.offerte(S, b.dataset.mat)) { toc(1); tout(); } else nope($('quai')); return; }
+  if (q('#benne')) { if (S.benne >= Engine.BENNE) { Engine.videBenne(S); pieceVue = S.pieces; beep(110, .3, 'sawtooth', .03, 0, .5); tout(); } return; }
+  if (q('#cadeau')) { choisir($('cadeau'), Engine.matieres(S).map(k => `<button data-mat="${k}" aria-label="${I[k].nom}">${icone(k)}</button>`).join('')); return; }
+  if (b = q('#zero')) { if (!b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Tout effacer ? Clique encore pour confirmer'; return; } const bonus = S.bonus; S = Engine.create((Math.random() * 2 ** 31) | 0); S.bonus = bonus; vus = {}; save('vus', vus); pieceVue = 0; ouvre(null); tout(); }
+});
+const jingleAchat = () => [[392, 0], [523, .09], [659, .18], [784, .27]].forEach(([f, t]) => beep(f, .2, 'triangle', .05, t, 1));
+$('tEnt').onclick = () => ouvre(null); $('tAte').onclick = () => ouvre('atelier'); $('tAgr').onclick = () => ouvre('agrandir');
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+const son = () => { $('bSound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${opt.sound ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>' : '<path d="M17 10l4 4M21 10l-4 4"/>'}</svg>`; $('bSound').setAttribute('aria-pressed', opt.sound); };
+$('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(440, .1); };
+$('camions').innerHTML = '<div class="camion"></div>'.repeat(S.camions.length);
+new ResizeObserver(() => { if (!drag) tout(); }).observe($('cour'));
+son(); tout(); setInterval(aides, 650); document.fonts?.ready.then(() => { if (!drag) tout(); });
+
+}
+</script></body></html>
