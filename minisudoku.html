@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Mini sudoku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{--fond:#0f7a45;--ombre:#08512c;--accent:#0a8a4a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{--ink:#17111c;--creme:#fff8ec;--or:#ffc41f;margin:0;background:var(--fond);color:var(--creme);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;color-scheme:light}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+h1{flex:1;margin:0;font-size:20px;line-height:1.05;font-weight:800;white-space:nowrap}h1 small{display:block;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+main{height:100%;display:flex;flex-direction:column}
+/* liste des grilles */
+#series{flex:none;display:flex;gap:6px;width:100%;max-width:620px;margin:auto;padding:4px 12px 14px}
+#series button{flex:1;padding:8px 2px 7px;border-radius:14px;background:var(--ombre);font-size:15px;line-height:1.1;font-weight:700;white-space:nowrap}
+#series small{display:block;font-size:13px;font-weight:700}
+#series .on{background:var(--creme);color:var(--ink)}
+#defile{flex:1;overflow-y:auto;overscroll-behavior:contain}
+#numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px;max-width:620px;margin:auto;padding:4px 12px 32px}
+#numeros button{height:58px;border-radius:15px;background:var(--creme);color:var(--ink);font-size:21px;line-height:1;font-weight:800;box-shadow:0 4px 0 var(--ombre)}
+#numeros small{display:block;font-size:13px;margin-top:3px;font-weight:700}
+#numeros .fait{background:var(--ombre);color:var(--creme);box-shadow:none}
+#numeros .cours{background:var(--or)}
+/* partie */
+#table{flex:1;min-height:0;display:flex;flex-direction:column}
+#zone{flex:1;min-height:0;display:grid;place-items:center;margin:4px 8px;touch-action:none}
+#plateau{position:relative;display:grid;background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--ink);border-radius:3px;touch-action:none;flex:none}
+#plateau>div{position:relative;display:grid;place-items:center;font-weight:700;line-height:1;overflow:hidden}
+.clavier #plateau>.sel::after{content:"";position:absolute;inset:1px;border:3px solid var(--ink);border-radius:4px}
+#plateau>.saute>*{animation:saute .22s}@keyframes saute{0%{transform:scale(.55)}70%{transform:scale(1.12)}}
+#plateau>.aide{animation:aide 1s}@keyframes aide{0%,50%{box-shadow:inset 0 0 0 99px var(--or)}}
+#plateau>.rate{animation:rate 1.1s}@keyframes rate{0%,25%,50%,75%{box-shadow:inset 0 0 0 99px #ff3b30}12%,37%,62%,100%{box-shadow:inset 0 0 0 99px #ff3b3000}}
+#plateau.gagne>div{animation:vague .5s calc(var(--d)*45ms) both}@keyframes vague{40%{transform:translateY(-22%) scale(1.06);z-index:1}}
+#bas{flex:none;width:100%;max-width:520px;margin:0 auto;padding:10px 12px 14px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#outils{display:flex;gap:8px}
+#outils button{flex:1;height:58px;border-radius:15px;background:var(--ombre);font-size:14px;line-height:1.1;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+#outils button:active{background:var(--ink)}#outils button:disabled{opacity:.45}
+#outils [aria-pressed=true]{background:var(--or);color:var(--ink)}
+#fin{text-align:center}#fin p{margin:0 0 12px;font-size:25px;line-height:1.1;font-weight:800}#fin small{display:block;font-size:17px;font-weight:700;margin-top:4px}
+#fin div{display:flex;gap:10px;justify-content:center}
+.big{min-height:54px;padding:0 26px;border-radius:16px;background:var(--or);color:var(--ink);font-weight:800;font-size:20px;box-shadow:0 4px 0 #0006}.big.b{background:var(--creme)}
+.big:active,header button:active,#numeros button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+@media(max-width:560px){header button span{display:none}}
+@media(min-width:700px) and (orientation:landscape){#table{flex-direction:row;max-width:1150px;width:100%;margin:auto}#bas{width:340px;margin:0;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){#plateau>div,#plateau>div>*{animation-duration:.01s!important;animation-delay:0s!important}}
+@media(max-height:620px){#outils button{height:48px}#bas{min-height:0;gap:8px;padding:6px 12px 10px}}
+.sudoku>div{box-shadow:inset -1px -1px 0 #b9b3c4;font-size:calc(var(--u)*.68)}
+.sudoku>.bd{border-right:3px solid var(--ink)}.sudoku>.bb{border-bottom:3px solid var(--ink)}
+.sudoku b{font-weight:700;color:var(--accent);transform:translateY(.04em)}.sudoku .don b{color:var(--ink)}
+.sudoku>.pair{background:var(--clair)}.sudoku>.pareil{background:var(--moyen)}.sudoku>.sel{background:var(--or)}
+.sudoku>.faux{background:#ffc9c4}.sudoku>.faux b{color:#d3140a}.sudoku>.faux.sel{background:#ff9d94}
+.sudoku i{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:4%;font-style:normal}.sudoku u{text-decoration:none;display:grid;place-items:center;font-size:calc(var(--u)*.28);color:#4d4659;border-radius:3px}.sudoku u.vu:not(:empty){background:var(--accent);color:#fff}
+.clavier .sudoku>.sel::after{display:none}
+#pave{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#pave.n6{grid-template-columns:repeat(7,1fr);gap:6px}
+#pave button{height:58px;border-radius:15px;background:var(--creme);color:var(--ink);font-size:29px;line-height:1;font-weight:800;box-shadow:0 4px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:6px}
+#pave button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+#pave.n6 button{flex-direction:column;gap:2px;height:64px}#pave small{font-size:14px;font-weight:700;color:#6a6175}
+#pave .fini{opacity:.4}#pave.notes button{color:#6a6175;font-size:22px}
+@media(max-height:620px){#pave button,#pave.n6 button{height:46px}}
+:root{--clair:#e2f6e6;--moyen:#a0e0b2}
+</style></head><body>
+<main id="liste">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Mini sudoku</h1><button class="bSon" aria-label="Son"></button></header>
+<div id="defile"><div id="series"></div><div id="numeros"></div></div>
+</main>
+<main id="jeu" hidden>
+<header><button id="bListe" aria-label="Choisir une grille"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Grilles</span></button><h1><span id="titre"></span><small id="temps"></small></h1><button class="bSon" aria-label="Son"></button></header>
+<div id="table"><div id="zone"><div id="plateau"></div></div>
+<div id="bas"><div id="commandes"></div><div id="outils"></div><div id="fin" hidden></div></div></div>
+</main>
+<script>
+{
+const ID = 'minisudoku', SERIES = [{"nom":"Facile","n":6,"l":["e41cb66b3ea4dcfa5ba5bfdc3ad2f52fe43a","45a2cffbcade13d65be62d13baecfdcd6e21","5fdac2a23f4efe2c1dc4a2efb1e46c4cfeb1","defbc1a23efd2f5d1331d6b5ecb14f6daceb","d1cf2ef52cadeb6d3134a5fbbcd15fa6eb4c","b164ecdecbaf3f254ae416c2abdcfefc512d","24ea6cfcab5d4ef32ac12fd5a2decfe6cd12","de61cba2c65d63edbabadc65e61b4ccd25af","f3eadb4a2e3f5dfc2132afe4b6c4a5aedb6c","3de162afbec4e26dacdca25f2ecfda614cb5","ced2a66ba54cdc2a6ea6e4cbb46ce15a3fbd","53dfab2a6dec3ea24ff42ec1abe3f4dfca25","fceb4a12d56ccd2ae65fa3bdb16d35d5cfab","fadc52bce16d3df5b11e2fd3e23daf46abce","c264ea415bcf5cdafbbfaed3aec624fd231e","fbeca434af2e5ac46bb64ec1d3ba561efbdc","2a45fcecf1bda42f3ec6e24adb1ceffe34a2","1fcd52edb1c6f2aed33edf2a2a5cfd43fba5","ac5f2dfd231ed61ecbebc14fc542fab1f4ec","f2ad35ecd1bfbd365aa562dccf2ead41ec6b","ace2df2fdea3c164e24e236a5bafc4fd3abe","afedbc342fa521dc5ff5ca425ca264dbfeca","e4cfba2f1e3dfa234ec542afa3e4f2dbfa5c","4b1cef36eb41adfe3bb5cafd63bd15ead6b3","14ecbff32aed56ad3bd2ce61bed61ccafb45","16bdceecd2f14e36abba65d33d5abffbac54","fca4e2d2ec16e6cab42ade6c14fb3e3e2fda","a25f34f4cbea4facb55cbad6bade6c35f41b","f32adeae4b3f4a6c5bc2e4f1b6c5adeda62c","fae2dc24ce6a36ba5da5df32d2fc15ec1dbf","14bfcefc51d25b6cadcad2e64f15bcbecd61","d1bc5fec62d1fbde1335adfb1d36beb6ea3d","fde2a3b31fd55f4cbacab4e64ef13b1b3efd","ecd1bf2a6ed3f254caad365b3ea2f4df2cae","41ebfc6c2d51b6daceaecf4b32f5a4edac26","64bae3ceadbfe2436aa6354bdafbce2cef14","dc6ea2ebafd3c5412ff1243e2decfa1fc2ed","abcfe454f1bcd3eb6126ad3efe4c123abedf","4afbc5ce2a4f2dec6163aeb4e2d6ac1fcde2","3b5dafa4fe236cb1edde1cf256cb4abad6c5"]},{"nom":"Moyen","n":6,"l":["cfed12abd6c5f4bae35acb6d4e1cbf23feda","de6bc1ab3f5d2ca5dfef4ca2c4b1fe6ae4bc","f54bac3baedf46b1ceea3d62bdfce1ace62d","b5fc1dad3ef25ab4cffc4ab53be6dad6ab5c","edf21cbacf453bde6aa6ecb463adebd52acf","e1d32fcbfde1bdaf3565cbad4ceafba62e4c","5d1bcfb6cd1e3ef1bdda2ef3f2ec4aacd6e2","bfcdae4e13b6ad5fc26cb1ed3b65d1eadbfc","efa324cdbfaea56dc22cd56afbeadc413bef","ed2fac13febd3bed6161dce2beca46dfa2ce","fbade3cdeaf221f34ed53b161fbecd5cdfba","fbc5d1daec6b5c2f1da4f2c5b6adec3e4abf","ca6debeb4afc63a52dd52f31afc2debde3af","1bdc56c6ebdad3bfa56ead3bedfa2c21cef4","bcd65aeafdc23b1e4fd6e1b36ebcada43bfe","bdacfeec62d11bd5c66e3da24a56bccfbaed","d5f31bcbaef461cbdebdef315cdabfa62d5c","6aebd3bd3e6ae2d3afcf1d5ba5b6cd4cfab5","5dacfb3bfade2f34e14a56b3fcbea4aedbc6","3fba4ed1e2fce4fca22caf5dfe3d2aa2dec6","5df2acbacf4ea24ec63fe42af3baedde1cf2","cde6baabfe34e1b46cf34b1e25cadfdf1ceb","5adbfcf32dae2d5f3aa6c5b4cef14bdbace6","d1e32fcf2deabd6e1ca5c6dbeca2fdf24a3e","dce6a2abfd3efe432ab135fdc4baef5f1bdc","fc21de4eafb3af5b3dc2d5fa2acde6ed63ab","3dbfeae1fcb4fc5d1ba2d5fc4fab3ebecad6","3dbafe1efbdc5f1d3bd2c6e1faecb4bcdea6","6dbe1cca5b6dec4fbabfa3dea2c4efd5fac2","fbdea3ec12fd4e6cbacab6d5af34eb2deacf","ca5fb44fbcaeed1b3fb3f5daaecdf26bd1ec","afd3e2bec6dafd1bc55cb4afdb5afc3a6ebd","3a2edffed3bad6abc55bcf1dbd6aecace4f2","eabdfcfcd152a6ceb44bef3a351bdfbdfcae","6cb5d1eda3fb2fedacdacfb5cb4aef1e6bc4","b4ac56cfedbae2fad31cdb6efabecd45cf1b","dce2f1bafd3eaf4c5bc5b6ade4cabf6b1edc","6ae23dbcdfeac5f1dbdb1c6eefbdaca43eb6","c1defb6beca4a32defdef23a5dafb3bfca4e","beac6dfdc51b4cf2eaab5fd3c64abee1bdcf"]},{"nom":"Difficile","n":6,"l":["ab36e4fdeb3abc6da55ad3fbd6aebc3e21df","abd6cecf5b142d3efaeaf3d243b1effe1dbc","e3fadbbd1f5cdf2ec13ae4bff2d3aeaecb6d","3bd1fef1edb3bc6ed14ea6cb1fcb5ded2ca6","c4b6ae6aebcd2f4c5aa5c4f2ebfad3dc1e2f","5bfcd143a2efbadfc56ecabdad2e633feda2","c6dab52a5cfdfc1ed25db6acabc4e64efb3a","aec6db4fbec1f1dc2eb3ed1f5dabf3cb6aed","ca4beffbe4c15dfa2ca3bfd52e1cfddfc5ab","56cb1dba4fce1db35ff35ad2dba5fcc5fd21","4ef1cbcabe462cdf5aa6edb364cbaeeb1cf4","e1cbfdfd2ac532f4eaae4f234fe3abbcae4f","de2cfa36adeb21cfd55dfa23abde36fce2ad","d5f23a1bcedf5fb4accd1fb5bceaf4f14c5b","eacd2fb6d3eafc124ed256acad6e3bc5bafd","5b3afdd16ebcbe4c1fc6a2deade63bfcb4e1","e26d3a3adfeba3e2dffd2c1ebecaf4d6a52c","c54bfa6baec4da2f5ce6c1db1cfdb5bde31f","cab5dff5d31b2def3aa6cbe4e21d6cdc6abe","1b3fedd6ebac6cde2ab5acd6eafd3bcdb1f5","dbceafa56d3b2cdf5ae6acb4c4b16efaebdc","dacbefe2fac4f543abbc146e3def2aafbedc","a2defcef3dba6e1bc44cb6a5bae3dfcdfa5b","c42fae6ea4bceb6a3da3d2efbf5cd1dac56b","d3b6ea5afcdb2ec4affd1bc5cbeaf4af4e2c","de3fbab1f4cee4a2f33f2e1dab5c4ffcd1eb","ea36db6dba5ccfe2addb1cfeb5fdc1ac45bf","fbd1ecc51fbd4c2ea61fe4c2edc26aba6cde","cfd15baeb4c6d2a5fcec6b1d6d5cbab13fde","c15b64fbdecab3a4efde6c1badcfbe56b14c","a24ef33fedabd1f2ceec2f4afecab42da35f","efadbcbc4f1e6aeb3442cae6a5f3dbcdbefa","3fade25bd6ca2a3e6dd5f2a3fc2ad51decb6","cba5fdf5db1c5af4c22d3ae6a6bc4edc5fba","eabdfcd63ba5fc5a2db4a3ef1ed63bcbfeda","d1ebfccb6ad5f5acb42cde1f1fc4ebedbf3a","f53a2d4bacfe24f5caac5f42efbda3c1d25f","bacd5fdfe3a2ec6b4114b6ce3b1efdf5dabc","b4a6cecefd2a1cbe6de6dba3f1ecdbdb3a5f","b41e6cefc4ba1eb3dfdc6ba5fb5acdc1d65b"]}];
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+/* Partie commune aux jeux de grilles : liste, chrono, sauvegarde, annuler, indice, fin.
+   Chaque jeu fournit un objet JEU :
+     neuf(niveau, n)  -> état de départ E, un objet simple qui se sauve en JSON (E.t = chrono, ajouté ici)
+     monte()          prépare le plateau et les boutons (plateau(n), outil(...)), une fois par grille ouverte
+     peint()          remet l'écran d'accord avec E
+     touche(c, geste) une case touchée ; geste vaut 'clic', ou 'glisse' pour les cases suivantes sous le doigt
+     fautes()         cases du joueur différentes de la solution
+     fini()           la grille est terminée et juste
+     indice()         [case, action] à donner au joueur
+     auto()           facultatif : [[case, action], ...] quand il ne reste plus rien à décider, sinon []
+     touches(e)       facultatif : clavier propre au jeu */
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(ID + '.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { v == null ? localStorage.removeItem(ID + '.' + k) : localStorage.setItem(ID + '.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) };
+const icone = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`, duree = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let E = null, N = 0, ici = null, serie = load('serie', 0), pile = [], occupe = false, sel = -1, horloge = 0, cases = [], tours = 0; // ici : [série, numéro] de la grille ouverte ; tours change à chaque grille ouverte
+const cle = (s, i) => s + '.' + i;
+
+/* ---------- liste ---------- */
+function liste() {
+  arrete(); E = null; ici = null; tours++; occupe = false; save('ouverte', null); $('jeu').hidden = true; $('liste').hidden = false; serie = Math.min(serie, SERIES.length - 1);
+  const faits = load('faits', {});
+  $('series').replaceChildren(...SERIES.map((s, k) => {
+    const b = document.createElement('button'), n = s.l.filter((_, i) => cle(k, i) in faits).length; b.className = k === serie ? 'on' : ''; b.setAttribute('aria-pressed', k === serie);
+    b.innerHTML = `${s.nom}<small>${n} / ${s.l.length}</small>`; b.onclick = () => { serie = k; save('serie', k); beep(420, .06, 'sine', .04); liste(); }; return b;
+  }));
+  $('numeros').replaceChildren(...SERIES[serie].l.map((_, i) => {
+    const b = document.createElement('button'), k = cle(serie, i), t = faits[k], p = load('p.' + k, null); b.className = p ? 'cours' : t !== undefined ? 'fait' : '';
+    b.innerHTML = `${i + 1}${p || t !== undefined ? `<small>${duree(p ? p.t : t)}</small>` : ''}`; b.setAttribute('aria-label', `Grille ${i + 1}${p ? ', en cours' : t !== undefined ? ', terminée' : ''}`);
+    b.onclick = () => { beep(420, .08); ouvre(serie, i); }; return b;
+  }));
+}
+
+/* ---------- partie ---------- */
+function ouvre(s, i) {
+  const S = SERIES[s]; ici = [s, i]; serie = s; save('serie', s); save('ouverte', ici); N = S.n; pile = []; occupe = false; sel = -1; tours++;
+  E = { ...JEU.neuf(S.l[i], N), t: 0, ...load('p.' + cle(s, i), {}) };
+  $('liste').hidden = true; $('jeu').hidden = false; $('fin').hidden = true; $('bas').style.minHeight = ''; $('commandes').hidden = $('outils').hidden = false; $('titre').textContent = `${S.nom} n° ${i + 1}`; $('temps').textContent = duree(E.t);
+  $('commandes').replaceChildren(); $('outils').replaceChildren(); $('plateau').className = '';
+  outil('annule', 'Annuler', '<path d="M9 6 4 11l5 5M4 11h10a5.500 5.500 0 0 1 0 9"/>', annule); JEU.monte();
+  outil('indice', 'Indice', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/>', indice);
+  mesure(); montre(); demarre(); suite();
+}
+function plateau(n, classe = '') { // n lignes de n cases ; une page peut aussi remplir #plateau elle-même
+  const p = $('plateau'); p.className = classe; p.style.gridTemplateColumns = `repeat(${n},var(--u))`; p.style.gridAutoRows = 'var(--u)';
+  p.replaceChildren(...Array.from({ length: n * n }, () => document.createElement('div'))); cases = [...p.children];
+}
+function outil(id, nom, dessin, action) { const b = document.createElement('button'); b.id = 'o-' + id; b.innerHTML = icone(dessin) + nom; b.onclick = () => { if (!occupe) action(); }; $('outils').append(b); return b; }
+function mesure() { if (!E) return; const z = $('zone'); $('plateau').style.setProperty('--u', Math.max(16, Math.min(66, Math.floor(Math.min(z.clientWidth - 8, z.clientHeight - 8) / N))) + 'px'); }
+function montre() { $('o-annule').disabled = !pile.length; cases.forEach((d, c) => d.classList.toggle('sel', c === sel)); JEU.peint(); }
+function garde() { if (ici) save('p.' + cle(...ici), E); }
+// Tout changement passe par ici : il devient annulable, il est sauvé, et la fin est vérifiée. memeGeste : s'ajoute au précédent.
+function change(f, memeGeste) { const avant = JSON.stringify(E); f(); if (JSON.stringify(E) === avant) return false; if (!memeGeste) pile.push(avant); garde(); montre(); suite(); return true; }
+function annule() { if (!pile.length) return; const t = E.t; E = { ...JSON.parse(pile.pop()), t }; beep(300, .07, 'sine', .05, 0, .8); garde(); montre(); }
+function effet(c, nom) { const d = cases[c]; if (!d) return; d.classList.remove(nom); void d.offsetWidth; d.classList.add(nom); setTimeout(() => d.classList.remove(nom), 1100); }
+function indice() {
+  const f = JEU.fautes(); if (f.length) { f.forEach(c => effet(c, 'rate')); return beep(170, .16, 'triangle', .07, 0, .7); }
+  const r = JEU.indice(); if (!r) return; sel = r[0]; beep(660, .12, 'sine', .05); change(r[1]); effet(r[0], 'aide');
+}
+function suite() { // victoire, ou fin automatique quand il ne reste plus rien à décider
+  if (occupe) return; if (JEU.fini()) return gagne(); const l = JEU.fautes().length ? [] : JEU.auto?.() || []; if (!l.length) return;
+  occupe = true; sel = -1; const moi = tours; l.forEach(([c, f], k) => setTimeout(() => { if (moi !== tours) return; f(); garde(); montre(); effet(c, 'saute'); beep(523.25, .08, 'sine', .04); if (k === l.length - 1) { occupe = false; suite(); } }, 260 + k * 90));
+}
+function gagne() {
+  occupe = true; arrete(); const [s, i] = ici, k = cle(s, i), faits = load('faits', {}), t = Math.round(E.t), l = SERIES[s].l;
+  const autres = l.map((_, j) => faits[cle(s, j)]).filter(v => v !== undefined), record = autres.length && t < Math.min(...autres);
+  faits[k] = Math.min(t, faits[k] ?? t); save('faits', faits); save('p.' + k, null); save('ouverte', null); const c0 = Math.max(0, sel); sel = -1; montre();
+  cases.forEach((d, c) => d.style.setProperty('--d', Math.abs(c % N - c0 % N) + Math.abs(Math.floor(c / N) - Math.floor(c0 / N)))); $('plateau').classList.add('gagne'); jingle(true);
+  let p = null; for (let q = 1; q < l.length && !p; q++) if (!(cle(s, (i + q) % l.length) in faits)) p = [s, (i + q) % l.length];
+  for (let q = 1; q < SERIES.length && !p; q++) { const z = (s + q) % SERIES.length, j = SERIES[z].l.findIndex((_, j) => !(cle(z, j) in faits)); if (j >= 0) p = [z, j]; }
+  $('bas').style.minHeight = $('bas').offsetHeight + 'px'; $('commandes').hidden = $('outils').hidden = true; $('fin').hidden = false;
+  $('fin').innerHTML = `<p>Grille réussie !<small>${duree(t)}${record ? ', ton meilleur temps' : ''}</small></p><div><button class="big b" id="bAutres">Grilles</button>${p ? '<button class="big" id="bSuite">Suivante</button>' : ''}</div>`;
+  $('bAutres').onclick = liste; if (p) { $('bSuite').onclick = () => { beep(420, .08); ouvre(...p); }; $('bSuite').focus({ preventScroll: true }); }
+}
+
+/* ---------- chrono, doigt, clavier, boutons ---------- */
+let vu = 0;
+function compte() { if (!E) return; const n = performance.now(); E.t += (n - vu) / 1000; vu = n; $('temps').textContent = duree(E.t); }
+function demarre() { arrete(); vu = performance.now(); horloge = setInterval(compte, 500); }
+function arrete() { if (horloge) { clearInterval(horloge); horloge = 0; compte(); } }
+let doigt = null;
+const sous = e => { const r = $('plateau').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
+$('plateau').addEventListener('pointerdown', e => {
+  if (occupe || !cases.length || doigt) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return; doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
+});
+addEventListener('pointermove', e => {
+  if (!doigt || e.pointerId !== doigt.id || occupe) return; const c = sous(e); if (c < 0 || c === doigt.c) return; // toutes les cases entre deux positions comptent, même si le doigt va vite
+  const x0 = doigt.c % N, y0 = Math.floor(doigt.c / N), dx = c % N - x0, dy = Math.floor(c / N) - y0, k = Math.max(Math.abs(dx), Math.abs(dy)); doigt.c = c;
+  for (let i = 1; i <= k && E && !occupe; i++) JEU.touche((y0 + Math.round(dy * i / k)) * N + x0 + Math.round(dx * i / k), 'glisse');
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (doigt?.id === e.pointerId) doigt = null; });
+addEventListener('keydown', e => {
+  if (!E || occupe) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return annule(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d && cases.length) { e.preventDefault(); document.body.classList.add('clavier'); document.activeElement?.blur(); const x = sel < 0 ? 0 : (sel % N + d[0] + N) % N, y = sel < 0 ? 0 : (Math.floor(sel / N) + d[1] + N) % N; sel = y * N + x; montre(); return; }
+  if (JEU.touches?.(e)) return e.preventDefault();
+  if ((e.key === ' ' || e.key === 'Enter') && sel >= 0 && !e.target.closest?.('button')) { e.preventDefault(); JEU.touche(sel, 'clic'); }
+});
+function son() { for (const b of document.querySelectorAll('.bSon')) { b.innerHTML = icone(`<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${opt.sound ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9.500l5 5M22 9.500l-5 5"/>'}`); b.setAttribute('aria-pressed', opt.sound); } }
+for (const b of document.querySelectorAll('.bSon')) b.onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(520, .1); b.blur(); };
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+$('bListe').onclick = () => { if (E && !occupe) garde(); liste(); };
+document.addEventListener('visibilitychange', () => { if (!E || $('fin').hidden === false) return; if (document.hidden) { arrete(); garde(); } else demarre(); });
+addEventListener('pagehide', () => { if (E && $('fin').hidden) { compte(); garde(); } });
+new ResizeObserver(mesure).observe($('zone'));
+function lance() { son(); const o = load('ouverte', null); if (o && SERIES[o[0]]?.l[o[1]]) ouvre(...o); else liste(); } // à appeler à la fin du jeu
+/* Sudoku 9 × 9 et mini sudoku 6 × 6 (blocs de 2 lignes sur 3 colonnes) */
+let SOL = [], DON = [], BH = 3, notes = load('notes', false); const BL = 3; // DON : chiffre donné au départ
+const ligne = c => Math.floor(c / N), colonne = c => c % N, bloc = c => Math.floor(ligne(c) / BH) * BH + Math.floor(colonne(c) / BL);
+const amies = c => cases.map((_, d) => d).filter(d => d !== c && (ligne(c) === ligne(d) || colonne(c) === colonne(d) || bloc(c) === bloc(d)));
+const possibles = c => { const u = new Set(amies(c).map(d => E.g[d])); return Array.from({ length: N }, (_, i) => i + 1).filter(v => !u.has(v)); };
+const met = (c, v) => () => { E.g[c] = v; E.m[c] = 0; for (const d of amies(c)) E.m[d] &= ~(1 << v); }; // les petites notes devenues fausses s'effacent
+function joue(v) { // v = 0 : effacer
+  if (sel < 0 || DON[sel]) return; const c = sel;
+  if (!v) { change(() => { E.g[c] = 0; E.m[c] = 0; }) && beep(300, .07, 'sine', .05, 0, .8); return; }
+  if (notes && !E.g[c]) { change(() => { E.m[c] ^= 1 << v; }); return beep(420, .05, 'sine', .04, 0, 1); }
+  if (E.g[c] === v) return joue(0);
+  effet(c, 'saute'); if (!change(met(c, v))) return; if (JEU.fini()) return;
+  const plein = [ligne, colonne, bloc].filter(f => { const l = E.g.filter((_, d) => f(d) === f(c)); return !l.includes(0) && new Set(l).size === N; }).length;
+  if (plein) [523.25, 659.25, 784].forEach((f, i) => beep(f, .16, 'sine', .05, i * .07, 1.01)); else beep(523.25, .1, 'sine', .06, 0, 1.1);
+}
+const JEU = {
+  neuf(t, n) { BH = n === 6 ? 2 : 3; SOL = [...t].map(c => c > '9' ? c.charCodeAt(0) - 96 : +c); DON = [...t].map(c => c > '9' ? 0 : +c); return { g: [...DON], m: DON.map(() => 0) }; },
+  monte() {
+    plateau(N, 'sudoku'); cases.forEach((d, c) => { if (colonne(c) % BL === BL - 1 && colonne(c) < N - 1) d.classList.add('bd'); if (ligne(c) % BH === BH - 1 && ligne(c) < N - 1) d.classList.add('bb'); if (DON[c]) d.classList.add('don'); });
+    const p = document.createElement('div'); p.id = 'pave'; p.className = 'n' + N;
+    p.innerHTML = Array.from({ length: N }, (_, i) => `<button data-v="${i + 1}">${i + 1}<small></small></button>`).join('') + `<button data-v="0" aria-label="Effacer">${icone('<path d="M9 6h12v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/>')}</button>`;
+    p.onclick = e => { const b = e.target.closest('button'); if (b && !occupe) joue(+b.dataset.v); }; $('commandes').append(p);
+    outil('notes', 'Notes', '<path d="M4 20l1-5L16 4l4 4L9 19z M13.500 6.500l4 4"/>', () => { notes = !notes; save('notes', notes); beep(420, .06, 'sine', .04); montre(); });
+  },
+  peint() {
+    const v0 = sel >= 0 ? E.g[sel] : 0;
+    cases.forEach((d, c) => {
+      const v = E.g[c], k = d.classList; k.toggle('pair', sel >= 0 && c !== sel && (ligne(c) === ligne(sel) || colonne(c) === colonne(sel) || bloc(c) === bloc(sel)));
+      k.toggle('pareil', !!v0 && v === v0 && c !== sel); k.toggle('faux', !!v && amies(c).some(a => E.g[a] === v));
+      const h = v ? `<b>${v}</b>` : E.m[c] ? `<i>${Array.from({ length: N }, (_, i) => `<u class="${v0 === i + 1 ? 'vu' : ''}">${E.m[c] >> i + 1 & 1 ? i + 1 : ''}</u>`).join('')}</i>` : ''; if (d.dataset.h !== h) { d.innerHTML = h; d.dataset.h = h; }
+    });
+    for (const b of document.querySelectorAll('#pave button')) { const v = +b.dataset.v; if (!v) continue; const r = N - E.g.filter(x => x === v).length; b.lastChild.textContent = r > 0 ? r : ''; b.classList.toggle('fini', r <= 0); b.setAttribute('aria-label', `${v}, encore ${Math.max(0, r)}`); }
+    $('o-notes').setAttribute('aria-pressed', notes); $('pave').classList.toggle('notes', notes);
+  },
+  touche(c, geste) { if (geste === 'clic' ? sel === c : true) return; sel = c; montre(); },
+  fautes: () => E.g.flatMap((v, c) => v && v !== SOL[c] ? [c] : []),
+  fini: () => E.g.every((v, c) => v === SOL[c]),
+  indice() { // de préférence une case qu'on peut vraiment déduire : un seul chiffre possible, ou seule place du chiffre dans un groupe
+    const V = E.g.flatMap((v, c) => v ? [] : [c]); if (!V.length) return null; const P = new Map(V.map(c => [c, possibles(c)]));
+    const sure = c => P.get(c).length === 1 || [ligne, colonne, bloc].some(f => V.every(d => d === c || f(d) !== f(c) || !P.get(d).includes(SOL[c])));
+    const c = V.includes(sel) && sure(sel) ? sel : V.find(sure) ?? V.reduce((a, b) => P.get(b).length < P.get(a).length ? b : a); return [c, met(c, SOL[c])];
+  },
+  auto() { const V = E.g.flatMap((v, c) => v ? [] : [c]); return new Set(V.map(c => SOL[c])).size === 1 ? V.map(c => [c, met(c, SOL[c])]) : []; }, // plus qu'un seul chiffre à placer
+  touches(e) {
+    if (e.key >= '1' && e.key <= String(N)) return joue(+e.key), true; const m = e.code.match(/^(?:Digit|Numpad)([1-9])$/); if (m && +m[1] <= N) return joue(+m[1]), true; // rangée du haut d'un clavier belge
+    if (['Backspace', 'Delete', '0'].includes(e.key)) return joue(0), true; if (e.key.toLowerCase() === 'n') return $('o-notes').click(), true;
+  },
+};
+lance();
+}
+</script></body></html>
