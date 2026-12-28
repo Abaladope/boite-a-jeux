@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Sudoku</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{--fond:#1c3fa8;--ombre:#11286f;--accent:#1f55e0}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{--ink:#17111c;--creme:#fff8ec;--or:#ffc41f;margin:0;background:var(--fond);color:var(--creme);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;color-scheme:light}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+h1{flex:1;margin:0;font-size:20px;line-height:1.05;font-weight:800;white-space:nowrap}h1 small{display:block;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+main{height:100%;display:flex;flex-direction:column}
+/* liste des grilles */
+#series{flex:none;display:flex;gap:6px;width:100%;max-width:620px;margin:auto;padding:4px 12px 14px}
+#series button{flex:1;padding:8px 2px 7px;border-radius:14px;background:var(--ombre);font-size:15px;line-height:1.1;font-weight:700;white-space:nowrap}
+#series small{display:block;font-size:13px;font-weight:700}
+#series .on{background:var(--creme);color:var(--ink)}
+#defile{flex:1;overflow-y:auto;overscroll-behavior:contain}
+#numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px;max-width:620px;margin:auto;padding:4px 12px 32px}
+#numeros button{height:58px;border-radius:15px;background:var(--creme);color:var(--ink);font-size:21px;line-height:1;font-weight:800;box-shadow:0 4px 0 var(--ombre)}
+#numeros small{display:block;font-size:13px;margin-top:3px;font-weight:700}
+#numeros .fait{background:var(--ombre);color:var(--creme);box-shadow:none}
+#numeros .cours{background:var(--or)}
+/* partie */
+#table{flex:1;min-height:0;display:flex;flex-direction:column}
+#zone{flex:1;min-height:0;display:grid;place-items:center;margin:4px 8px;touch-action:none}
+#plateau{position:relative;display:grid;background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--ink);border-radius:3px;touch-action:none;flex:none}
+#plateau>div{position:relative;display:grid;place-items:center;font-weight:700;line-height:1;overflow:hidden}
+.clavier #plateau>.sel::after{content:"";position:absolute;inset:1px;border:3px solid var(--ink);border-radius:4px}
+#plateau>.saute>*{animation:saute .22s}@keyframes saute{0%{transform:scale(.55)}70%{transform:scale(1.12)}}
+#plateau>.aide{animation:aide 1s}@keyframes aide{0%,50%{box-shadow:inset 0 0 0 99px var(--or)}}
+#plateau>.rate{animation:rate 1.1s}@keyframes rate{0%,25%,50%,75%{box-shadow:inset 0 0 0 99px #ff3b30}12%,37%,62%,100%{box-shadow:inset 0 0 0 99px #ff3b3000}}
+#plateau.gagne>div{animation:vague .5s calc(var(--d)*45ms) both}@keyframes vague{40%{transform:translateY(-22%) scale(1.06);z-index:1}}
+#bas{flex:none;width:100%;max-width:520px;margin:0 auto;padding:10px 12px 14px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#outils{display:flex;gap:8px}
+#outils button{flex:1;height:58px;border-radius:15px;background:var(--ombre);font-size:14px;line-height:1.1;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+#outils button:active{background:var(--ink)}#outils button:disabled{opacity:.45}
+#outils [aria-pressed=true]{background:var(--or);color:var(--ink)}
+#fin{text-align:center}#fin p{margin:0 0 12px;font-size:25px;line-height:1.1;font-weight:800}#fin small{display:block;font-size:17px;font-weight:700;margin-top:4px}
+#fin div{display:flex;gap:10px;justify-content:center}
+.big{min-height:54px;padding:0 26px;border-radius:16px;background:var(--or);color:var(--ink);font-weight:800;font-size:20px;box-shadow:0 4px 0 #0006}.big.b{background:var(--creme)}
+.big:active,header button:active,#numeros button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+@media(max-width:560px){header button span{display:none}}
+@media(min-width:700px) and (orientation:landscape){#table{flex-direction:row;max-width:1150px;width:100%;margin:auto}#bas{width:340px;margin:0;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){#plateau>div,#plateau>div>*{animation-duration:.01s!important;animation-delay:0s!important}}
+@media(max-height:620px){#outils button{height:48px}#bas{min-height:0;gap:8px;padding:6px 12px 10px}}
+.sudoku>div{box-shadow:inset -1px -1px 0 #b9b3c4;font-size:calc(var(--u)*.68)}
+.sudoku>.bd{border-right:3px solid var(--ink)}.sudoku>.bb{border-bottom:3px solid var(--ink)}
+.sudoku b{font-weight:700;color:var(--accent);transform:translateY(.04em)}.sudoku .don b{color:var(--ink)}
+.sudoku>.pair{background:var(--clair)}.sudoku>.pareil{background:var(--moyen)}.sudoku>.sel{background:var(--or)}
+.sudoku>.faux{background:#ffc9c4}.sudoku>.faux b{color:#d3140a}.sudoku>.faux.sel{background:#ff9d94}
+.sudoku i{display:grid;grid-template-columns:repeat(3,1fr);width:100%;height:100%;padding:4%;font-style:normal}.sudoku u{text-decoration:none;display:grid;place-items:center;font-size:calc(var(--u)*.28);color:#4d4659;border-radius:3px}.sudoku u.vu:not(:empty){background:var(--accent);color:#fff}
+.clavier .sudoku>.sel::after{display:none}
+#pave{display:grid;grid-template-columns:repeat(5,1fr);gap:8px}#pave.n6{grid-template-columns:repeat(7,1fr);gap:6px}
+#pave button{height:58px;border-radius:15px;background:var(--creme);color:var(--ink);font-size:29px;line-height:1;font-weight:800;box-shadow:0 4px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:6px}
+#pave button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+#pave.n6 button{flex-direction:column;gap:2px;height:64px}#pave small{font-size:14px;font-weight:700;color:#6a6175}
+#pave .fini{opacity:.4}#pave.notes button{color:#6a6175;font-size:22px}
+@media(max-height:620px){#pave button,#pave.n6 button{height:46px}}
+:root{--clair:#e6edff;--moyen:#a9c2ff}
+</style></head><body>
+<main id="liste">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Sudoku</h1><button class="bSon" aria-label="Son"></button></header>
+<div id="defile"><div id="series"></div><div id="numeros"></div></div>
+</main>
+<main id="jeu" hidden>
+<header><button id="bListe" aria-label="Choisir une grille"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Grilles</span></button><h1><span id="titre"></span><small id="temps"></small></h1><button class="bSon" aria-label="Son"></button></header>
+<div id="table"><div id="zone"><div id="plateau"></div></div>
+<div id="bas"><div id="commandes"></div><div id="outils"></div><div id="fin" hidden></div></div></div>
+</main>
+<script>
+{
+const ID = 'sudoku', SERIES = [{"nom":"Facile","n":9,"l":["5i234g16h41fi28ecgg3hfae2d9f4aehcgi2257aif3849hcbgdf1e8f5gcid2acbi45ah76a74h629e3","8a6b5di73c7bh6i541e941cgfh2gf15ibdchb83daf75iidegh31bf6bgcd189e459f2hc1g13hi7e2f4","edc6a9bhg9b7hce4a6a8f4gb3i547e193fbh3i82d65g1bfa587i346c4gb8a5i7a9ced8f2heb9f1gdc","4gfh1i3eb2c57469ahihaecbd67a982egf433bg4f1hi565dih372a71icbdehfhf31952g4ed2f7hac9","1b3g865die7hd1ibf3di6bc5ga83aehf2d979h43e71b676b1idch58dg9bc6ea6cie4ah7bbe167h9c4","41gf5bc8i39eagh6bdbh64c97ea1fb3d59g875ihbfa438c49a7ef2ed32f18igfb8gicd15i7ae8db36","2a3g8ie64de721f8ic8fi5c4abg571hi3f4b3dhfbeig1f9b1dg358ihf3g2da5gc5d612hi12di5h7c6","fc8d72ieai72ca58df5d189f7b3c6d5b71h9haifdcbge2e79h1c6d1h3g645i2di52ch61ggbf15i4ch","cdi1h5267fh1b7dc9eeg2963da8gf3d9he2a2ih3e1fg4a5df2g9hc8cf5197dbi1eg4b8cf4278c6aei","6eid237had72f8aeiccahgi5246136he79b4ibe3d6agh7h49ab3658935gdfabedab6i83gbf713hde9","95fcg21dhg8c4ae926db18i6cgeec9b48fa767dacie822ah56g4icafb9h37ed847fe1b3ici57bdh61","5ag3d682i4fhb79a3eb9ceh147f182feg3idg5dicbf8afc9dah257i718fce4bh2e19dgf3c467b5ia8","ic8152f74d27ch6a95aefgdi23h7dcea8i6b6h9bgd3e1b1e9fcdh7c71diehbf56b8ca74i89d6275ac","53682adi79hade7cbf2dg963ehaab853f9gdd95agh63bfg3b491ehcad785bf9hei6abgd37fbc94815","f427hec9ae19dbc8fg8gcf195423bf9g4a5h1ihefbdg3d5g1c8fb978539fba4ic4bea78fb6ahd793e","afeb7d98ch7cae9db629d6h3ga5d3f8ba5i77e14i68c29h2ec7a6d3ag9d2f585bi7fhc4af48c1ebgi","763he1ib49d16cbeghbh5d97a63ai8g26cd5fbd5h3gia5cg14i2hf45b91h6cgcafbg48e98gi3fe412","7ab8d9c6e3ihb6e74ad65ac79h2ebd3gha969gc6e1db818fdi2ecg6e19bc87db37e8dfa9h4i7a6be3","e97cah2d6bcfe748iah41fib3eg61hi534gb325dfg918dg928af35gf2adi58cae483fgbi9h3gbe16d","9ge8bc1df21c7f4ihef84ae92c7169ecghbd7e29d83f1cdhbaf7594b13ie67hecg6h1d92hi6dg2ea3","d5i21gh63cha9df2egb7638e41ii2cfga5dh6a85i43g2gd5hbcf9ah94g5213fac7df8ibe56ba39g8d","8d6ea7cb9b3gd9f18eaie38bf74c59gbd8a64g8fea9c26b1ich45g96ba73edhg14h6eb9c5hc2di7f1","5ib64ag8cc1h59g642gdf32hiaedcg28i15f86agceb94i25a64hcgbgid13efh683i52d7aa5dh76cb9","hdfi17bcec5a2d87if792c658addag8e9362i6cgbae4h2856c4igaeg849f123ac45g2f8ifbi18cdeg","51c6d7ibh72haci45fd9f25hc17f57hbdai32h1cie6g43digaf28e86di72e3ai35dhag62agb5f3h49","d38ig5bfaeg2316ih461id2h5gc124hfigc5g93bea64h8fegcd129ih1f4bc573df5978abbeg1hc49f","6ceg1ih2d814e3bi7f9b76hde13d98bfcaeg5f18d72c9cgbiea46h24cai67h5a8fd7e392g5ic2hfd1","6hga29ce4b3d8efa9719e4gcb6h35f78adbi4a8bie6g3gbif34h15h4bia7e3696ced2g8a5ga36hid2","fe79bd3haaideh37f28b376adie74fc9b5189ce8a6bg4218d7ei36egbf381d94f91eghbcch1bd96eg","f3a7eihbdehbc4f9ga9748ab5fc8f953a74b125fgd389c47i281e6di6ah5237ga8b6cdiebecdi7f1h","48b1e9cfg7f14h3i5b5cibf7h41abcf75dhi9d8c2a5g6feg94hbac31d5ifgb8h9e7a26c4bgf8c4a95","bh47f59c1c9edh172ffg1c2i5h4df3h9g1ebiag532dfheb8a4f3gi7d2i5h6aca362gdh9e8e96a32dg","abh5736i46e9d8b71c734aifhbeiacf5h4g2b8fi4ge3a5d7c2aihfciegad268h71b6e3d94f2839aeg","68ab97c54deg6achbi39be8dgf1745hbaic6h3f459a7b1bigcf5485aci6bd87bghad5fic96d37hb15","5f79b8dc1dib35a7fhca87d6eib1dih352g6h2ca6gi5d7e649bah3fhd5a93bgig1b83fde2ce6g48a9","dfgi25h313iadhfegb258317di6ah52c4i67fgba5ichd94c7f82ae8cd571629gbifdcae851f89bgdc","c7ifbae8daf2dehci7458i3g2a68deb196g36c1h7e4b99b734fae87a4e8c9622hfaid7cee9cgfbh4a","ca84ifebg9gec12d68fdb8e719c1icef82g482fg3di154e79bach6g316d9heb28d17efc9efibh37da","di8f517cbe3fghb4912ga49ce6h7891bdce6abde3fhgi3feig8124f4cb15ih7817cfib4eie284g6ac","cbg8469e18fd5aic27eai37bd8fbg5ah364i6icd2gha5a486ie2gcg8fi54acb95abc8gf44c2761eih","hc62idgeai1dg5c2hf75bfh14c93deh691g21fh427ci52g931ehf44i15ghf23fh3i4be1gebgac69dh","9da8f27ec836geaid2e27di3fh1gf3a8db95b8de3ia6g19eb7f4ch6gi3bh51d4ehiag326ca26d5hg9","gci12f48e1fdi5hbc7b58cg4a96h157ci6bdibf845cgadg3bf185i59a6hb74c6hgd9cea2c42e17ifh","8aedg69cbcifb8a45g2gd5c9hfaf52cdh719731i5b684948afg52cahc6i4bg5d27h1ecifef97bcad8","89ead7cf2cd6hbi5g1a7bfech94gei23af48b3847615i46ae98gbc62gcadi8e5h3ifb4ag9ad7heb36","hgif43b51dab5ghfi3e63bai8gd741i2ech6956h3d7122chg6a549ci5dhb16g6bdae7ich18g39fdbe","cahb4ei6g4i5ag6chbg6293h45afhdei2g13e3978124f12g3fdeihi46h2713ehga4ec6b9b5cf1ihgd","4a2fc7hie73659h4a28eid1b73fade7fc9bhfi3h2e1dgbg8ad9fece24i7fch19h7c51264cfa2hd5g9","9e6cgb1h432dha9fe7g81e6dbi3eabi8c746fci457hab478a2feci1dgb9h36e2ie6cad788f3gde9b1","473ih1bfe8bfce4g1ia5ifb78c439a578f4bfdba3ieghg8e246a932f47iec8ae1h4fcib7icg8ab456"]},{"nom":"Moyen","n":9,"l":["fc7aehdi2e12dc968gidhfgbe13agd3b6h5ih9371526db6e9h4cga38aedgibfd562ia73h7bihfc1de","a3e678i4bf24aei8cg79hbdc1fehgie32d1fbef9a4cghd1c86gebiif2dhag53ch1gbe69de4g396b8a","fc1bihdge89de17fc2geb3d69haaf8db3e9ge297h136dc4g9fe1bhbg61c4hei9ac85bg46dhefgi2ac","a9feghbdc3b8a6d7eig45c9b81ffc1b574ihegi8d3afbdh261i5cgi13g8e62dhf4i2a3g5begdcfi8a","cide7afh27864ibae3ea28f3gdidf8ceg2i127ciadh651e9fbh4cgidg1h53bf6cabd95788beg3fiad","3f7ih12eda2dcg59f8ihe2dfa3g4gie1c8bf8ca6b7di5be6d9hcg1g4baf9ehc5a87cbf4ifi38ed7a2","hdgicab655164h2icgbi3gfe1hd3g15dhf2ide92a63ghf2hcg94e1ah2fed7icgfd8i351293eabghdf","32id8gfeaaeh9b6dc76gd53a98bh9gfacbd54f5hib7a32acgdeh6ie81b69cg49cf1g4ebhgdbc5ha96","hedf7iabc3i7bad8efa6be83g497c5ai8264bdhcfeiga9164bg5c848c95bf1geg1hcf4i2fbig4ache","e9a374hbf82faeicdgcgd6hb9ae48eia67c216bgchd597c94bea68ie3bd7fhabaghfce94fdh591b7c","adbf8359gche94gb16fgib15hc472d8ei3fahiagcfdebec6db1i782fc19dghe91he72fdcd5736habi","c4ag8ef292g89fd3aee9fc1b8gd6cbdgia5hgei128dcfa8dfecbi7hf3e9ag4bia7bd65h342eh3gi6a","78e4cai2664c7bie8a9a2efhgcdabh9d5fgccf4b8g1ieegi6a3bdhdiacgf8e2b5fhi4c1783gae2d69","1fiec8dgb5b7i14cfhch4g2fi51fg3dha29e9abf7ehc4d58bic6ag84fc5g1bigia86b5d3bce1digh6","3e4fha97bbg9d3eah6fhab795c4ei7hb6dac42fgach95ach5id6bg9f215gcdh8aec4b7fig43ifh2e1","d6a98c5g2begfa4ih3c8i2eg61da2e8dfgc9hcda7ibef9gfec2h4af13gb5d9h5ih4facbg7d2c98a6e","1ce6dg9hbd762hi51cb8iea36gdgibd3haef3e19g62d8hfda5bcigfd73ieh2ai13hb476eeb8gf1dc9","a2ch5i7dfeih4g6a2cgdfc2ah95d795ch6ab3ea2f7dh9fh2ia435g86eg4bicab1d6i3eghic7a8eb6d","i65b7a8cda7b8c4e6ihc4ife7baf28ai3dge7eaf4bih3dic5hg61bea9gbf3dhc8g4a9b5fbd6c5h19g","7eabidfc8hd235f1gi69ca7h2d51cidb7hefbgh6a5dicdfe8ciga25b6i4ac87ca7e829fd9hdgfceb1","he1gcidb67c96bd58ab6dea8icgad3bi5f789gechfba462h1dg3ieeib8fag4cc16dg28e94hgiec1fb","hg29deac6fi3b71ehd4aehcfig27f9ca2d5hb5a7h4c6ic4h6ei7b11hgdbcfi5ebf19g8dc9cdef82ag","ceab6i7h4ib75hdaf3h6dgc1i2ed7bf13e98fahibedcg59c47hb1fg8e1ifc4b1dfce28gi2c9h4gfea","dba5cg9f88fga2i5cdeci6dhg2ai584fbag3f7b9a3d8e3adgh529fg4eci6habah6b7dce92i3he1fdg","b6ihdea3g13hf2ged9dg51icb6864aehic7bgi2cad6hee8cbgfi1432fge84ia9egd6ah23h1dicbg5f","5i68142cg3b7i6eah4h1dcbgeif7dc2eifahie1g8f4bcbfhad3ig5agedcbh6i4cbf9h7e1fh95713d2","47cb9e1f8ai5f7hcdbbhfd1c9geifdh27e313bhefagi451g34ibhfgc2a8dfeiheai3f4bg6d9g5bh13","49ghe23aff2c419heg18ef7cbdie4f2cagi8hgbidefca3aigh6d2eiche6da72ged128i6cbf13ige84","bd61h5icgh93bgdafea7ecf928dd6ih1c7e2eb7idf8ac3a8e2gd9fi524caf7hghafeb34ifcd7i85ba","e6h4i7cab3dgbf1e9ha9285cf7dbea9hfdc7ih4gce1bf6gcad2ihed2ec7986ah1i6bdge3gcf5a8b4i","e7bha3fdi31hf4i2gef9427e8acdbfc9ha57ihaebgdcf73ed6aihbhf7i5432aad9g3be68bec1hfg9d","23h7efd1iaf9hdcbg57de1ibhfcce6i24a8gh1b3f7e9dd9g58a6cbfbcdg8ie19gdfae3bhe8abc9g46","fb1hi4e3ge34gbaih6ihgc6e1d2adb5hif737e9dcf8b136hba7die8i6a7cbed2gefdh31id1c9eb7fh","cgdafie2h56ib7hca4a8b35dfig6ia4hgb3e2d85c17f9g5cfi2hd1dcfg15i8b9aeh2fd73h2gidcaef","9ga5cd68be2c1hfgi48dfbi7e13gc9feabd8b8edgca6i6adhbi3ge39h7fbde14egca8i2fa62id5hc7","i4hea3bfg2fedi781cg1cb8f95dhc9g65adbfgai4bchedeb13h7ifc24h5af7ie863gidb1aig6bde3h","aceghb6d9hfgc491eb4i2a65ghc3eadi7bf82hif3aeg47df2ehic1fbh51d3i7ig382fdae5a4igchbf","i4c28fg5afgacd5h92bh5giadc61e7db39fhc9faehb7ddb89fg3a58fbeci1dg73d6abehie1ih74f2c","2adfehcgigei13db8fc68gibad59bgd658ac13fh2gi54hd531ifb75gciha46bd9ab76echfhbedcgi1","fgchbdei14hai65bcgibea738d6g18eci46bc6bd8ga5ie49fab37h8c675aibdaed29fgh32igcdhfae","c4hgfai25gieb8c46abf1ed9hcge32a97fd84gihbfae38af35d27iahc6gb5idf54i3hgab92gdaec8f","eachbi7647i4e3fa82fbh1gd5icdgib6che1hf2i5a3dg3ead8gibfih7cd2fae23ef1h4g9146giebch","3fa4hebi7bgifca5hd45h2gi1cfgd3h9b6a5i2ec1fd7h1h6e4g9bchi4ae3g62fc7ibdhea5abgf8cd9","1cd9gf82e96h5c2dagb5gh4aifc7a9cedf8bd8cfbge9ae2fahi3g4hdbg6ca5icie2a8g46f71di5bc8","ebfcg1h9d1cgihd26e48ifebcga3ie4b8g1f8g2a6i4e3f1d5c7ih2gfchdea29i58bacfd7b4a7ifech","4ai5h7f23fg2da3i8echebfi4gag3dh5ab6i9b6cgd1e8a5hi2fc4gbi1gdhecfe6g1cb8id84c6i5ga2","3ga9edhfbe8i67bca426dac8iegi1ghd5b36hecg2fadi42f3aie7hfdb5hag937ieb63d8aachdi7fb5","c16ehi4gbbieg41cf88gdbc61ei9ch4fegb1gd2a9c6he6eahg2id3af79bhec44hi35gbafeb3fad89g","icaegb8dfgh5cd6b9a26d18i5gc376hb4a5iaebifcdhgh4i7ea362db3f98g15f1g4ce9bhei8bagfcd","67i4h1bce1e3fi2hgd2hdc7eafi9behag6dc847bfc591ca6iedgb8gcba4hie6dfa5bi3h7eih7c6d12"]},{"nom":"Difficile","n":9,"l":["ida8gec2f7fcb1dhi5be86ic1dgahd9fg25c5924c1768f37eh2daidg9cb65ha3bfa5hig4h1egd9fcb","hi6b31g54a74efihcb5cb8gd6ai759cdbafhfa3i5h2dgdbhgaf395if5ah7db3cdgfbe98a28a49c5gf","3bfagih45i8ec6d2gada75h23fi1ibfce7hd8fd7i1ec2eg3dbhia6gc92d61ehbd1h5gf9c65hiacdb7","b1694ecghh5dcgbfa9igc6ha42ed685igac2a9ghbce6d5cbaf498gc21ge9hdf7hedafb9cfdib3875a","gfe8ad93babd5c97h6hicg62aede3idb6h1gf18ige42cd7b3haf9echa65gbdi9e62d8cgab47ai3efh","g9a4ceb6h8dbi1f3eg6e3bg8a4iiagf8cdb52ce1d7hi64fhe2igcae7d8ib6a3ah6c5dig2c2igf1e8d","8igea4b6cfce829gadbadc6gh9535bdgfah917ibhce464hfieac2794ag3hfebgbh645icae6c1ibdg8","d3a82i6egfhbde7c9ag59fa3dhbhb5c6dg1i1f7ihb5c4c9da7e2fhegf2ih14ci1c7dfhbebd8e31i7f","fd13bhegi2hea9gc4fi3gf5d21hefchga92dd9h265a3ga72idcfheg24e3ih6ah5fg1bdi3caidh67eb","b745fhi3a5afgc9dbhc8i2ad6egdegf2a89ca6hiecg4bi23h4gafehc1di5b7ffde1gbch9g9bch651d","c5adfh9b746biagc8ei7he32fad7hfbe3d9a2ica4feg8e1d7hibc6hbe37da6if4ihbag531c7fieh4b","i38a745bfefbic8dgag415fbchih9gbea6341bcdifhe7456ghca9bfaecb974hchi6dgbaebg481e96c","i8cfd7baeda2h9egfc76eb319dh87ai5cd2f3bi4f8eg1e4fa7bh39bi871fc54fcge8d1ibaed3bif8g","bfdg58ai3h93fba7e47eadcihbfcafb4g9h5eh79a36db9d2e8fcgaagecibdf84c9hfe21g6bh17deci","c61be7i847eh9ad632idbchf1egd2e8gic6a6icadbhg5h1gef3d2iag6dbheic234fi5ga858i7ca24f","8b9f7daec5fd2c1hgi7c15hibd6dg2c98faeih51b64cgcaf45g9bh1dcif57h2feh7a2ci4bigh4c5f1","ghbda3fi5e9a6g2h3d63di85b1g1b5hdf3gii4hcbge6acg6eia4h2h5g26ia43d1c7e8i2f2fi1cdgeh","e8gad69cb4bch97faeia6ebc8d78f2dc5gi13edigabf81gi6hb4e36d5gah3bigca26ieh4bi83eda7f","dabig6e3hhiceab4fgfg5h349b1cefb98ag472hcdaf959da76ebhc5c462g8aiaf9dhcgebb8g1eicdf","3dea2f8gi1b7he9fdcih67c45abha9df3b57fcdegbiha75b9ah4cfei32d17fhbga6he3i4df8c9gab5","5bd9fg18chg6adcebia9cb58fd7dfeca927h2ca8g5if4g894bfcea9dg63bh1ecebgha4iff18ei4gc2","8iebgcdf1dg2e6a98cf31hdie2gafh95dgc2ed36b71ih9bgc18fedg5iacb84fb16d8e3gi3hdgifba5","2gheic16dac94bf7ehedfha7cib89eg3adb6gfa284eci4bci6eh71ieb3dhfagfh7ae92dcc14fgbih5","18bi5f4gcdfe3agb9hic7bh4a6ec1dhf27ei2gh5d9ca6ei61gch2dg4i6bh5cah5cgi1fdbfb1d3ei87","2cg9ah5f4ad6gceib8eh92d67achba69g43eifechdagbd73a52hiffe24g13hi3ahefi2dg7i4hb3fe1","g6chbie14abh5fdgic4i53a7b8fchdbge16ife21983dgi71dcfhbeb1f7d39e8edgih2fca83ifead7b","1hdi3fg2e9e7db83afc6b7eadhiedabi7f38hgc6d5aib29f8acegdgaieh4b6cfb53gi8d1d3ha6bie7","ei2afcghdac67d8eb9h7dib5fc13h9defagbb45hag39ffagbci4e84ea3hbi6g7bc6i18deifhegd2ac","ig13hedbffhcb4agie2e49f7831536diha7b7ibaecfh4d1hgbf3598675a92d3cdif7beahabehc49fg","24ea8i3fgfa9cg52dhg3h4bf9ea4hbge361i1ifhdbgc5e736iahb4if4ba8e7chb15cg4ifce7i6da82","ha4i27f5cbigcf58adcefa48b791fhdec7i2igcbhfade5d2giach672a53difhdh96abecgf3e87i4ba","bad6gce8i6ei2h13dgch75idbaf4g3iefh219f5abh7c412hcdg9f5hibdf51gcgd18c9fe2e3fga2dih","7f85c2di1ce1i7dhfbi2d6hacge672aicedh5hc4f7ba9adibeh736bafcd5i8ghceg1i6bd4ig8b61e3","eafg2ich442i5hcaf78gcda65ibbd8fg5i1c3igh4afb5f5a3ib7dhac42fghe97fbie8d319hea3dbgf","b5d9h3gaf86cg5ab4iaigf24ceh51b3fid87ch9edg6ba74fha2e93fbh13eigdd7ab9fh35ice4g8a6b","3af42ge98hibf153g4d5gc9hafbabehc974ffhdgeabcig392fdhaeidca8bf5g2g154fihc56hi73db1","g5dhcb19fiha6dgcb56b3i1ed8gedh1b6igc1i2egc8f4cgf4h9bead6ib5a7c82agcf8edih35gidf1b","5fc4bi8g18dbcgaifeg9a6h54bci2eg1h3dfd7fi5cb1hac8b6de9gch41i7f5bfeghdbac92a9ec6gh4","af4ie3gbh793dbha658b5afgcidb3f8i4egaih7e1f4cbdea7c2f8iegicha2d664hbge913cab6di8eg","a34bhfeig5f84iga2cg9bac5dhfdg98e1fc2f5acgbh4i2hc6d97eaide7acb6hc2gef89a4hafibd37e","7bca45h6i5hafic2gddfi72hea3b3h91d75ff7echbd9ai14e67c8b8igd36abead2heifc7c5f27aid8","1e28dgc69gfcb1i5hd4h9f3e7abfi4eh2ag3e3gdiah2f2ah7fc9deid1c7f2e8hg5i2dfca32fae84i7","abe9cf4hg3ifhdga52gh4ae239f2fge9dhc1iec6h1gbd4ahb7cef9h794fe2ac53agbifd8fd2ca8ige","6dbg1ci58e3hb6i1g4a9ged8b6cgbi4ef38adafh3bgiec85ai7fdbb6d3geh1i8g1i2de3f95cf8adb7","gefhi1cd2c1d5g2f8iib8cfd57ah63ad5i2g5db9h7af3a9g6bc85db31deh7iff7e2a9d3h4hi7cfbae","eabchdf9g9c4b76eah87f5i1cbdah9de7b6c2feh3igd1g4c1fb8eidbg6a8i35cia72e4h6f5hidcagb","bahfdc57ief3h9gad274i12ecf8deb3ahgi6cg1i6b4he8ifeg4bac1hgb59f346ced8a9bgi24gcfhea","8eif43ab7bcgehad6i4f129gec8i24gefch1e1f9c8b7d7hcabd95f6gbd158i3c4ehfigab1ih37bfd5","5fbda987chc7e2faida94gchb6egea3f29d8fb9hde3ag4h39g1febc4fbig58aigha5c4bfb156hdgc9","9f4gehca271cbidfe8ebha6c7ida5g3h92dfdci6g2ahebh64a5i3gfd5i3ghba3gbhdae698iaebf4g3"]},{"nom":"Expert","n":9,"l":["a3e76dh9bi4gb5h3afbh6a397edgih4bfe31de3iga2fh62aeh3dgief489g1bchg9c1bf4ec1bf45i8g","a7id62hec82e3gafdif4c8ie71bdc7ieh12f28fadci75i51fbg4chc68ba4e9ggabeh9c64eid73fb8a","547hca69bcb1fi4hegifh2gec1ddei1fgb388cb5d9ag617fcb8edif9cde2ghabad7hc9feg85iaf423","f71edci2hbci817f4e4eh9bfa73cigd6ah52ebfchidag81db7ecfi96cae2gh4g4e638biaa8bgid53f","h5gidc2f1b91e68c7dfcdb7aeihafi4bghe3e4c8i6g1b7hbca5idfcghf5dabid2e13i68g9a6ghbd3e","42cf7aiehe7hi3bdfaia64e8bgch35a26gid69agdeh32bdg38i51fghi2f31deafbe9dc8gcedh1gf29","bdg53a9f8cfaihd5278eig62dacai8dgeb3fdcb816gief7ebic1hdehc12gfd9716cdiheb9b4f58cga","f12igc54hhgidea26c5dc2fhiag3f1h2gdeii583d672agbda9e8c6ahgec2fi4b96gadched35fhi17b","1igdf2eh35d8gc9af2fcbea8g4i36eah4b9gghdibecafi2a3gfd58d7i6echba2ec8ia6g48af2dgic5","869g5bdcageai3dhfbb4cahfi575cd8i72af17fd2ec98ib83f1gd531ebgif8dfhge4cabidibf1h573","gb4hi6a3e5hc271fidia6decgh21i5gf8bd3d7b1c5i6h3fh9db5g16dacbi8egbeg684ca9h3i5ag4bf","cg2adf5h9e68gi3d2ai4ah25f7cbafeh43ig4icbfgae8he79cabdfg3i65bh1df8e4ai73b1b4cgh9fe","gh52cf9da62ci4ahgeaide87bc64a7fihce2e6b3a4g9h9chgbe1f48gf15idbcbead7cf89cd9hf25ag","fcihd2e17b519cgdf8dhgae62ice7df1h9cbc68bid75aia2e7cf8dad37fihbe7bfch514i89e4bacgf","81g2cie6d65bag4chi9cdf8eb71bdih16gceef3gdb9ahagh59cfdb48ei6gab3gia3bhd56c2fde1h97","6h57bicadd7b3ahef9c1id5fhgb24cahe6i7gea6i3dbh9f8bgda53aifh3bg4e8bdef7i3aecgid12h6","ibc6a5hgddgf8ci1e25ahbgdi63654g2acihah2cif7degcie4h62136gaebdh92i1dh7ecfhde9f3bag","gcdih15bfabigef4835h6cd27iafa54ch2gic7hb9ef1ddi2fa73ehhe31bd9f7247hfiaceif15gchdb","ag2h9e43f8i5c4f1gbcdf2gahieicgd5bf1hb8a7f9c5de6da8cgbigbhec4ifafe3i1h2d7d19f2g5hc","bifg51hd3dge2ch1i6ca8df9e27ie71bfdcha2c8g4f5ifhdei37ab74a3hb9fe8f2ia5cgd5ci64gbha","eaghcd62i8ibf5gca436d9b1hged5icafb8g1g6bdh5i3b3hegia4ffdc7h2i517hea9cdf2i21dfegch","ed16ihc7bg2ca45ihfi86bgcd15bi84eagf3a6d8c7b5i3egif28da87ecbf19ddab58if3gf3iga45bh","bid13efg8cfgbh4e1iaeh69g4bc6d5iah23gg3i4b6a8eh12gec9d6db3e79hfae7f8dacib9hac62ged","7fi85abc4ha3bdi67eed2c7fai8abegc8d6ifih124cegc7d6iehab9cad8g5bfb87efc9da4efi12gh3","fhg3aied2a42h65ci7iecgd2a6h7ie63d2hadc8iba7efbf1e78dc9e1d2ifhgc3bi48g61e8gfae3ibd","5b3f1gih4ifa8debgcd87b936ae8193fde2gfceigbadhg4beh1369ae472i83fcghae6dib2ifd3h7e1","a952hc6gd3gf41ebihbh4gi6caeed8cgai2f76a5b9h43i2cfdh1egdab8fg5cihegi32df1fc9ae478b","i5fhga23ddb8cf5ai7cg14bif5haf27589dcghcf9debaei42138gfh1eic74fb2dg5hf3aif39adbg8e","6ac7di8behidea2fgcb5g6hca94c72df851ief8aig3dba492ce76h78acb4i5fdce9gfbhaib6he1dc7","1cb8dgfiefd513igbh8i7febc4abh6g9adec47a5f3b89ceid2h1gfi2hcad5f7gfcb859adeadig6hc2","34fe7bahibh9f317dea759hdcbffeg4ic81bic4bah6egh21gf5icdgabce946hei384f2gadfha2ge93","3hegfb1dii47eca2fhf2aih4g538i412fecgaec4i7hbfgfbh539a447h3aef9bec6bgi48aba9fdhcg5","fic7da825db8f5i7c1egabchi46cdi5a2f7h1ebhgfci4h6g4i3eab91ecfdbhg7h4i2e1fc236ah7dei","hfb15394gd1ifb7eh3cgedh9bf15d7cah62iab3eif8gdi86bgd1c52ih7decaf6ed8cag9bg31962deh","e6bi4h7cacg91f2ed81dh3gei2f7i3dbah6eheaf9cbgdd2fehg1i3f3ega9dh22ag8c46eiih4b5fc1g","6egbh4iachda9cf7e2bi35ag84f3heg9af2d7fdcbhei1a2if4ecg8e12hg34fi4g8af9bceicf4ebah7","hgcbae6dib49f7hcea1ef394b786hg529dacc9adhfg2edbe731hi693h142ef7eabh6g93dgf4iecahb","cida87bfeae2dc6gih67h295cad5c9gbd18fb86iea47cg41hfc5b9iac578f42dbe6ai8cghfg34biea","hca6bde97bg4e8icfa6ei7ac48b42hif57acci7bda8efea68cgi24i83ag2fd5gfbd5h1ci14eci6bgh","ghdfi23aebi57cafhd16ch45i7b9dge83bf1eb6iag4ch8ca26dge9f7h12ie43deicg81bfca24efhig","2heida6c7gd3be61hiif18g3deb1chgi25f4egif8dbac6b43aeig8hef4c97bada75bh3if3i2afghd5","i23adge8fad5hbf3796gh3iebd1be7df9ac8hideacgfb3af7hb4ie5hafc4ib7469bga8ecg3bieh61d","7ibf5c4aheh19gdcf2cfdh2ag95adhc96e2gbe97d86caf3g21ehdi81ed3bigf4gfah92ecib3e6gah4","ahfgd9e2c49ceb617heb731hidfg1h69bdc5c4eahgf9b2fid53h1gicab657hdf748cab59h5b9gdcfa","da58f2gicg8ic5dafbfc2gia4e89dhfa5327cefb4ghai2719chfd55b3dhf9gaaide7cb8fhfg1b95cd","g8aei63d25f3adbhgi9bd83gfe1b4g6ai5ch1ef4h3ib7hc9gb5a6d3ieb78da6dghcfa2i56a29edg8c","6ag5d2i3hedchif21gib8c17e4faeibfh37d3fbg5dah9g84acifebh9e67a4bcb36dhegiad7a9b3hf5","id35a8g62g5fcb4haibhaif7cde4g2fce1ih1cehdibg6fi8bga4e3eai4hbfcgcbg1ife8d86d7e39ba","h39bge1f4d5g16hc9b6bacidghegdh5bfi13a9c4h7b5f56bia3dghcgfhdaeb9i8dg52f3a2a5fci84g","9g86edb13febca987dacdg8bf9ee4ah7c9bfchi2d6aeggb6a9ed3hb9ge6hcdah134bgefi46eic17h2"]}];
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+/* Partie commune aux jeux de grilles : liste, chrono, sauvegarde, annuler, indice, fin.
+   Chaque jeu fournit un objet JEU :
+     neuf(niveau, n)  -> état de départ E, un objet simple qui se sauve en JSON (E.t = chrono, ajouté ici)
+     monte()          prépare le plateau et les boutons (plateau(n), outil(...)), une fois par grille ouverte
+     peint()          remet l'écran d'accord avec E
+     touche(c, geste) une case touchée ; geste vaut 'clic', ou 'glisse' pour les cases suivantes sous le doigt
+     fautes()         cases du joueur différentes de la solution
+     fini()           la grille est terminée et juste
+     indice()         [case, action] à donner au joueur
+     auto()           facultatif : [[case, action], ...] quand il ne reste plus rien à décider, sinon []
+     touches(e)       facultatif : clavier propre au jeu */
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(ID + '.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { v == null ? localStorage.removeItem(ID + '.' + k) : localStorage.setItem(ID + '.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) };
+const icone = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`, duree = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let E = null, N = 0, ici = null, serie = load('serie', 0), pile = [], occupe = false, sel = -1, horloge = 0, cases = [], tours = 0; // ici : [série, numéro] de la grille ouverte ; tours change à chaque grille ouverte
+const cle = (s, i) => s + '.' + i;
+
+/* ---------- liste ---------- */
+function liste() {
+  arrete(); E = null; ici = null; tours++; occupe = false; save('ouverte', null); $('jeu').hidden = true; $('liste').hidden = false; serie = Math.min(serie, SERIES.length - 1);
+  const faits = load('faits', {});
+  $('series').replaceChildren(...SERIES.map((s, k) => {
+    const b = document.createElement('button'), n = s.l.filter((_, i) => cle(k, i) in faits).length; b.className = k === serie ? 'on' : ''; b.setAttribute('aria-pressed', k === serie);
+    b.innerHTML = `${s.nom}<small>${n} / ${s.l.length}</small>`; b.onclick = () => { serie = k; save('serie', k); beep(420, .06, 'sine', .04); liste(); }; return b;
+  }));
+  $('numeros').replaceChildren(...SERIES[serie].l.map((_, i) => {
+    const b = document.createElement('button'), k = cle(serie, i), t = faits[k], p = load('p.' + k, null); b.className = p ? 'cours' : t !== undefined ? 'fait' : '';
+    b.innerHTML = `${i + 1}${p || t !== undefined ? `<small>${duree(p ? p.t : t)}</small>` : ''}`; b.setAttribute('aria-label', `Grille ${i + 1}${p ? ', en cours' : t !== undefined ? ', terminée' : ''}`);
+    b.onclick = () => { beep(420, .08); ouvre(serie, i); }; return b;
+  }));
+}
+
+/* ---------- partie ---------- */
+function ouvre(s, i) {
+  const S = SERIES[s]; ici = [s, i]; serie = s; save('serie', s); save('ouverte', ici); N = S.n; pile = []; occupe = false; sel = -1; tours++;
+  E = { ...JEU.neuf(S.l[i], N), t: 0, ...load('p.' + cle(s, i), {}) };
+  $('liste').hidden = true; $('jeu').hidden = false; $('fin').hidden = true; $('bas').style.minHeight = ''; $('commandes').hidden = $('outils').hidden = false; $('titre').textContent = `${S.nom} n° ${i + 1}`; $('temps').textContent = duree(E.t);
+  $('commandes').replaceChildren(); $('outils').replaceChildren(); $('plateau').className = '';
+  outil('annule', 'Annuler', '<path d="M9 6 4 11l5 5M4 11h10a5.500 5.500 0 0 1 0 9"/>', annule); JEU.monte();
+  outil('indice', 'Indice', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/>', indice);
+  mesure(); montre(); demarre(); suite();
+}
+function plateau(n, classe = '') { // n lignes de n cases ; une page peut aussi remplir #plateau elle-même
+  const p = $('plateau'); p.className = classe; p.style.gridTemplateColumns = `repeat(${n},var(--u))`; p.style.gridAutoRows = 'var(--u)';
+  p.replaceChildren(...Array.from({ length: n * n }, () => document.createElement('div'))); cases = [...p.children];
+}
+function outil(id, nom, dessin, action) { const b = document.createElement('button'); b.id = 'o-' + id; b.innerHTML = icone(dessin) + nom; b.onclick = () => { if (!occupe) action(); }; $('outils').append(b); return b; }
+function mesure() { if (!E) return; const z = $('zone'); $('plateau').style.setProperty('--u', Math.max(16, Math.min(66, Math.floor(Math.min(z.clientWidth - 8, z.clientHeight - 8) / N))) + 'px'); }
+function montre() { $('o-annule').disabled = !pile.length; cases.forEach((d, c) => d.classList.toggle('sel', c === sel)); JEU.peint(); }
+function garde() { if (ici) save('p.' + cle(...ici), E); }
+// Tout changement passe par ici : il devient annulable, il est sauvé, et la fin est vérifiée. memeGeste : s'ajoute au précédent.
+function change(f, memeGeste) { const avant = JSON.stringify(E); f(); if (JSON.stringify(E) === avant) return false; if (!memeGeste) pile.push(avant); garde(); montre(); suite(); return true; }
+function annule() { if (!pile.length) return; const t = E.t; E = { ...JSON.parse(pile.pop()), t }; beep(300, .07, 'sine', .05, 0, .8); garde(); montre(); }
+function effet(c, nom) { const d = cases[c]; if (!d) return; d.classList.remove(nom); void d.offsetWidth; d.classList.add(nom); setTimeout(() => d.classList.remove(nom), 1100); }
+function indice() {
+  const f = JEU.fautes(); if (f.length) { f.forEach(c => effet(c, 'rate')); return beep(170, .16, 'triangle', .07, 0, .7); }
+  const r = JEU.indice(); if (!r) return; sel = r[0]; beep(660, .12, 'sine', .05); change(r[1]); effet(r[0], 'aide');
+}
+function suite() { // victoire, ou fin automatique quand il ne reste plus rien à décider
+  if (occupe) return; if (JEU.fini()) return gagne(); const l = JEU.fautes().length ? [] : JEU.auto?.() || []; if (!l.length) return;
+  occupe = true; sel = -1; const moi = tours; l.forEach(([c, f], k) => setTimeout(() => { if (moi !== tours) return; f(); garde(); montre(); effet(c, 'saute'); beep(523.25, .08, 'sine', .04); if (k === l.length - 1) { occupe = false; suite(); } }, 260 + k * 90));
+}
+function gagne() {
+  occupe = true; arrete(); const [s, i] = ici, k = cle(s, i), faits = load('faits', {}), t = Math.round(E.t), l = SERIES[s].l;
+  const autres = l.map((_, j) => faits[cle(s, j)]).filter(v => v !== undefined), record = autres.length && t < Math.min(...autres);
+  faits[k] = Math.min(t, faits[k] ?? t); save('faits', faits); save('p.' + k, null); save('ouverte', null); const c0 = Math.max(0, sel); sel = -1; montre();
+  cases.forEach((d, c) => d.style.setProperty('--d', Math.abs(c % N - c0 % N) + Math.abs(Math.floor(c / N) - Math.floor(c0 / N)))); $('plateau').classList.add('gagne'); jingle(true);
+  let p = null; for (let q = 1; q < l.length && !p; q++) if (!(cle(s, (i + q) % l.length) in faits)) p = [s, (i + q) % l.length];
+  for (let q = 1; q < SERIES.length && !p; q++) { const z = (s + q) % SERIES.length, j = SERIES[z].l.findIndex((_, j) => !(cle(z, j) in faits)); if (j >= 0) p = [z, j]; }
+  $('bas').style.minHeight = $('bas').offsetHeight + 'px'; $('commandes').hidden = $('outils').hidden = true; $('fin').hidden = false;
+  $('fin').innerHTML = `<p>Grille réussie !<small>${duree(t)}${record ? ', ton meilleur temps' : ''}</small></p><div><button class="big b" id="bAutres">Grilles</button>${p ? '<button class="big" id="bSuite">Suivante</button>' : ''}</div>`;
+  $('bAutres').onclick = liste; if (p) { $('bSuite').onclick = () => { beep(420, .08); ouvre(...p); }; $('bSuite').focus({ preventScroll: true }); }
+}
+
+/* ---------- chrono, doigt, clavier, boutons ---------- */
+let vu = 0;
+function compte() { if (!E) return; const n = performance.now(); E.t += (n - vu) / 1000; vu = n; $('temps').textContent = duree(E.t); }
+function demarre() { arrete(); vu = performance.now(); horloge = setInterval(compte, 500); }
+function arrete() { if (horloge) { clearInterval(horloge); horloge = 0; compte(); } }
+let doigt = null;
+const sous = e => { const r = $('plateau').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
+$('plateau').addEventListener('pointerdown', e => {
+  if (occupe || !cases.length || doigt) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return; doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
+});
+addEventListener('pointermove', e => {
+  if (!doigt || e.pointerId !== doigt.id || occupe) return; const c = sous(e); if (c < 0 || c === doigt.c) return; // toutes les cases entre deux positions comptent, même si le doigt va vite
+  const x0 = doigt.c % N, y0 = Math.floor(doigt.c / N), dx = c % N - x0, dy = Math.floor(c / N) - y0, k = Math.max(Math.abs(dx), Math.abs(dy)); doigt.c = c;
+  for (let i = 1; i <= k && E && !occupe; i++) JEU.touche((y0 + Math.round(dy * i / k)) * N + x0 + Math.round(dx * i / k), 'glisse');
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (doigt?.id === e.pointerId) doigt = null; });
+addEventListener('keydown', e => {
+  if (!E || occupe) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return annule(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d && cases.length) { e.preventDefault(); document.body.classList.add('clavier'); document.activeElement?.blur(); const x = sel < 0 ? 0 : (sel % N + d[0] + N) % N, y = sel < 0 ? 0 : (Math.floor(sel / N) + d[1] + N) % N; sel = y * N + x; montre(); return; }
+  if (JEU.touches?.(e)) return e.preventDefault();
+  if ((e.key === ' ' || e.key === 'Enter') && sel >= 0 && !e.target.closest?.('button')) { e.preventDefault(); JEU.touche(sel, 'clic'); }
+});
+function son() { for (const b of document.querySelectorAll('.bSon')) { b.innerHTML = icone(`<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${opt.sound ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9.500l5 5M22 9.500l-5 5"/>'}`); b.setAttribute('aria-pressed', opt.sound); } }
+for (const b of document.querySelectorAll('.bSon')) b.onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(520, .1); b.blur(); };
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+$('bListe').onclick = () => { if (E && !occupe) garde(); liste(); };
+document.addEventListener('visibilitychange', () => { if (!E || $('fin').hidden === false) return; if (document.hidden) { arrete(); garde(); } else demarre(); });
+addEventListener('pagehide', () => { if (E && $('fin').hidden) { compte(); garde(); } });
+new ResizeObserver(mesure).observe($('zone'));
+function lance() { son(); const o = load('ouverte', null); if (o && SERIES[o[0]]?.l[o[1]]) ouvre(...o); else liste(); } // à appeler à la fin du jeu
+/* Sudoku 9 × 9 et mini sudoku 6 × 6 (blocs de 2 lignes sur 3 colonnes) */
+let SOL = [], DON = [], BH = 3, notes = load('notes', false); const BL = 3; // DON : chiffre donné au départ
+const ligne = c => Math.floor(c / N), colonne = c => c % N, bloc = c => Math.floor(ligne(c) / BH) * BH + Math.floor(colonne(c) / BL);
+const amies = c => cases.map((_, d) => d).filter(d => d !== c && (ligne(c) === ligne(d) || colonne(c) === colonne(d) || bloc(c) === bloc(d)));
+const possibles = c => { const u = new Set(amies(c).map(d => E.g[d])); return Array.from({ length: N }, (_, i) => i + 1).filter(v => !u.has(v)); };
+const met = (c, v) => () => { E.g[c] = v; E.m[c] = 0; for (const d of amies(c)) E.m[d] &= ~(1 << v); }; // les petites notes devenues fausses s'effacent
+function joue(v) { // v = 0 : effacer
+  if (sel < 0 || DON[sel]) return; const c = sel;
+  if (!v) { change(() => { E.g[c] = 0; E.m[c] = 0; }) && beep(300, .07, 'sine', .05, 0, .8); return; }
+  if (notes && !E.g[c]) { change(() => { E.m[c] ^= 1 << v; }); return beep(420, .05, 'sine', .04, 0, 1); }
+  if (E.g[c] === v) return joue(0);
+  effet(c, 'saute'); if (!change(met(c, v))) return; if (JEU.fini()) return;
+  const plein = [ligne, colonne, bloc].filter(f => { const l = E.g.filter((_, d) => f(d) === f(c)); return !l.includes(0) && new Set(l).size === N; }).length;
+  if (plein) [523.25, 659.25, 784].forEach((f, i) => beep(f, .16, 'sine', .05, i * .07, 1.01)); else beep(523.25, .1, 'sine', .06, 0, 1.1);
+}
+const JEU = {
+  neuf(t, n) { BH = n === 6 ? 2 : 3; SOL = [...t].map(c => c > '9' ? c.charCodeAt(0) - 96 : +c); DON = [...t].map(c => c > '9' ? 0 : +c); return { g: [...DON], m: DON.map(() => 0) }; },
+  monte() {
+    plateau(N, 'sudoku'); cases.forEach((d, c) => { if (colonne(c) % BL === BL - 1 && colonne(c) < N - 1) d.classList.add('bd'); if (ligne(c) % BH === BH - 1 && ligne(c) < N - 1) d.classList.add('bb'); if (DON[c]) d.classList.add('don'); });
+    const p = document.createElement('div'); p.id = 'pave'; p.className = 'n' + N;
+    p.innerHTML = Array.from({ length: N }, (_, i) => `<button data-v="${i + 1}">${i + 1}<small></small></button>`).join('') + `<button data-v="0" aria-label="Effacer">${icone('<path d="M9 6h12v12H9l-6-6zM12.500 9.500l5 5M17.500 9.500l-5 5"/>')}</button>`;
+    p.onclick = e => { const b = e.target.closest('button'); if (b && !occupe) joue(+b.dataset.v); }; $('commandes').append(p);
+    outil('notes', 'Notes', '<path d="M4 20l1-5L16 4l4 4L9 19z M13.500 6.500l4 4"/>', () => { notes = !notes; save('notes', notes); beep(420, .06, 'sine', .04); montre(); });
+  },
+  peint() {
+    const v0 = sel >= 0 ? E.g[sel] : 0;
+    cases.forEach((d, c) => {
+      const v = E.g[c], k = d.classList; k.toggle('pair', sel >= 0 && c !== sel && (ligne(c) === ligne(sel) || colonne(c) === colonne(sel) || bloc(c) === bloc(sel)));
+      k.toggle('pareil', !!v0 && v === v0 && c !== sel); k.toggle('faux', !!v && amies(c).some(a => E.g[a] === v));
+      const h = v ? `<b>${v}</b>` : E.m[c] ? `<i>${Array.from({ length: N }, (_, i) => `<u class="${v0 === i + 1 ? 'vu' : ''}">${E.m[c] >> i + 1 & 1 ? i + 1 : ''}</u>`).join('')}</i>` : ''; if (d.dataset.h !== h) { d.innerHTML = h; d.dataset.h = h; }
+    });
+    for (const b of document.querySelectorAll('#pave button')) { const v = +b.dataset.v; if (!v) continue; const r = N - E.g.filter(x => x === v).length; b.lastChild.textContent = r > 0 ? r : ''; b.classList.toggle('fini', r <= 0); b.setAttribute('aria-label', `${v}, encore ${Math.max(0, r)}`); }
+    $('o-notes').setAttribute('aria-pressed', notes); $('pave').classList.toggle('notes', notes);
+  },
+  touche(c, geste) { if (geste === 'clic' ? sel === c : true) return; sel = c; montre(); },
+  fautes: () => E.g.flatMap((v, c) => v && v !== SOL[c] ? [c] : []),
+  fini: () => E.g.every((v, c) => v === SOL[c]),
+  indice() { // de préférence une case qu'on peut vraiment déduire : un seul chiffre possible, ou seule place du chiffre dans un groupe
+    const V = E.g.flatMap((v, c) => v ? [] : [c]); if (!V.length) return null; const P = new Map(V.map(c => [c, possibles(c)]));
+    const sure = c => P.get(c).length === 1 || [ligne, colonne, bloc].some(f => V.every(d => d === c || f(d) !== f(c) || !P.get(d).includes(SOL[c])));
+    const c = V.includes(sel) && sure(sel) ? sel : V.find(sure) ?? V.reduce((a, b) => P.get(b).length < P.get(a).length ? b : a); return [c, met(c, SOL[c])];
+  },
+  auto() { const V = E.g.flatMap((v, c) => v ? [] : [c]); return new Set(V.map(c => SOL[c])).size === 1 ? V.map(c => [c, met(c, SOL[c])]) : []; }, // plus qu'un seul chiffre à placer
+  touches(e) {
+    if (e.key >= '1' && e.key <= String(N)) return joue(+e.key), true; const m = e.code.match(/^(?:Digit|Numpad)([1-9])$/); if (m && +m[1] <= N) return joue(+m[1]), true; // rangée du haut d'un clavier belge
+    if (['Backspace', 'Delete', '0'].includes(e.key)) return joue(0), true; if (e.key.toLowerCase() === 'n') return $('o-notes').click(), true;
+  },
+};
+lance();
+}
+</script></body></html>
