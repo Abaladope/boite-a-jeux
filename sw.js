@@ -1,5 +1,5 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = 'c333a6262be7', FICHIERS = {
+const VERSION = '2b444e5076dc', FICHIERS = {
  "canons.html": "sha256-2eiKY/acTBSo5nygAt7qCrvgKkk52Gg8zyNIZZodp2c=",
  "coloriage-barque.js": "sha256-hU/P524rC6Yzv+1ocgGEFcdQwJ2dtwWl/s/B5loAWcU=",
  "coloriage-cypres.js": "sha256-qj712PWDVWUzVpXpgBe3E5vvunG+9vH+wAIYo5ye85o=",
@@ -14,7 +14,7 @@ const VERSION = 'c333a6262be7', FICHIERS = {
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-hK6OnnDzhxzCD5S9DQ5KjChdtZuo7iqJCAcVBKm11ZQ=",
+ "index.html": "sha256-Z9qcKJ3P80RqFSDBSyngHs7ZTnLEmEiXh+3dLtmBpiA=",
  "mailles.html": "sha256-RZyPTk0OwgoJYsj4ePV5mCIYgHCczYjQ0S2z/+Kqkzs=",
  "manifest.webmanifest": "sha256-aYIcK1yoEjMUZKCMB2DnM0FRFKm8nXK06Lm6nIOu5V8=",
  "mine.html": "sha256-TtGQYr+7RQgBLnjtjri588kXK8wqz0w0ED3w6eUM9a8=",
