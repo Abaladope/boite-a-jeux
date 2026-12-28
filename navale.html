@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Bataille navale</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{color-scheme:light;--fond:#1766c2;--ombre:#0b3f80;--ink:#1b1636;--creme:#fff6e6;--titre:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--fond);color:var(--titre);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px}
+header button,.outil{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);font-weight:700;box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+header button:active,.outil:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ombre)}
+.outil:disabled{opacity:.45}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+h1{flex:1;margin:0;font-size:21px;line-height:1.05;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#galerie{height:100%;overflow-y:auto}
+#series{max-width:980px;margin:auto;padding:4px 14px 40px}
+h2{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 10px;font-size:24px;line-height:1;font-weight:800}h2 small{font-size:16px;font-weight:700}
+.rang{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(68px,21vw),1fr));gap:10px}
+@media(min-width:700px){.rang{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}}
+.vue{position:relative;aspect-ratio:1;border-radius:14px;background:var(--creme);box-shadow:0 4px 0 var(--ombre);overflow:hidden;display:grid;place-items:center;font-size:24px;font-weight:800}
+.vue:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+.vue canvas{position:absolute;inset:0;width:100%;height:100%}
+.vue.encours::after{content:"";position:absolute;right:8px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--fond)}
+#jeu{height:100%;display:flex;flex-direction:column}
+#zone{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bas{flex:none;min-height:84px;padding:10px 12px 16px;display:flex;align-items:center;justify-content:center;gap:10px}
+#bas .outil{height:52px;min-width:52px}
+#mode{display:flex;height:58px;padding:5px;border-radius:18px;background:var(--ombre);gap:4px;flex:0 1 190px}
+#mode button{flex:1;border-radius:14px;display:grid;place-items:center}
+#mode svg{width:30px;height:30px;color:var(--creme);stroke-width:3.4}
+#mode .on{background:var(--creme)}#mode .on svg{color:var(--ink)}
+#fin{flex:none;padding:6px 14px 20px;text-align:center}
+#fin b{display:block;font-size:30px;line-height:1.05;font-weight:800;text-wrap:balance}#fin p{margin:4px 0 14px;font-size:17px;font-weight:700}
+#fin div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+header button,.outil,.vue,.big.b,#regles{color:var(--ink)}
+.big{min-height:52px;padding:0 24px;border-radius:16px;background:var(--ink);color:#fff;font-weight:800;font-size:19px;box-shadow:0 4px 0 #0006}.big:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.big.b{background:var(--creme);box-shadow:0 4px 0 var(--ombre)}
+#regles{position:fixed;inset:0;z-index:5;background:#0008;display:grid;place-items:center;padding:16px}#regles>div{width:min(100%,400px);max-height:100%;overflow:auto;background:var(--creme);border-radius:24px;padding:20px 22px 22px;text-align:center}#regles p{margin:0 0 12px;font-size:18px;line-height:1.3;font-weight:500}#regles canvas{width:170px;height:170px;margin:0 auto 12px;display:block}
+@media(max-width:560px){header button span{display:none}}
+@media(max-height:480px) and (orientation:landscape){#jeu{display:grid;grid-template:auto 1fr/1fr auto}#jeu header{grid-column:1/3}#bas{flex-direction:column;padding:8px}#mode{flex-direction:column;height:auto;width:58px;flex:none}#mode button{min-height:44px}#bas .outil{height:44px}#fin{align-self:center;max-width:260px}}
+</style></head><body>
+<main id="galerie">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Bataille navale</h1></header>
+<div id="series"></div>
+</main>
+<main id="jeu" hidden>
+<header><button id="bRetour" aria-label="Retour aux grilles"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Grilles</span></button><h1 id="titre"></h1>
+<button id="bRegles" aria-label="Règles du jeu"><svg class="i" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5.500 3c-1.200.9-2 1.500-2 3M12 19v.1"/></svg></button><button id="bVide" aria-label="Recommencer cette grille"><svg class="i" viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 10a7.500 7.500 0 1 1-1 5"/></svg></button><button id="bSound" aria-label="Son"></button></header>
+<div id="zone"><canvas id="cv"></canvas></div>
+<div id="bas"><button class="outil" id="bAnnule" aria-label="Annuler"><svg class="i" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
+<div id="mode" hidden><button id="m1"></button><button id="m2"></button></div>
+<button class="outil" id="bAide" aria-label="Aide : corrige une erreur ou avance un peu"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg></button></div>
+<div id="fin" hidden><b id="fNom"></b><p id="fMot"></p><div><button class="big" id="bSuite">Grille suivante</button><button class="big b" id="bRejoue">Rejouer</button></div></div>
+</main>
+<div id="regles" hidden role="dialog"><div><canvas id="exemple"></canvas><p>Retrouve toute la flotte dessinée sous la grille.</p><p>Chaque nombre dit combien de cases de bateau il y a dans la ligne ou la colonne.</p><p>Deux bateaux ne se touchent jamais, même en coin.</p><button class="big" id="bOk">Jouer</button></div></div>
+<script>
+// Bataille navale en solo : retrouver la flotte grâce aux nombres du bord. G : 0 rien, 1 bateau, 2 eau.
+const Engine = {
+  lit(l) { // . eau, b bateau ; E et B = cases montrées dès le départ
+    l.sol = Array.from(l.d, c => c === 'b' || c === 'B' ? 1 : 0); l.fixe = Array.from(l.d, c => c === 'B' ? 1 : c === 'E' ? 2 : 0); const n = l.w;
+    l.R = Array.from({ length: n }, (_, y) => l.sol.slice(y * n, y * n + n).reduce((a, b) => a + b, 0)); l.C = Array.from({ length: n }, (_, x) => l.sol.reduce((s, v, i) => s + (i % n === x ? v : 0), 0));
+  },
+  voisins(l, i, diag) { const x = i % l.w, y = i / l.w | 0, r = []; for (let b = -1; b <= 1; b++) for (let a = -1; a <= 1; a++) if ((a || b) && (diag ? a && b : !a || !b) && x + a >= 0 && y + b >= 0 && x + a < l.w && y + b < l.h) r.push(i + a + b * l.w); return r; },
+  analyse(l, G) { // nombres du bord, eau évidente, bateaux complets, cases impossibles
+    const n = l.w, nr = Array(n).fill(0), nc = Array(n).fill(0), faux = new Set(); G.forEach((v, i) => { if (v === 1) { nr[i / n | 0]++; nc[i % n]++; } });
+    const auto = G.map((v, i) => !v && (nr[i / n | 0] >= l.R[i / n | 0] || nc[i % n] >= l.C[i % n] || Engine.voisins(l, i, true).some(j => G[j] === 1)));
+    G.forEach((v, i) => { if (v === 1) for (const j of Engine.voisins(l, i, true)) if (G[j] === 1) { faux.add(i); faux.add(j); } });
+    const eau = i => G[i] === 2 || auto[i], vu = new Set(), finis = []; // bateau complet = entouré d'eau
+    G.forEach((v, i) => { if (v !== 1 || vu.has(i)) return; const p = [i]; vu.add(i); for (const c of p) for (const j of Engine.voisins(l, c)) if (G[j] === 1 && !vu.has(j)) { vu.add(j); p.push(j); } if (p.every(c => Engine.voisins(l, c).every(j => G[j] === 1 || eau(j)))) finis.push(p); if (p.length > l.f[0]) p.forEach(c => faux.add(c)); });
+    const reste = [...l.f]; for (const p of finis) { const k = reste.indexOf(p.length); if (k >= 0) reste.splice(k, 1); }
+    return { nr, nc, auto, faux, finis, reste };
+  },
+  gagne: (l, G) => l.sol.every((v, i) => (G[i] === 1) === !!v)
+};
+
+</script>
+<script>
+{
+const NIVEAUX = [{"w":6,"h":6,"f":[3,2,2,1,1,1],"l":["......bb.b.b.....B.....b..Bb..b....b",".bB..b.........bbbB............b..bb","b.b.......B.b.b.b.b.b...b.........B.","....b..B.....b..b..b..b.......b.bbEb","bbb..b..........Bb.b.....b.b.b......","B.Bb........bb.b.........bBb.b......","......bb.bb........b.b.b...b.....b.b","......b.bbb.......bB........bbb.b...","bB.b........b..b.b...b..b..b..B.....","...b.B.b.b.b...b.......B.b.....b..b.","....bbb.......B..b...........Bbbb..b",".....bbBb..b........bB........b.b.b.","....B...b.b.b.b.....b........Bb.b..b","b.....b..b........bb.b.....b.b.B.b..","b..b.bb....b...B.b......b..Bb.......","b.b.......b.bbE.b.........bbb.B.....",".bBb.b........B...b.B.......b..b..b.","......b.bb.bb.....b.b.b...b........B","..bBEb.......b..bb.b.....b.b.......B","b.E.....b..Bb.b...b.b.......b...b.b.","b.....b...b.b.b.b...b........Bb..b..","...b.bB..b........bbb.b.....b...b...","..bbb.............bb...B...b..bb...B","b...........b..b.b...b..b.....b.bbb.",".bb..b......B........b..B.....b..bbb","b..b........BB.B.b.....b.....b.bbE..","b.....b..bbb........B..b..b...b...bE","b..bb.......b...b...........bbbbb...",".......b.bbb.b........b...b...b.b.b.","...bbb.b.........b..b..bB.b.......b."]},{"w":8,"h":8,"f":[4,3,3,2,2,2,1,1,1],"l":["bb.b.......b.bbb.b.b.......b.B.........b.......b........bEbb.bbb","b.b..bb...b.......b..bEbb.b.....b...Bbb.........b.......b.E..bbb","......bbbBb.b.......b...b.....bb........bbbB...b.....b.bb......b","....B.B.bbb.........bb.b........b.b.....b.b..bb.b.b.......b.Bb..","........b.bb.b.bb....b..b....b..E....b.b...b....b..b.b.bb..b.b..",".bb.B.b..........bbb............b.b..Ebbb.b.....b.b....b..b.bb..","bb..bbb.........bbBB..bb...............b.BBB...........bb...b..b","...bbb..B..........b...b.......bb.b.b...b...b.Bbb...b.......b.bb","bbb..bb...........bEbb.........BEBbb...B.....b..bbbb..........b.",".b...bB..b.b.....b.b.b...........b....b.....b.b.b...b.b.b.b.b.b.","b.b.bb.BB...........bbb..b.......B...bb..b..........bbbb..b.....",".b.......b.bbbb..............b...bbb...b.....b.b.....B..bbEb.b.b","b.b.bb.b..b....Bb.b.b.....b.b.......B..B.......b.bb....B..E..b..","..E.bbb.b.........bBEb..........bb.bbbb.........b.bbb.b.......b.","......b.b.......b..b.bbbb..B....b..B...b.....b..bb.b.b.b.......b","........b.bb.b..b..E.b.bb..b.b..b......b..b.B..Bb...b..bb.......",".b...bB..b.......b.bbb.B..............b.bbbb...........B.bb.b..B","b.E.b.E..........bb.bBb..........bbbb..........bbB.B...b...b.b.b",".b.B..b..b..........bbb..b.......b.Bbbb..b...........b..bb...b.b","b...b.b.E.b.B.........b.bbb.b.b.....b.b.....b.b.bb..........bb..",".......b..b.........b.B.bbb.b.b..........bb.bBbb..........bbb.B.",".b..b..B.b.........B..b.b..B..B.b..b....b..b.b.b.....b.b.B...b..","..B.b.b.......b.bb.bb.b................b..bbEB.b.......b..bbb..b","B.bb..b.......b.Ebbbb.b...............bb.bbb..........bbb.b.....","...bbb...b.....b.b...b.b.b.......b.bbb.........b..BB...Bb....b..","....b.B..b..b............bbbb..b.......b..b..b.bB.b..b..B....b.b","..B.bbB...b.....b...b..bb...B...b.b.b.b.....B.B.bb.........b....","......BB...bb....b.......b.....b....b..bb.b.b..b....b...bbb.b.bE","....b...bb..E..b...bBb.bbb.....b....b.........b..bb.........bbbb","B.bb..........bbb.bb..........b.bbb.b.b.......b.......b..Bbb...."]},{"w":10,"h":10,"f":[4,3,3,2,2,2,1,1,1,1],"l":["..........b.....bbb...............b..b..b.b.b.........b..bb.....b.....b.....bbb.b..Bb...............",".b.b.bbb.b...B.............b....b.........b.bbbb....b....................b.............b...Bb....b..",".............bbb..E.Bb......b....b..B.b............bbbb............B.........b....E.b.......b....Bbb",".....B.....b......b.........b..B...b.........b.b.......b.b.b.......b.b...B.......b.b.Ebbbb..........",".......B..b.bb.b...b.........b......b.........b.........b.....b...b.b.b.b...E.b.b.b.....b.......B...","bb...bbb............b..Bb.............B............b..bb.....b.........b..bbbb...............B.B....","....B.................bB.bbbB...........b.b...B.B.......b....b.b..b.b..B.b....B..b..................","bbbbE..............B..b.........E......b..b.b....b..B...bB.b..b..................b.b..E......b..bb..","..b...Bb..............bbb..b.b.................b.B.......b..E......b.bb.bbb..b.bb...................","......bb.b.........b...b.....b...........BBB....B...............b.........b.bEBb....b......b..b.bb..","B.....B.............B....b.......b.b...b...b.b...b...B.....b.....bb..bBb....................bb.b....",".........Bb..b.E.......b.b.......b.b..bB.................b.....bbb.B..............bbbb....B........B","..........B...bb............b.b...b...b.....B.....b...b..b.........b.......b.b..b.b..b.b....B..b....","....bbb....................B...............b.b.b...b.b.b.b.b.....b...............b.bbbb.b..b........","....b....B....b.........b.........b..bb...........B.E..b.E.b.....b......b..b..............bBb.bb.bb.","..B.........b.......b.....b...............B.......E.b.E.b.bbb.b.b.....b...b.....b...b.bB..b...E....b","...B...............bbbbb.....b.....bB....B......................bb....bbb......b....bbB............b",".EBbb.b.........b..B...bb.b....b....b....b..b...B..b..b...........b..............b............Bb....","...........bbbb....B.......b.....bb..b..b.............b.........b...B.......b.....bbb.b..B......B...","b..B..............b..b...B..b..B.........b..bb.E......................b..b..bbbBb..b......b......b..","b...........B.BbBb............bbb....bBB.....b....................bb..b.........b......E......B.bB..","..................b.Bb.B...........b....bE.b.b.b.....b.b.b.b.b...b.b.b.........B...........bb.......","..bE..E..b..............B.b.....b.b.b.bb......b......b..b...............bb..bbb.............bbb.....","......B....bbB..b.b.........b.......b...........b...b...b.b...b...b.b...B.....b...........b.....b.b.","..B..bB...b.b............bbB....B...........b...B..bB.....................bbb...............Bbbb....","..B.........B....B.b....b..B...b.......B.b.bbb.....b......bb...b...................bbbb.............","b............Bb.bbb.............bbb...........Bbbbb..............b.b.........b..............B....bb.","......b.....b............Bb.Bb..........b....Bbb..b.........b................B.......B....bbbB...bb.","B............b.bbbB............bbb...........B......bb.................B.....b...b.........b.bb.bb..","....B.b.........B..............bb.B.b..b......b..b......b..b..b.b.b....................b...bbb...b..","........................B..bbbbb..b.............b...B.........b....B....b.B....B..b.b.b..bB........b","...........bEbBb...b.b.......b.......B....b..b......b.....b.......B.b.....B...b.b...B...b.....b.....","E..b..E.b.b.....b.b.......b.....B...b.............b...bb.b.........b...B.Bbb.B...b.....b............",".b.........b......b............b.....bb..b.Eb......b......b....bbb..b..b......b....b....B..b.B......","........b.b...bb....b......B..b......b............b..bbbb.b.........b.........B.b.....B...b..b....E.","...b.....B...b.bb..b...b.........b................b.E.B..B..B.B.......E.b.b..b..b.b....b.........b..","...b..Bb.b...B...........B.........b....bbbb.B..bb............b..............B....bbb..............b","....b.......B.b..B......B..B...b..E....B.........b...b..b...B.....b...b..b..b..E................bbbb","....B.Bb..b...b.............b..............b..Bbb..............b......b..b...b.....b.b.b..E..b.b.b..","....b.....b.E...B.......b.b..b.bb.b.b..b....b.b................b.b.........b.....Bb..b.............B"]},{"w":12,"h":12,"f":[5,4,4,3,3,3,2,2,2,2,1,1,1,1,1],"l":["......b.....b.....b.bbb....BB.......b.....b.b.b.......b.....Eb.bb.b..Bb.............bbbb...BbbB.......................b..BBbBB....b...........b.","b..Bb.......B.....bBbb......b........B..............bB..bBB..b...........b..b...b....B..b...b....b..b.b.b..b....b.........b.b..bbB.b...........b","...b.b..b.bb.....b..b....bbb.b..b.bb.....b..b...B....b.....................b.b...........b.bbb.B.....b.......B...b....b..B........B.....bbb.B...","........B.b.bbbbb.b...b.......b...E.b.b...b...b...........b...bB......b........b..b..............b.b..bbb.b..b.b......b..b.....b..b.....BB....b.","..............bbb.b.b...........b.B.BB..............b.bbbbb.....b.........b.b.bbbb....b.b....................b..b.Bbb..B....b..............bbb.B","...B.........b......bb.b.B...........b..b.bbbb.b.E..b.......bbb.............b..bbbb..b...........b.....Bbb...b..bb.......b.......bB..b.B........","......B..b..BbbB..............bbbb..B.............bbb.b..............BB.......bb.....bbb.....bbb.............bB.b...........b..bbbbb.B..........","............b..b..b.....b..b..B.bbb.b..b..b.....b.....b.bbb.b..bB.............B.bb.....b..b........b....bbbb.B....b........b....bEb.............",".................bB....Bbbbb.....b.b.....b...b.b.....b...b.......b.b.b..b..b.....b........B......Bbbb.............BbB..............b.B..bb..bb.B",".b.bbb.b...........b.bbb...bb..b.............B......b.b....b..b.b.b.b..b..B.b...b.......b...b.b.......B.b....bbbb...b..B........................",".BB.....b...........b.B.......b.b.b..bbbb.b.b.........b.b.b.......B.......b......b.......bbb.B..............Bbb.b.b.b.........b.b.b.....b.E.b...",".E.bbbb...bb........B......B......b.......Bb..b.b.bbb.....b.b.........b.........B....b..b.....b.....b........B..b......B.b..b.bbb..b....b......b",".B...........b.bbbbB.b...b.......EEb.b.bEbb.............bBb..bb..b...........B........bB.b..Bb.B.........................bbbb...bbb.......b.....","....bbb.b....B...........b.bbbb.bb................bbbb..B...................b....B.Bb.b.b....b.b..b......b....B....B...............B..bbbbb.....",".b..B.B...bb.b...........b...........b..B.Bbbb.............bB.............b....b......b....b.bbb............b.bbb.......b......bbbbb..bBb.......",".bbb..bbb.................b...bbb................bE.B.b...........b.b.b..b....b.b.b..b.BB.b......b...........b...bbbb.b..b.b......b........b....",".B.b.......b...b....bb.E...b..B.............b...b.bbbbb.b..bb.......b..bb.b.........b.......bb....bbb......B...........B..bbbb..b...............","....B..b.b.........b.....b.B......b..b.b.bbbb.b..b.b......b........b..B...........b.b.bb.............bBbb....Bb.......B.....b.....b.......bbB...","............b.b...bBb.....B.........E.b.......b.b...bB..............bB...bbb.......b.....b......bbbb.b.bbbbb.....b.......b.b.B.......b.b...B....","bb.B...bb....E.b..............bbbb..bbbbb..............b...B.b.....b...b.b.Eb..b...b.......b....B................B.b....Bbb....b.........B.b...b"]}];
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+const MER = '#2aa5ee', MER2 = '#5cc3f8', COQUE = '#33405c', PONT = '#66779c', ENCRE = '#0d2748';
+let u = 30, x0 = 0, y0 = 0, A = null, peint = null;
+const JEU = {
+  cle: 'navale', prepare: Engine.lit, vide: l => [...l.fixe], solution: l => l.sol.map(v => v ? 1 : 2), gagne: () => Engine.gagne(L, G),
+  modes: ['<svg class="i" viewBox="0 0 24 24"><path d="M3 14h18l-3 6H6zM8 14v-4h7v4M11 10V5" fill="currentColor" stroke-width="2"/></svg>', '<svg class="i" viewBox="0 0 24 24"><path d="M3 9q2.300-3 4.500 0t4.500 0 4.500 0 4.500 0M3 16q2.300-3 4.500 0t4.500 0 4.500 0 4.500 0"/></svg>'], noms: ['Poser un bateau', 'Mettre de l’eau'],
+  mesure(W, H) { // nombres à gauche et en haut, flotte dessous
+    u = Math.min((W - 16) / (L.w + 1), (H - 20) / (L.h + 1 + rangs().length * .72 + .3), 60); x0 = (W - u * (L.w + 1)) / 2 + u; y0 = (H - u * (L.h + 1 + rangs().length * .72 + .3)) / 2 + u;
+  },
+  analyse() {
+    const av = A && geste ? A : null; A = Engine.analyse(L, G);
+    if (av && A.finis.length > av.finis.length) { const b = A.finis.find(p => !av.finis.some(q => q.includes(p[0]) && q.length === p.length)); b?.forEach(i => pops.set(i, 300)); beep(659, .1, 'sine', .035, .05, 1); beep(988, .16, 'sine', .03, .12, 1); }
+  },
+  vignette(c, l, t) {
+    const a = t / l.w; c.fillStyle = MER; c.fillRect(0, 0, t, t); const eau = i => !l.sol[i]; for (let i = 0; i < l.sol.length; i++) if (l.sol[i]) bateau(c, l, i, i % l.w * a, (i / l.w | 0) * a, a, q => l.sol[q], eau);
+  },
+  dessine(c) {
+    const w = L.w, h = L.h, eau = i => fini || G[i] === 2 || A.auto[i]; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = `800 ${u * .6}px "Baloo 2",sans-serif`; const teinte = (n, v) => fini || n === v ? '#ffffff73' : n > v ? '#ffe14a' : '#fff';
+    const pastille = (n, v, x, y) => { if (!fini && n > v) { c.fillStyle = '#e3172a'; c.beginPath(); c.arc(x, y, u * .38, 0, 7); c.fill(); } c.fillStyle = teinte(n, v); c.fillText(v, x, y + u * .04); };
+    L.R.forEach((v, y) => pastille(A.nr[y], v, x0 - u * .5, y0 + (y + .5) * u)); L.C.forEach((v, x) => pastille(A.nc[x], v, x0 + (x + .5) * u, y0 - u * .45));
+    c.save(); c.beginPath(); c.roundRect(x0, y0, w * u, h * u, 10); c.clip(); c.fillStyle = '#fff6e6'; c.fillRect(x0, y0, w * u, h * u);
+    G.forEach((v, i) => {
+      const x = x0 + i % w * u, y = y0 + (i / w | 0) * u;
+      if (v === 1 || eau(i)) { c.fillStyle = MER; c.fillRect(x, y, u + .5, u + .5); if (v !== 1) { const o = fini ? Math.sin(revele * 14 + i % w * .9) * u * .05 : 0; c.strokeStyle = MER2; c.lineWidth = Math.max(1.5, u * .07); c.beginPath(); c.moveTo(x + u * .26, y + u * .53 + o); c.quadraticCurveTo(x + u * .38, y + u * .38 + o, x + u * .5, y + u * .53 + o); c.quadraticCurveTo(x + u * .62, y + u * .68 + o, x + u * .74, y + u * .53 + o); c.stroke(); } }
+      if (alerte.get(i)) { c.fillStyle = `rgba(255,50,40,${Math.min(1, alerte.get(i) / 500)})`; c.fillRect(x, y, u, u); }
+    });
+    c.strokeStyle = '#0d274838'; c.lineWidth = 1; c.beginPath(); for (let k = 1; k < w; k++) { c.moveTo(x0 + k * u, y0); c.lineTo(x0 + k * u, y0 + h * u); c.moveTo(x0, y0 + k * u); c.lineTo(x0 + w * u, y0 + k * u); } c.stroke();
+    G.forEach((v, i) => {
+      if (v !== 1) return; const s = 1 + .16 * Math.sin((pops.get(i) || 0) / 300 * Math.PI), x = x0 + (i % w + .5) * u, y = y0 + ((i / w | 0) + .5) * u + (fini && revele < 1 ? Math.sin(revele * 18 + i % w) * u * .05 : 0);
+      c.save(); c.translate(x, y); c.scale(s, s); bateau(c, L, i, -u / 2, -u / 2, u, q => G[q] === 1, eau, A.faux.has(i)); c.restore();
+      if (L.fixe[i] && !fini) { c.fillStyle = '#ffd21f'; c.beginPath(); c.arc(x, y, u * .1, 0, 7); c.fill(); } // case donnée au départ
+    });
+    c.restore();
+    const reste = fini ? [] : [...A.reste], r = rangs(); let y = y0 + h * u + u * .42; const a = u * .56; if (!fini) { c.fillStyle = MER; c.beginPath(); c.roundRect(x0 - u * .5, y - u * .14, w * u, r.length * u * .72 + u * .12, u * .3); c.fill(); } // flotte à trouver, les bateaux trouvés pâlissent
+    for (const g of r) { let x = x0 + w * u / 2 - (g.reduce((s, n) => s + n, 0) * a + (g.length - 1) * a * .6) / 2 - u * .5; for (const n of g) { const k = reste.indexOf(n); if (fini) continue; c.globalAlpha = k >= 0 ? 1 : .2; if (k >= 0) reste.splice(k, 1); for (let j = 0; j < n; j++) bateau(c, null, j, x + j * a, y, a, null, null, false, [j > 0, j < n - 1, false, false]); x += (n + .6) * a; } y += u * .72; }
+    c.globalAlpha = 1;
+  },
+  bas(x, y, m) { const i = ou(x, y); if (i < 0) return false; if (L.fixe[i]) { alerte.clear(); beep(200, .06, 'triangle', .04, 0, 1); return false; } peint = { de: G[i], met: G[i] === m ? 0 : m, der: i }; applique(i); },
+  bouge(x, y) { const i = ou(x, y); if (i < 0 || i === peint.der) return; const w = L.w; let a = peint.der % w, b = peint.der / w | 0; const X = i % w, Y = i / w | 0; while (a !== X || b !== Y) { if (Math.abs(X - a) >= Math.abs(Y - b)) a += Math.sign(X - a); else b += Math.sign(Y - b); applique(b * w + a); } peint.der = i; },
+  leve() { peint = null; },
+  aide() {
+    const faux = G.flatMap((v, i) => v && (v === 1) !== !!L.sol[i] ? [i] : []); if (faux.length) { for (const i of faux) { G[i] = 0; alerte.set(i, 900); } beep(200, .18, 'triangle', .06, 0, .7); return true; }
+    const l = G.flatMap((v, i) => L.sol[i] && !v ? [i] : []); if (!l.length) return false; const i = l.find(i => Engine.voisins(L, i).some(j => G[j] === 1)) ?? l[Math.floor(Math.random() * l.length)]; G[i] = 1; pops.set(i, 300); beep(520, .1, 'triangle', .06, 0, 1); return true;
+  }
+};
+const ou = (x, y) => { const a = Math.floor((x - x0) / u), b = Math.floor((y - y0) / u); return a < 0 || b < 0 || a >= L.w || b >= L.h ? -1 : b * L.w + a; };
+function rangs() { const r = [[]]; let s = 0; for (const n of L.f) { if (s + n + .6 > (L.w + .6) * 1.6 && s) { r.push([]); s = 0; } r[r.length - 1].push(n); s += n + .6; } return r; }
+function applique(i) { // en glissant, on ne change que les cases du même état que la première
+  if (L.fixe[i] || G[i] !== peint.de || G[i] === peint.met) return; G[i] = peint.met; if (G[i] === 1) pops.set(i, 130); sonCase(G[i]); JEU.analyse();
+}
+const sonCase = v => v === 1 ? beep(300, .08, 'triangle', .07, 0, 1) : v ? beep(640, .05, 'sine', .035, 0, 1.3) : beep(290, .05, 'sine', .04, 0, 1);
+function bateau(c, l, i, x, y, a, est, eau, faux, cote) { // une case de coque : collée aux voisines, arrondie côté eau, carrée si on ne sait pas encore
+  let g, d, h, b, pg = true, pd = true, ph = true, pb = true;
+  if (cote) [g, d, h, b] = cote; else { const X = i % l.w, Y = i / l.w | 0, f = (ok, q) => ok ? [!!est(q), !est(q) && eau(q)] : [false, true]; [g, pg] = f(X > 0, i - 1); [d, pd] = f(X < l.w - 1, i + 1); [h, ph] = f(Y > 0, i - l.w); [b, pb] = f(Y < l.h - 1, i + l.w); }
+  const m = a * .13, x1 = x + (g ? -.3 : m), x2 = x + a + (d ? .3 : -m), y1 = y + (h ? -.3 : m), y2 = y + a + (b ? .3 : -m), R = a * .37, p = a * .08, coin = (s, t, ps, pt) => s || t ? 0 : ps && pt ? R : p;
+  const seul = !g && !d && !h && !b, k = (s, t, ps, pt) => seul ? (pg && pd && ph && pb ? R : p) : coin(s, t, ps, pt);
+  c.fillStyle = faux ? '#e3172a' : COQUE; c.beginPath(); c.roundRect(x1, y1, x2 - x1, y2 - y1, [k(g, h, pg, ph), k(d, h, pd, ph), k(d, b, pd, pb), k(g, b, pg, pb)]); c.fill();
+  c.fillStyle = faux ? '#ff8d84' : PONT; const q = a * .17; if (seul) { c.beginPath(); c.arc(x + a / 2, y + a / 2, q, 0, 7); c.fill(); } else if (g || d) c.fillRect(g ? x - .3 : x + a * .36, y + a / 2 - q * .8, (d ? a + .3 : a * .64) - (g ? -.3 : a * .36), q * 1.6); else c.fillRect(x + a / 2 - q * .8, h ? y - .3 : y + a * .36, q * 1.6, (b ? a + .3 : a * .64) - (h ? -.3 : a * .36));
+}
+/* ---------- partie commune aux jeux de grille ----------
+   Chaque jeu fournit JEU (dans son ui.js) : cle, titre(L), prepare(L), vide(L), gagne(), dessine(cx, W, H), vignette(cx, L, t),
+   bas(x, y, bouton), bouge(x, y), leve(), aide(), et au besoin modes [svg, svg] et noms. L = grille ouverte, G = état du joueur (copiable en JSON). */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), cx = cv.getContext('2d'), zone = $('zone');
+let L = null, G = null, pile = [], mode = 1, aides = 0, fini = false, revele = 0, W = 0, H = 0, sale = true, avant = 0, geste = null;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(JEU.cle + '.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { v === null ? localStorage.removeItem(JEU.cle + '.' + k) : localStorage.setItem(JEU.cle + '.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) }, faits = load('faits', {});
+const LISTE = NIVEAUX.flatMap((s, k) => s.l.map((d, i) => ({ w: s.w, h: s.h, f: s.f, d, serie: k, i: `${k}-${i}` }))); LISTE.forEach((l, i) => { l.num = i + 1; });
+const pops = new Map(), alerte = new Map(); // petites animations en cours, en millisecondes restantes
+const lisse = t => t * t * (3 - 2 * t), borne01 = t => Math.min(1, Math.max(0, t));
+
+function galerie() {
+  L = null; $('jeu').hidden = true; $('galerie').hidden = false; const s = $('series'); s.textContent = '';
+  NIVEAUX.forEach((serie, k) => {
+    const lot = LISTE.filter(l => l.serie === k), h = document.createElement('h2'), r = document.createElement('div'); r.className = 'rang';
+    h.innerHTML = `${serie.w} × ${serie.h}<small>${lot.filter(l => faits[l.i]).length} / ${lot.length}</small>`;
+    for (const l of lot) {
+      const b = document.createElement('button'), part = !faits[l.i] && load('c.' + l.i, null); b.className = 'vue'; b.dataset.i = l.i;
+      if (faits[l.i]) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 184; JEU.prepare(l); JEU.vignette(g, l, 184); b.append(c); } else { b.textContent = l.num; if (part) b.classList.add('encours'); }
+      b.setAttribute('aria-label', `Grille ${l.num}${faits[l.i] ? ', réussie' : part ? ', commencée' : ''}`); b.onclick = () => ouvre(l); r.append(b);
+    }
+    s.append(h, r);
+  });
+}
+function ouvre(l, rejoue) {
+  L = l; JEU.prepare(l); fini = !!faits[l.i] && !rejoue; revele = fini ? 1 : 0; const p = fini ? null : load('c.' + l.i, null);
+  G = fini ? JEU.solution(l) : p?.g ?? JEU.vide(l); aides = p?.a || 0; pile = []; geste = null; pops.clear(); alerte.clear(); choisit(1);
+  $('galerie').hidden = true; $('jeu').hidden = false; ecran(); JEU.analyse?.(); mesure();
+}
+function ecran() {
+  $('titre').textContent = `Grille ${L.num}`; $('bas').hidden = $('bVide').hidden = fini; $('fin').hidden = !fini; $('bAnnule').disabled = !pile.length;
+  if (fini) { $('fNom').textContent = 'Bravo !'; $('bSuite').hidden = !suivante(); const n = faits[L.i] - 1; $('fMot').textContent = n ? `Avec ${n} coup${n > 1 ? 's' : ''} de pouce` : 'Sans aide !'; }
+}
+const suivante = () => { const k = LISTE.indexOf(L); return [...LISTE.slice(k + 1), ...LISTE.slice(0, k)].find(l => !faits[l.i]); };
+function valide(base) { // fin d'un geste : on retient, et on termine si tout est juste
+  const g = JSON.stringify(G); if (base !== g) { pile.push(base); if (pile.length > 300) pile.shift(); }
+  save('c.' + L.i, g === JSON.stringify(JEU.vide(L)) ? null : { g: G, a: aides }); $('bAnnule').disabled = !pile.length; JEU.analyse?.(); sale = true;
+  if (JEU.gagne()) { fini = true; revele = 0; faits[L.i] = 1 + aides; save('faits', faits); save('c.' + L.i, null); ecran(); mesure(); jingle(true); }
+}
+function annule() { if (fini || geste || !pile.length) return; G = JSON.parse(pile.pop()); beep(290, .05, 'sine', .04, 0, 1); valide(JSON.stringify(G)); }
+function mesure() {
+  if (!L) return; W = zone.clientWidth; H = zone.clientHeight; const d = Math.min(3, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); JEU.mesure(W, H); sale = true;
+}
+function frame(now) {
+  const dt = Math.min(60, now - avant); avant = now; requestAnimationFrame(frame); if (!L) return;
+  if (fini && revele < 1) { revele = Math.min(1, revele + dt / 1800); sale = true; }
+  for (const m of [pops, alerte]) for (const [i, v] of m) { v > dt ? m.set(i, v - dt) : m.delete(i); sale = true; }
+  if (sale) { sale = false; cx.clearRect(0, 0, W, H); cx.lineCap = cx.lineJoin = 'round'; JEU.dessine(cx, W, H); }
+}
+const lieu = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => {
+  if (!L || fini || geste) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {}
+  geste = { id: e.pointerId, base: JSON.stringify(G) }; if (JEU.bas(...lieu(e), e.button === 2 ? 3 - mode : mode) === false) geste = null; sale = true;
+});
+cv.addEventListener('pointermove', e => { if (geste?.id !== e.pointerId) return; for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) JEU.bouge(...lieu(p)); sale = true; });
+cv.addEventListener('pointerup', e => { if (geste?.id !== e.pointerId) return; const b = geste.base; JEU.leve(...lieu(e)); geste = null; valide(b); });
+cv.addEventListener('pointercancel', e => { if (geste?.id !== e.pointerId) return; G = JSON.parse(geste.base); geste = null; JEU.analyse?.(); sale = true; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+function choisit(m) { mode = m; for (const k of [1, 2]) { $('m' + k).className = m === k ? 'on' : ''; $('m' + k).setAttribute('aria-pressed', m === k); } }
+if (JEU.modes) { $('mode').hidden = false; for (const k of [1, 2]) { $('m' + k).innerHTML = JEU.modes[k - 1]; $('m' + k).setAttribute('aria-label', JEU.noms[k - 1]); $('m' + k).onclick = () => choisit(k); } $('mode').addEventListener('pointerdown', e => { if (!e.target.closest('button')) choisit(3 - mode); }); }
+$('bAnnule').onclick = annule;
+$('bAide').onclick = () => { if (fini || geste) return; const b = JSON.stringify(G); if (JEU.aide()) { aides++; valide(b); } };
+$('bVide').onclick = () => { if (fini || geste) return; const b = JSON.stringify(G); G = JEU.vide(L); if (b !== JSON.stringify(G)) { valide(b); beep(200, .12, 'sine', .05, 0, .8); } }; // annulable
+$('bRetour').onclick = () => { const i = L.i; galerie(); document.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'center' }); };
+$('bRejoue').onclick = () => ouvre(L, true);
+$('bSuite').onclick = () => { const s = suivante(); s ? ouvre(s) : galerie(); };
+$('bRegles').onclick = () => { $('regles').hidden = false; const c = $('exemple'); c.width = c.height = 510; JEU.vignette(c.getContext('2d'), L, 510); $('bOk').focus(); };
+$('bOk').onclick = () => { $('regles').hidden = true; }; $('regles').onclick = e => { if (e.target === $('regles')) $('regles').hidden = true; };
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+addEventListener('keydown', e => {
+  if (!L) return; if (e.key === 'Escape') { if (!$('regles').hidden) $('regles').hidden = true; else $('bRetour').click(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); annule(); } else if (e.key.toLowerCase() === 'x' && JEU.modes) choisit(3 - mode);
+});
+const son = () => { $('bSound').innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${opt.sound ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>' : '<path d="M17 10l4 4M21 10l-4 4"/>'}</svg>`; $('bSound').setAttribute('aria-pressed', opt.sound); };
+$('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(440, .1); };
+new ResizeObserver(mesure).observe(zone); document.fonts?.ready.then(() => { sale = true; }); son(); galerie(); requestAnimationFrame(frame);
+
+}
+</script></body></html>
