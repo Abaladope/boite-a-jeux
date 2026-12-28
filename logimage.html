@@ -292,7 +292,7 @@ function ouvre(l) {
   l.num ??= NIVEAUX.indexOf(l) + 1; L = l; n = l.t; ({ R, C } = Engine.grille(l.sol, n)); fini = !!faits[l.i]; revele = fini ? 1 : 0;
   const p = fini ? null : load('c.' + l.i, null); G = fini ? [...l.sol] : p?.g.length === n * n ? Array.from(p.g, Number) : Array(n * n).fill(0); aides = p?.a || 0;
   pile = []; pops.clear(); alerte.clear(); z = 1; ox = oy = 0; trait = null; doigts.clear(); choisit(1);
-  $('galerie').hidden = true; $('jeu').hidden = false; ecran(); analyse(); mesure();
+  $('galerie').hidden = true; $('jeu').hidden = false; ecran(); analyse(); if (!fini) croise(); mesure();
 }
 function ecran() {
   $('titre').textContent = fini ? '' : `Image ${L.num}`; $('bas').hidden = fini; $('fin').hidden = !fini;
@@ -315,11 +315,16 @@ function analyse(son) {
   etatR = R.map((c, y) => lit(c, rangee(y))); etatC = C.map((c, x) => lit(c, colonne(x))); sale = true;
   if (son && !fini && (etatR.some((e, y) => e.ok && okR[y] === false && R[y].length) || etatC.some((e, x) => e.ok && okC[x] === false && C[x].length))) { beep(659, .1, 'sine', .035, .05, 1); beep(988, .16, 'sine', .03, .12, 1); }
 }
-const auto = (x, y) => !G[y * n + x] && (etatR[y].ok || etatC[x].ok); // une ligne complète se remplit de croix toute seule, sans les figer
-function retiens() { save('c.' + L.i, G.some(v => v) ? { g: G.join(''), a: aides } : null); $('bAnnule').disabled = !pile.length; }
+function croise(base) { // une ligne qui vient d'être complétée reçoit ses croix : les mêmes que celles du joueur (Louis, 2026-12-28)
+  const avait = (l, c) => base && '' + Engine.indices(l) === '' + c, B = base || [], ids = [];
+  for (let y = 0; y < n; y++) if (etatR[y].ok && !avait(B.slice(y * n, y * n + n), R[y])) for (let x = 0; x < n; x++) ids.push(y * n + x);
+  for (let x = 0; x < n; x++) if (etatC[x].ok && !avait(Array.from({ length: n }, (_, y) => B[y * n + x]), C[x])) for (let y = 0; y < n; y++) ids.push(y * n + x);
+  if (!ids.some(i => !G[i])) return; G = [...G]; for (const i of ids) if (!G[i]) G[i] = 2; analyse();
+}
+function retiens() { save('c.' + L.i, pile.length || G.includes(1) ? { g: G.join(''), a: aides } : null); $('bAnnule').disabled = !pile.length; }
 function valide(avantCoup) { // fin d'un geste
   if (avantCoup && avantCoup.some((v, i) => v !== G[i])) { pile.push(avantCoup); if (pile.length > 300) pile.shift(); }
-  analyse(true); retiens();
+  analyse(true); if (avantCoup) croise(avantCoup); retiens();
   if (etatR.every(e => e.ok) && etatC.every(e => e.ok)) gagne();
 }
 function gagne() {
@@ -330,7 +335,7 @@ function aide() {
   if (!L || fini) return; const sauve = [...G], faux = G.flatMap((v, i) => v && (v === 1) !== !!L.sol[i] ? [i] : []);
   if (faux.length) { for (const i of faux) { alerte.set(i, 900); G[i] = 0; } montre(faux[0]); beep(200, .18, 'triangle', .06, 0, .7); }
   else {
-    const plein = G.map((v, i) => v || (auto(i % n, i / n | 0) ? 2 : 0)); let best = null, note0 = 0; // la ligne où il y a le plus à déduire
+    const plein = G; let best = null, note0 = 0; // la ligne où il y a le plus à déduire
     for (const s of [0, 1]) for (let k = 0; k < n; k++) {
       const ids = Array.from({ length: n }, (_, j) => s ? j * n + k : k * n + j), l = ids.map(i => plein[i]), d = Engine.ligne((s ? C : R)[k], l); if (!d) continue;
       const neuf = ids.filter((i, j) => !l[j] && d[j]), noirs = neuf.filter(i => L.sol[i]), pris = noirs.length ? noirs : neuf, note = noirs.length * 100 + neuf.length; if (note > note0) { note0 = note; best = pris; }
@@ -391,7 +396,7 @@ function dessine() {
     const i = y * n + x, v = G[i], a = alerte.get(i);
     if (a > 0) { cx.fillStyle = `rgba(255,59,48,${Math.min(1, a / 500)})`; cx.fillRect(px, py, u, u); }
     if (v === 1) { const p = pops.get(i) || 0, s = p > 0 ? p > 130 ? 0 : 1 + .25 * Math.sin(p / 130 * Math.PI) - p / 130 * .5 : 1, w = (u - 1.5) * s; if (s > 0) { cx.fillStyle = INK; carre(px + u / 2 - w / 2, py + u / 2 - w / 2, w, u * .14); } }
-    else if (v === 2) croix(px, py, u, .2, '#8d86ab'); else if (auto(x, y)) croix(px, py, u, .13, '#d2cee2');
+    else if (v === 2) croix(px, py, u, .2, '#8d86ab');
   }
   for (const g of [0, 1]) { cx.beginPath(); for (let k = 0; k <= n; k++) if (!(k % 5) === !!g) { const a = x0 + k * u, b = y0 + k * u; cx.moveTo(a, lh); cx.lineTo(a, lh + vh); cx.moveTo(lw, b); cx.lineTo(lw + vw, b); } cx.strokeStyle = g ? INK : '#c4bfd6'; cx.lineWidth = g ? gros : 1; cx.stroke(); }
   cx.restore();
@@ -462,7 +467,7 @@ function annule() { if (fini || trait || !pile.length) return; G = pile.pop(); b
 $('bAnnule').onclick = annule; $('bAide').onclick = aide;
 $('bZoom').onclick = () => { if (z > 1.02) z = 1; else { z = Math.max(1.6, 28 / u0); } borne(); };
 $('bVide').onclick = () => { // annulable
-  if (!fini && G.some(v => v)) { const b = G; G = Array(n * n).fill(0); valide(b); beep(200, .12, 'sine', .05, 0, .8); }
+  if (!fini && G.some(v => v)) { const b = G; G = Array(n * n).fill(0); analyse(); croise(); valide(b); beep(200, .12, 'sine', .05, 0, .8); }
 };
 $('bRetour').onclick = $('bToutes').onclick = () => { const i = L.i; galerie(); document.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'center' }); };
 $('bSuite').onclick = () => { const s = suivante(); s ? ouvre(s) : galerie(); };
