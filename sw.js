@@ -1,5 +1,6 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = '7cd6b1863fd4', FICHIERS = {
+const VERSION = '37a40f080e62', FICHIERS = {
+ "boucle.html": "sha256-hx6pPOhGt8pGJZ8QQrdmzwo/9cBP9L7DDNtT8JwxlkM=",
  "canons.html": "sha256-Nk3hwcFbKeIAXxW/TTrwgjfr31fW8+sx41MmHl4Y0WU=",
  "coloriage-barque.js": "sha256-hU/P524rC6Yzv+1ocgGEFcdQwJ2dtwWl/s/B5loAWcU=",
  "coloriage-cypres.js": "sha256-qj712PWDVWUzVpXpgBe3E5vvunG+9vH+wAIYo5ye85o=",
@@ -14,10 +15,11 @@ const VERSION = '7cd6b1863fd4', FICHIERS = {
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-IhIWJ6yt+FfIxi/e4Q+JjjVq6tLGual3HEF0kmlFXkw=",
+ "index.html": "sha256-O7U5h2r5qr4+gjKly50Jw2si1MRCwkCIRy5oYFEYdBg=",
  "mailles.html": "sha256-RZyPTk0OwgoJYsj4ePV5mCIYgHCczYjQ0S2z/+Kqkzs=",
  "manifest.webmanifest": "sha256-aYIcK1yoEjMUZKCMB2DnM0FRFKm8nXK06Lm6nIOu5V8=",
  "mine.html": "sha256-TtGQYr+7RQgBLnjtjri588kXK8wqz0w0ED3w6eUM9a8=",
+ "navale.html": "sha256-5U/T9vTk6Xn4geCYIukQItGoC5BooRsjzcqsIaUmXl0=",
  "polices.css": "sha256-Hg8U9yyKEPDaDvSbjgwH+wXB5oHQgdZ5E7aOX60Qn38=",
  "polices/baloo2-latin-ext.woff2": "sha256-39Uu4uZ/9ZfJpHI41Zrc7isn2K35JF4tU6Rt1z25nd4=",
  "polices/baloo2-latin.woff2": "sha256-JvtGENS8l20lhMoV5mwRRl28HyZ6ENymaPyzCA3+WcE=",
@@ -25,6 +27,7 @@ const VERSION = '7cd6b1863fd4', FICHIERS = {
  "polices/fredoka-latin.woff2": "sha256-mdbHjgQ3ENT4PtkHFneXmLewTraQ9z4K0OjzLR8OmMI=",
  "polices/lilitaone-latin-ext.woff2": "sha256-9AkD5GsEs/H0I/0UFuicF/3a9Mda/Gy0svg8Wkh6bbE=",
  "polices/lilitaone-latin.woff2": "sha256-0lddT6NjJYCq/LzfaXiztX4US5DPW9nCyYGU8ouGlwQ=",
+ "relie.html": "sha256-12uaDWJTGocF/uuEdhz2kYo2F2WfbVyoxqThAjzt3Ro=",
  "snake.html": "sha256-YO6Hd+VcqilKCBczCDqzZX8or16P7OPMLkL8EqhYwOw=",
  "tetris.html": "sha256-X3p+56aBT/U/9rqnenRpXDbgWTaclewkGzcs/ZJsPlg=",
  "three.min.js": "sha256-exxddbKNneFQQuKzdPg1ZtjHFGaXr4/etFWLD7UopYU=",
