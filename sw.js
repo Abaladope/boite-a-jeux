@@ -1,5 +1,5 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = '089173957362', FICHIERS = {
+const VERSION = '7cd6b1863fd4', FICHIERS = {
  "canons.html": "sha256-Nk3hwcFbKeIAXxW/TTrwgjfr31fW8+sx41MmHl4Y0WU=",
  "coloriage-barque.js": "sha256-hU/P524rC6Yzv+1ocgGEFcdQwJ2dtwWl/s/B5loAWcU=",
  "coloriage-cypres.js": "sha256-qj712PWDVWUzVpXpgBe3E5vvunG+9vH+wAIYo5ye85o=",
@@ -9,12 +9,12 @@ const VERSION = '089173957362', FICHIERS = {
  "coloriage-vague.js": "sha256-rKi1Pxdt7Gk8xpP9pYY33bRdov5slsWdUNVaY+E2Y94=",
  "coloriage.html": "sha256-tuc+C86loMALkB0Afv82h0tyv4HjMDrX7OoxwAoRZEI=",
  "entrepot.html": "sha256-edvfyKsz658YkhaN4l+eSNfQhgDNyBCVhlxClVHGfEI=",
- "ferme.html": "sha256-SrjsrGMPowEGA8BjZeEgRwYSOx8pP+25Mt5/kKsGFN8=",
+ "ferme.html": "sha256-TOUw9FRWcnug/ZKr2eYP4hZHmD+8fvO9kdb03BErfKE=",
  "fourmis.html": "sha256-mxyNlqQogktTffXHBqJ0/Ww9/qP6Lru5BN96mDlyE4w=",
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-bEN0sDM39ARwV+ych7Jd4squGb7WBELld1C9lDUSfuw=",
+ "index.html": "sha256-IhIWJ6yt+FfIxi/e4Q+JjjVq6tLGual3HEF0kmlFXkw=",
  "mailles.html": "sha256-RZyPTk0OwgoJYsj4ePV5mCIYgHCczYjQ0S2z/+Kqkzs=",
  "manifest.webmanifest": "sha256-aYIcK1yoEjMUZKCMB2DnM0FRFKm8nXK06Lm6nIOu5V8=",
  "mine.html": "sha256-TtGQYr+7RQgBLnjtjri588kXK8wqz0w0ED3w6eUM9a8=",

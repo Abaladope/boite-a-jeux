@@ -62,7 +62,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 #vente{position:sticky;bottom:-16px;margin:0 -14px -16px;padding:10px 14px 12px;background:#ffe08a;border-top:3px solid var(--ink);border-radius:0 0 24px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #vente strong{flex:1 1 90px;font-size:18px}
 .act{min-height:46px;padding:0 14px;border-radius:16px;background:var(--vert);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;font:400 18px/1 "Lilita One",Fredoka,sans-serif}
-.act.non{background:#ddd2c4;box-shadow:none;cursor:default}.act.doux{background:#fff}
+.mach .fini{width:100%;margin-bottom:8px;flex-wrap:wrap}.mach .fini[hidden]{display:none}.fini img{width:34px;height:34px}.fini span{margin-left:6px}.act.non{background:#ddd2c4;box-shadow:none;cursor:default}.act.doux{background:#fff}
 .mach{border-radius:22px;background:#e9dcff;padding:10px}.mach>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.mach h3{margin:0;font:400 20px/1 "Lilita One",Fredoka,sans-serif;flex:1 0 118px}.mach h3+div{display:flex;gap:4px;margin-left:auto}.mach>div>img{width:46px;height:46px;margin:-8px 0 -4px}
 .file{width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--vert) var(--p,0%),#fff 0);border:2px solid var(--ink);display:grid;place-items:center;flex:none}.file img{width:28px;height:28px}.file.v{background:#ffffff80;border-style:dashed}
 .rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:7px}
@@ -173,7 +173,7 @@ const Engine = (() => {
   const graine = k => k === 'ble' ? 0 : CULTURES[k] ? Math.round(VALEUR[k] * .8) : VALEUR[k] * 9; // le blé est gratuit : on n'est jamais coincé
   const CLIENTS = ['renard', 'ours', 'lapin', 'grenouille', 'chat', 'panda', 'souris', 'hibou'];
 
-  const neuf = () => ({ v: 1, or: 0, gagne: 0, servis: 0, etapes: {}, champs: Array(6).fill(null), arbres: [], parcelles: [], bateaux: [], repos: {}, total: {}, paliers: {}, enclos: {}, machines: {}, stock: {}, clients: [null, null, null], vus: { ble: 1 }, missions: {}, missionsFaites: 0, n: 0, tuto: 0 });
+  const neuf = () => ({ v: 1, or: 0, gagne: 0, servis: 0, etapes: {}, champs: Array(6).fill(null), arbres: [], parcelles: [], bateaux: [], repos: {}, total: {}, paliers: {}, enclos: {}, machines: {}, finis: {}, stock: {}, clients: [null, null, null], vus: { ble: 1 }, missions: {}, missionsFaites: 0, n: 0, tuto: 0 });
   const bonus = (S, cle, base, op) => ETAPES.reduce((v, e) => S.etapes[e.id] && e[cle] ? op(v, e[cle]) : v, base);
   const pousse = S => bonus(S, 'pousse', 1, (a, b) => a * b), atelier = S => bonus(S, 'atelier', 1, (a, b) => a * b), file = S => bonus(S, 'file', 3, (a, b) => a + b);
   const graines = S => ['ble', ...ETAPES.filter(e => e.graine && S.etapes[e.id]).map(e => e.graine)];
@@ -224,6 +224,10 @@ const Engine = (() => {
   function lance(S, k, now) {
     const r = RECETTES[k], q = S.machines[r.m]; if (!q || q.length >= file(S) || !possible(S, k) || !assez(S, r.i)) return null;
     prend(S, r.i); const d = r.t * atelier(S) * 1000; q.push({ k, d, fin: Math.max(now, q.length ? q[q.length - 1].fin : 0) + d }); return q[q.length - 1];
+  }
+  const pretsA = (S, m) => Object.values(S.finis[m] || {}).reduce((s, n) => s + n, 0);
+  function ramasseA(S, m) { // ce qui est fini attend devant l'atelier, un appui l'envoie dans la grange
+    if (!pretsA(S, m)) return null; const l = Object.entries(S.finis[m]).map(([k, n]) => ({ k, n })); delete S.finis[m]; for (const x of l) produit(S, x.k, x.n); return l;
   }
   function annule(S, m, i, now) { // seulement ce qui attend encore : les ingrédients reviennent
     const q = S.machines[m], c = q[i]; if (!i || !c || c.fin - c.d <= now) return null;
@@ -302,7 +306,7 @@ const Engine = (() => {
   const recompenses = S => ['clients', 'missions', ...ITEMS].filter(k => total(S, k)).map(k => { const j = S.paliers[k] || 0, but = palier(k, j); return but && { k, n: total(S, k), but, prix: valeurPalier(k, j) }; }).filter(Boolean).sort((a, b) => b.n / b.but - a.n / a.but);
   function tick(S, now, rnd) { // renvoie ce qui vient de changer tout seul
     const ev = [];
-    for (const m in S.machines) { const q = S.machines[m]; while (q.length && q[0].fin <= now) { const c = q.shift(); produit(S, c.k, 1); ev.push({ type: 'fabrique', m, k: c.k }); } }
+    for (const m in S.machines) { const q = S.machines[m]; while (q.length && q[0].fin <= now) { const c = q.shift(), f = S.finis[m] ||= {}; f[c.k] = (f[c.k] || 0) + 1; ev.push({ type: 'fabrique', m, k: c.k }); } }
     S.clients.forEach((c, i) => { if (!c || (!c.veut && c.attend <= now)) { S.clients[i] = commande(S, i, rnd); ev.push({ type: 'client', i }); } });
     for (const k of ['clients', 'missions', ...Object.keys(S.total)]) { const j = S.paliers[k] || 0, but = palier(k, j); if (but && total(S, k) >= but) { const prix = valeurPalier(k, j); S.paliers[k] = j + 1; S.or += prix; S.gagne += prix; ev.push({ type: 'recompense', k, but, prix }); } }
     if ((!S.promo || S.promo.fin <= now) && promo(S, now, rnd)) ev.push({ type: 'promo' });
@@ -310,6 +314,7 @@ const Engine = (() => {
     return ev;
   }
   function reprend(S, now) {
+    S.finis ||= {};
     if (S.machines.confiture) { S.machines.confiturerie = S.machines.confiture; delete S.machines.confiture; } // ancien nom dans les parties enregistrées // horloge de l'appareil reculée : rien ne doit rester bloqué
     const du = (cle, n) => ETAPES.reduce((v, e) => v + (S.etapes[e.id] && e[cle] || 0), n); // une partie d'avant reçoit les champs ajoutés depuis
     while (S.champs.length < du('champs', 6)) S.champs.push(null); while (S.arbres.length < du('places', 0)) S.arbres.push(null); while (S.parcelles.length < du('parcelles', 0)) S.parcelles.push(null);
@@ -321,7 +326,7 @@ const Engine = (() => {
     for (const c of S.clients) if (c?.attend > now + 5000) c.attend = now;
     return S;
   }
-  return { achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
+  return { pretsA, ramasseA, achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
 })();
 
 </script>
@@ -805,9 +810,13 @@ function agit(u, sorte) { // semer ou récolter une case ; le même geste contin
 }
 function choisit(u) { // appui simple
   if (!u) return ferme(); if (u.type === 'bulle') return u.f();
-  if (u.type === 'grange') return ouvre('grange'); if (u.type === 'atelier') return ouvre('atelier', u.m); if (u.type === 'plus') return ouvre('plus'); if (u.type === 'client') return sert(u.i);
+  if (u.type === 'grange') return ouvre('grange'); if (u.type === 'atelier') return usine(u.m); if (u.type === 'plus') return ouvre('plus'); if (u.type === 'client') return sert(u.i);
   if (u.type === 'enclos') return soigne(u.e);
   if (u.type === 'missions' || u.type === 'marche') return ouvre(u.type); if (u.type === 'port') return port(); const c = S[u.type + 's'][u.i]; if (c?.fin) return infos(u, c); secoue($('graines')); son.non();
+}
+function usine(m, d) { // un appui ramasse ce qui est fini, sinon le tableau s'ouvre pour lancer autre chose
+  const r = E.ramasseA(S, m); if (!r) return ouvre('atelier', m); const a = ateliers[m], [x, y] = d || ecran(a.p.clone().setY(3)); a.coup = tps; son.recolte();
+  r.forEach((g, i) => gain(g, [x + (i - (r.length - 1) / 2) * 48, y])); if (!d) { pouf(a.p.clone().setY(3.4), 0xfff0a0, 7); fermierVa(a.p.clone().setZ(a.p.z + 1.6)); } sauve(); montre();
 }
 function soigne(e) {
   const t = maintenant(), q = enclos[e], c = q.p.clone().setY(1.3); let r = E.ramasse(S, e, t); fermierVa(q.p.clone().setZ(q.p.z + ENCLOS[e][3] / 2 + .8));
@@ -900,12 +909,12 @@ function remplit() {
       sigP = sig; mot($('titre'), 'Les ateliers'); C.replaceChildren(); const M = [];
       if (!ms.length) { const e = el(`<button class="act" style="min-height:90px"><img src="${ICO.moulin}" alt="" style="width:72px">Construis d'abord le moulin</button>`); e.onclick = () => ouvre('plus'); C.append(e); }
       for (const m of ms) {
-        const b = el(`<div class="mach" data-m="${m}"><div><img src="${ICO[m]}" alt=""><h3>${E.MACHINES[m]}</h3><div>${'<button class="file"></button>'.repeat(E.file(S))}</div></div><div class="rec"></div></div>`), fs = [...b.querySelectorAll('.file')], rs = [];
+        const b = el(`<div class="mach" data-m="${m}"><div><img src="${ICO[m]}" alt=""><h3>${E.MACHINES[m]}</h3><div>${'<button class="file"></button>'.repeat(E.file(S))}</div></div><button class="act fini" hidden></button><div class="rec"></div></div>`), fs = [...b.querySelectorAll('.file')], rs = [];
         fs.forEach((f, i) => f.onclick = () => { if (E.annule(S, m, i, maintenant())) { son.non(); sauve(); montre(); } });
         for (const k of E.recettes(S, m)) { const r = E.RECETTES[k], x = el(`<button><img src="${ICO[k]}" alt=""><strong>${r.nom}</strong><span class="l">${Object.keys(r.i).map(i => `<span><img src="${ICO[i]}" alt="${E.NOMS[i]}"><i></i></span>`).join('')}</span></button>`); x.onclick = () => { if (E.lance(S, k, maintenant())) { son.lance(); rebond(x); ateliers[m].coup = tps; sauve(); montre(); } else { son.non(); secoue(S.machines[m].length >= E.file(S) ? fs[0].parentNode : x.querySelector('.l')); } }; b.lastChild.append(x); rs.push([k, x]); }
-        C.append(b); M.push([m, fs, rs]);
+        const pr = b.querySelector('.fini'); pr.onclick = () => { const z = pr.getBoundingClientRect(); usine(m, [z.left + z.width / 2, z.top + 10]); }; C.append(b); M.push([m, fs, rs, pr]);
       }
-      maj = () => { const w = voulu(), t = maintenant(); for (const [m, fs, rs] of M) { const Q = S.machines[m]; fs.forEach((f, i) => { const c = Q[i], id = c ? c.k : ''; if (f.k !== id) { f.k = id; f.innerHTML = id ? `<img src="${ICO[id]}" alt="">` : ''; f.setAttribute('aria-label', id ? E.NOMS[id] + (i ? ', annuler' : '') : 'Place libre'); classe(f, 'v', !id); } f.style.setProperty('--p', c ? borne(100 - (c.fin - t) / c.d * 100, 0, 100) + '%' : '0%'); }); for (const [k, x] of rs) { const r = E.RECETTES[k].i; classe(x, 'peut', E.assez(S, r) && Q.length < E.file(S)); classe(x, 'voulu', w.has(k)); Object.entries(r).forEach(([i, n], j) => { const s = x.lastChild.children[j]; mot(s.lastChild, E.a(S, i) + '/' + n); classe(s, 'ok', E.a(S, i) >= n); }); } } };
+      maj = () => { const w = voulu(), t = maintenant(); for (const [m, fs, rs, pr] of M) { const Q = S.machines[m], F = Object.entries(S.finis[m] || {}), j = F.join(); if (pr.k !== j) { pr.k = j; pr.hidden = !j; pr.innerHTML = F.map(([k, n]) => `<img src="${ICO[k]}" alt="${E.NOMS[k]}">${n}`).join(' ') + '<span>Ramasser</span>'; } fs.forEach((f, i) => { const c = Q[i], id = c ? c.k : ''; if (f.k !== id) { f.k = id; f.innerHTML = id ? `<img src="${ICO[id]}" alt="">` : ''; f.setAttribute('aria-label', id ? E.NOMS[id] + (i ? ', annuler' : '') : 'Place libre'); classe(f, 'v', !id); } f.style.setProperty('--p', c ? borne(100 - (c.fin - t) / c.d * 100, 0, 100) + '%' : '0%'); }); for (const [k, x] of rs) { const r = E.RECETTES[k].i; classe(x, 'peut', E.assez(S, r) && Q.length < E.file(S)); classe(x, 'voulu', w.has(k)); Object.entries(r).forEach(([i, n], j) => { const s = x.lastChild.children[j]; mot(s.lastChild, E.a(S, i) + '/' + n); classe(s, 'ok', E.a(S, i) >= n); }); } } };
     }
   } else if (q === 'marche') {
     const l = E.rayon(S), sig = 'h' + l + S.promo?.k + S.promo?.fin + lot;
@@ -974,7 +983,7 @@ function banniere() {
 }
 let lot = 1, promoVue = 0;
 const missionPrete = () => Object.values(S.missions).some(c => c.veut && Object.keys(c.veut).some(k => (c.fait[k] || 0) < c.veut[k] && E.a(S, k) >= c.veut[k] - (c.fait[k] || 0)));
-function montre() { classe($('bMarche'), 'neuf', S.promo?.n && S.promo.fin !== promoVue && panneau?.[0] !== 'marche'); classe($('bMissions'), 'neuf', missionPrete() && panneau?.[0] !== 'missions'); graines(); clients(); remplit(); classe($('bPlus'), 'neuf', E.offre(S).some(e => S.or >= e.prix) && panneau?.[0] !== 'plus'); }
+function montre() { classe($('bMarche'), 'neuf', S.promo?.n && S.promo.fin !== promoVue && panneau?.[0] !== 'marche'); classe($('bAtelier'), 'neuf', Object.keys(S.finis).length && panneau?.[0] !== 'atelier'); classe($('bMissions'), 'neuf', missionPrete() && panneau?.[0] !== 'missions'); graines(); clients(); remplit(); classe($('bPlus'), 'neuf', E.offre(S).some(e => S.or >= e.prix) && panneau?.[0] !== 'plus'); }
 $('bSon').onclick = () => { opt.son = !opt.son; ecris('son', opt.son); iconeSon(); son.clic(); }; const iconeSon = () => { $('bSon').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/>${opt.son ? '<path d="M16.500 9a4 4 0 0 1 0 6M19 6.500a8 8 0 0 1 0 11"/>' : '<path d="m17 9.500 5 5M22 9.500l-5 5"/>'}</svg>`; $('bSon').setAttribute('aria-pressed', opt.son); }; iconeSon();
 $('bHome').onclick = () => { range(); if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
 addEventListener('pagehide', range); document.addEventListener('visibilitychange', () => { if (document.hidden) { range(); ac?.suspend?.(); } });
@@ -1008,7 +1017,7 @@ function anime(dt) {
       if (tps > b.att) { b.att = tps + 2 + Math.random() * 6; b.but.set(x + (Math.random() - .5) * (w - 2.2), 0, z + (Math.random() - .5) * (d - 1.9)); } const f = S.enclos[e][i], m = f ? avance(b.o, b.but.x, b.but.z, .8, dt) : (versNous(b.o, dt, LACET + (i - 1) * .3), false); b.o.userData.e = s; sautille(b.o, m, tps + b.f, 9, .09); const ec = { poule: .8, vache: 1.7, mouton: 1.5, cochon: 1.5 }[e]; for (const v of q.l) if (v !== b) { const dx = b.o.position.x - v.o.position.x, dz = b.o.position.z - v.o.position.z, D = Math.hypot(dx, dz) || .01; if (D < ec) { b.o.position.x = borne(b.o.position.x + (dx || .01) / D * dt, x - w / 2 + 1.1, x + w / 2 - 1.1); b.o.position.z = borne(b.o.position.z + dz / D * dt, z - d / 2 + .9, z + d / 2 - .9); } } if (q.saut && tps - q.saut < .55) b.o.position.y = Math.abs(Math.sin((tps - q.saut) * PI / .275)) * .4; if (f && f <= t && !m) b.o.position.y += Math.abs(Math.sin(tps * 4 + i)) * .12; });
     const man = Object.keys(A.mange)[0], P = V(x, e === 'vache' ? 2.1 : 1.7, z - .3); if (pr) bulle('e' + e, P, A.donne, '#fff', () => soigne(e), 2.3); else if (fa) bulle('e' + e, P, man, E.a(S, man) >= A.mange[man] ? '#c9f59c' : '#ffc9c9', () => soigne(e), 2.1); else bulle('e' + e);
   }
-  for (const m in ateliers) { const a = ateliers[m], q = S.machines[m], on = q.length > 0, s = ressort((tps - a.ne) * 1.3), c = a.coup && tps - a.coup < .4 ? Math.sin((tps - a.coup) * PI / .4) * .1 : 0, b = on ? Math.sin(tps * 7) * .014 : 0; a.o.scale.set(s * (1 - b + c * .6), s * (1 + b - c), s * (1 - b + c * .6)); if (a.ailes) a.ailes.rotation.z += dt * (on ? 2.6 : .4); if (on && tps > (a.fu || 0)) { a.fu = tps + .55; fumee(a.p.clone().add(m === 'four' ? V(.9, 4, -1) : V(.2, m === 'filature' ? 3 : 4.2, 0))); } bulle('a' + m, a.p.clone().setY(4), on ? q[0].k : null, '#e9dcff', () => ouvre('atelier', m), 1.7); }
+  for (const m in ateliers) { const a = ateliers[m], q = S.machines[m], on = q.length > 0, s = ressort((tps - a.ne) * 1.3), c = a.coup && tps - a.coup < .4 ? Math.sin((tps - a.coup) * PI / .4) * .1 : 0, b = on ? Math.sin(tps * 7) * .014 : 0; a.o.scale.set(s * (1 - b + c * .6), s * (1 + b - c), s * (1 - b + c * .6)); if (a.ailes) a.ailes.rotation.z += dt * (on ? 2.6 : .4); if (on && tps > (a.fu || 0)) { a.fu = tps + .55; fumee(a.p.clone().add(m === 'four' ? V(.9, 4, -1) : V(.2, m === 'filature' ? 3 : 4.2, 0))); } const pr = Object.keys(S.finis[m] || {})[0]; bulle('a' + m, a.p.clone().setY(4), pr || (on ? q[0].k : null), pr ? '#fff' : '#e9dcff', () => usine(m), pr ? 2.3 : 1.7); }
   S.clients.forEach((c, i) => { // les clients arrivent par la route et repartent servis
     let g = gens[i]; if (g && (!c?.veut || g.id !== c.id)) { gens.partants.push(g); g = gens[i] = null; } const p = ouClient(i);
     if (c?.veut && !g) { g = gens[i] = { id: c.id, o: pose(geoG[c.qui] ||= mod(CLIENT[c.qui]).geo(), premierTour ? p.x : 17, 13.9) }; g.o.scale.setScalar(1); }
@@ -1056,7 +1065,7 @@ function image(ms) {
 }
 function pas(dt) {
   tps += dt; const k = 1 - Math.exp(-dt * 7); vue.x += (but.x - vue.x) * k; vue.z += (but.z - vue.z) * k; vue.d += (but.d - vue.d) * k; place(); lumiere(tps);
-  const ev = E.tick(S, maintenant()); banniere(); if (ev.length) { sauve(); for (const e of ev) if (e.type === 'recompense') file.push(e); ev.filter(e => e.type === 'fabrique').slice(0, 3).forEach((e, i) => { if (!premierTour) { son.fini(); vole(e.k, ateliers[e.m].p.clone().setY(3), $('bGrange'), i); } }); }
+  const ev = E.tick(S, maintenant()); banniere(); if (ev.length) { sauve(); for (const e of ev) if (e.type === 'recompense') file.push(e); ev.filter(e => e.type === 'fabrique').slice(0, 3).forEach(() => { if (!premierTour) son.fini(); }); }
   anime(dt); premierTour = false;
   if ((dUI += dt) > .2 || ev.length) { dUI = 0; montre(); mainGuide(); if (aSauver && Math.random() < .2) range(); }
   if (orVu !== S.or) { const d = S.or - orVu; orVu = Math.abs(d) < 2 ? S.or : orVu + Math.sign(d) * Math.ceil(Math.abs(d) * .18); mot($('nOr'), nb(orVu)); }
