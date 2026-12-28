@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Binero</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{--fond:#0b6c84;--ombre:#064656;--accent:#0d86a3}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{--ink:#17111c;--creme:#fff8ec;--or:#ffc41f;margin:0;background:var(--fond);color:var(--creme);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;color-scheme:light}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+h1{flex:1;margin:0;font-size:20px;line-height:1.05;font-weight:800;white-space:nowrap}h1 small{display:block;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+main{height:100%;display:flex;flex-direction:column}
+/* liste des grilles */
+#series{flex:none;display:flex;gap:6px;width:100%;max-width:620px;margin:auto;padding:4px 12px 14px}
+#series button{flex:1;padding:8px 2px 7px;border-radius:14px;background:var(--ombre);font-size:15px;line-height:1.1;font-weight:700;white-space:nowrap}
+#series small{display:block;font-size:13px;font-weight:700}
+#series .on{background:var(--creme);color:var(--ink)}
+#defile{flex:1;overflow-y:auto;overscroll-behavior:contain}
+#numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px;max-width:620px;margin:auto;padding:4px 12px 32px}
+#numeros button{height:58px;border-radius:15px;background:var(--creme);color:var(--ink);font-size:21px;line-height:1;font-weight:800;box-shadow:0 4px 0 var(--ombre)}
+#numeros small{display:block;font-size:13px;margin-top:3px;font-weight:700}
+#numeros .fait{background:var(--ombre);color:var(--creme);box-shadow:none}
+#numeros .cours{background:var(--or)}
+/* partie */
+#table{flex:1;min-height:0;display:flex;flex-direction:column}
+#zone{flex:1;min-height:0;display:grid;place-items:center;margin:4px 8px;touch-action:none}
+#plateau{position:relative;display:grid;background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--ink);border-radius:3px;touch-action:none;flex:none}
+#plateau>div{position:relative;display:grid;place-items:center;font-weight:700;line-height:1;overflow:hidden}
+.clavier #plateau>.sel::after{content:"";position:absolute;inset:1px;border:3px solid var(--ink);border-radius:4px}
+#plateau>.saute>*{animation:saute .22s}@keyframes saute{0%{transform:scale(.55)}70%{transform:scale(1.12)}}
+#plateau>.aide{animation:aide 1s}@keyframes aide{0%,50%{box-shadow:inset 0 0 0 99px var(--or)}}
+#plateau>.rate{animation:rate 1.1s}@keyframes rate{0%,25%,50%,75%{box-shadow:inset 0 0 0 99px #ff3b30}12%,37%,62%,100%{box-shadow:inset 0 0 0 99px #ff3b3000}}
+#plateau.gagne>div{animation:vague .5s calc(var(--d)*45ms) both}@keyframes vague{40%{transform:translateY(-22%) scale(1.06);z-index:1}}
+#bas{flex:none;width:100%;max-width:520px;margin:0 auto;padding:10px 12px 14px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#outils{display:flex;gap:8px}
+#outils button{flex:1;height:58px;border-radius:15px;background:var(--ombre);font-size:14px;line-height:1.1;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+#outils button:active{background:var(--ink)}#outils button:disabled{opacity:.45}
+#outils [aria-pressed=true]{background:var(--or);color:var(--ink)}
+#fin{text-align:center}#fin p{margin:0 0 12px;font-size:25px;line-height:1.1;font-weight:800}#fin small{display:block;font-size:17px;font-weight:700;margin-top:4px}
+#fin div{display:flex;gap:10px;justify-content:center}
+.big{min-height:54px;padding:0 26px;border-radius:16px;background:var(--or);color:var(--ink);font-weight:800;font-size:20px;box-shadow:0 4px 0 #0006}.big.b{background:var(--creme)}
+.big:active,header button:active,#numeros button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+@media(max-width:560px){header button span{display:none}}
+@media(min-width:700px) and (orientation:landscape){#table{flex-direction:row;max-width:1150px;width:100%;margin:auto}#bas{width:340px;margin:0;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){#plateau>div,#plateau>div>*{animation-duration:.01s!important;animation-delay:0s!important}}
+@media(max-height:620px){#outils button{height:48px}#bas{min-height:0;gap:8px;padding:6px 12px 10px}}
+.binero>div{box-shadow:inset -1px -1px 0 #c9c3d2;font-size:calc(var(--u)*.62)}
+.binero b{display:grid;place-items:center;width:calc(var(--u) - 5px);height:calc(var(--u) - 5px);border-radius:22%;font-weight:800;margin:0 1px 1px 0;line-height:1;padding-top:.08em}
+.binero .v0{background:#cfe3ff;color:#0b4fd1}.binero .v1{background:#ffe69a;color:#8a4b00}
+.binero .don .v0{background:#1f6bff;color:#fff}.binero .don .v1{background:#ffb700;color:#3a2000}
+.binero>.faux{background:#ff3b30}
+
+</style></head><body>
+<main id="liste">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Binero</h1><button class="bSon" aria-label="Son"></button></header>
+<div id="defile"><div id="series"></div><div id="numeros"></div></div>
+</main>
+<main id="jeu" hidden>
+<header><button id="bListe" aria-label="Choisir une grille"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Grilles</span></button><h1><span id="titre"></span><small id="temps"></small></h1><button class="bSon" aria-label="Son"></button></header>
+<div id="table"><div id="zone"><div id="plateau"></div></div>
+<div id="bas"><div id="commandes"></div><div id="outils"></div><div id="fin" hidden></div></div></div>
+</main>
+<script>
+{
+const ID = 'binero', SERIES = [{"nom":"6 × 6","n":6,"l":["0babbaba1aba0bab0b0a1babbba0baba1aa1","a1abbabab0babaaba1a11aa1bba0baaa1bab","b00bb0abbaabbbaba0aa1a1b1aba1aab0bab","baababaab0bba11aba11abaa1ab0a1ababba","abbab0b00b1aa1a1abbabaabbbaabaaa11ab","aabbab0b0bbabababa01ab0bbab00bbb00ba","a1a11abb00bababaaba1ababbab0b00abbab","b0aba100bbabab1ababaa11aabbaabbb0a1a","aa1baba11ababba0baba0babaababbbbab00","b1ab0a1abaa1a1a1baaabba1bab0baab0ab1","bbaabab00b0b0a1b010bb0babbab00aababb","a1a1babb00ba1abaa1abab0bb0bab0aabbab","b0bab0ba11aa0ba1ab01bababaabababaabb","aabb0b1ab0abbb00baa1abab1aba1aababba","aba1abbbaab0b0b0b0aa11abbbab0aaababb","a1baabbaa1ba0babbaba1aa1a11ababaaba1","1aa1a1aba1a1abbababa1ba0abaabbb0baba","babaa1abaab1bba1aa1a1abaaa11ab0babba","a1b0babab0a1a1abbaba0bb0a1baabba0bab","a0bab10bbababaaba100bb0bbbaababbabaa","ab00bbabbab01a0bab1ababaab0babbabbaa","b1aab0baa11a0bbaababaab11ab1aaaab1ab","0bbaaba1aa11babbaaabab1a1ab0abbaab1a","0bbaba0a11abbaaba1bbaabaabbaabbaa11a","bb0a1aa0bab1b1abaa0ab1ab0bbababa0ba1","ab0a11b0ababbab0b0abba0ba1a1bababb0a","ababa11baabaa0bb0bbabba00b0a1bba1a1a","bbab00baba0baabab101abbaba0bababbaba","11aabaabbab0b00babaab0bb1bab0aaabbab","bab00b11abaaa1abbaaababbbabb0aabaab1"]},{"nom":"8 × 8","n":8,"l":["ba1abbaa0bab00bb1a11aa1aabbabbaaba0b0abb0bbaa11aa1aabba1b00bbaab","aab1ab0b00bab1a1bbaababa00bbabbabba0baa1abba1aabb00babb0b1a1aab0","aab1ababbabaab1ab1aabaaba1a11aab0abbabb0bb0a1a1aab0babab1aba1a1a","aba11abaa1aaba11bab1abaab0abba0bab1a0bba1aba1aa1b00babbaabbaab0b","bbab0abab0babaababab0bab1a1aab1aabb0b0b0ababbaabb00ba1baaabab1ab","aabbabab1baa1aa1b0bab01aa0bbab1a0babababb1a0baba0aba11abbb0baaba","a10b0bbaaba1bab01ababaabaa1babb0bba0ba0b0ba1ba0bbabaa1bababa0ba1","0bbab1aabaabba0b0bab00bb0bb00bbaba1abbaabaaba0bbab0ab1abbab1aaba","a0b1ab0bb0ba1b001babaabaa1a0babbbab1ab0ab0abaabbab1ababa0baabb0b","a1babb00a1a1babababa0b0bba0b0bbaab0aba1bbab1abaaa1abaab1bab0baab","b0baabbaabaababbaa11ab0b11aabababab1a1aaaba11aa100babab1bbababaa","babba0b011aa1aab0bba1ba0baabaabbabababab10b0bab00abba1baab00bb0b","a1baabb0bababababaa1baa1aba1a1abbaba0b1aba0bbabaa1baabab0b0bbaab","11ab01aaa10ba1babababa0bbabb0abaabaabba1aa1baa1bbbaa1a1aaababbab","b0ab0babb0b0a1abab1abab00bab0bb0bababaab0ab0babbbbab0b0aababba1a","1a1abbaab01aaba10bab00bbb0abbabaabbabbaaa10b0babba0b0abbabbababa","1abaab1aab1abbaa0ba11aabbabba0baabaabba1a1ababbab0b0b00bbaab00bb","0bbabbaa0b0ba11abaa1baabbababbaaababaa111aba0bababbaba1a1aabaa11","aabab0bb0baabbabbba1a0b0aa11ab1abbaab0abb0babbaaababa0b1b0b1aba0","b0abb0baa0b1ab0b0bbaabbabaab1a0b0bb0bababab0ab0b0babab0b1baababa","abba0b1aab1a0babb0abbaab00b1abbabbaababaabbab00bbaababa1b0a1baba","b0baab1aa0bab01b0b0bb0abbabbabaaabaabab1bababbaa0b0b0babbba1aa1a","10baababbbaabaaba0bba11aba0bab1aabbab0aba10bab1ababab01aababb0ab","0a1b00bbba1baa1aaba0bbabbab0bbaab1abaabaabaabab1a0bab1a1bbab0baa","ababa1baabbaaba1b0ab1abab0ababb0ab1ab0ab0bb01ab0baabababba1a1a0b","baa1aa1bbb0abba00abb0b0b0bbab0babbaa1aa1aabbabbabababb00aba1aabb","1a1ababa1baba1aaabbaababbaa11aba0abb00bbb1aabbaaaba0bab1aabbab0b","babbab0aabbaba1aaba1baabbaab0b1a0ababb0bb1aababa0b0b00bb1abaaba1","bbaabab0aabababb11a1a1aaa1abab0bba1ababaabaabb01aabb01ab1a11aaba","00bab0bbab1a0babbbabaab0a0bab1ab1bababaa0ba1aab1bababbaab0abb0ba"]},{"nom":"10 × 10","n":10,"l":["a1bababba0aba11aababb00ba1aa1bbaba1ab0b0a1a1ba1baa0bba0ba0bbbaa1a1abb0baabbabbaa0bb0abb00bba1aaba0b1","a1aba1ba1aba1aba0babbba0bb0b00aa1baababbb10abaababa1ba0bab1abaa1ba1a1aaabb0babababbabab0a11aa1a1b0ba","11abaabaa1aabbab0a11abb0baab1abb0b0abba00abaa11abbabbab1aabab0abba1b0ab0b00bba0baba0b1a1ba1aabbaab0b","ba1ababababa11aabaa1abaab1ab0baab1a1baba1ba1ba0baab0baaba1ab0babaa1ab1a11abbab0abaaba0babbabaabb0bba","0abba0bb0b1abaabaab1bb00baa11a0abbabbaabab0bb00bbab0baabbab0aba11abaaba1ababa1bababa11ab0a1b00babaa1","0abba1ba0b0b0babbababbaa1aa1a1a0ba11aabbb00babbabaabbabab1aaba0bb00baba1baabaa11bb0ba0bb00bababa0bba","1abbaaba0bb1ababab00ab1a1a1ab0bab0bab0ab0bab0b0bbabaaba0babbaa1a1ba1ab11ab1a0baaaab0abbabbabaa11a1ba","b0babaabbaa0bb00b1ababaabbaabbba0b1a11aaaabbaba1ba11aa1abaaba1a1a11aba1abab1abaabb0b0aba0ba1baaba0bb","b00bbaabba0bbababaab00bbabab1abbaa1baa1abbaa1abaabaabba0bbab1aa1abab1a1b0abab0baaabba1b00ba1baa1ab0b","a0ba11aa1bbbaabaab10babbaabbaaa1baabaab1bb0abab00bbabb0babaaab0ba11abaaabababab1b00babab0baba1babb0a","bb0babaabababaabaabbabaaba1b0baba11a1abab0bb0baab0a0babbab0bababa0bb0b11aa10bababab0bbab00aa1baa11ab","ba11abab0aaababa1ab1a1aabababbb1ab0bab00bab00bbab0ab1ababa0bb1abbaab0a0ab1abaab1abaabab1abbaab0ba1ba","1aa1ba0bba1aa1a1baa1abbaba0b0baab10ba1babbab0abaabb0baba0b1aabba0bba1abaabbabaababaab1abbaab1a0bbaab","0ab0bbaabbab00bbabb0babbaabb0aaa11abba0b1baabaabba0bb00bb0b0baabbaabab1ab0ba11aaab0babaabbb1abaab0ab","b1ab1aabaa0bb0abba0b0abbaba1babbaa1abb00ab0babbaabaaba1baa1bb0a11a0bbaab0baabbabbabaabaabbbaba1ab0b0","a1ab0ba1babab0babababaabbaabababb0aba0bbbab00b1aba0babba1baaa1a1abab0bbababbaabaaba0babba1b0bbaaba0b","b00baa1a1bbb00baababaabbabab1a1ab00b1a1aababbabaababbaaba1babab0ba11aab0ababbaababbabbaab0ab0b1aabab","ab0bb00babaab1abab1abababab0abbbab0abba0abbabb00b01abaab0a1bababaabbab1ababab0b0ab0abbab1aba0babbaab","aabbabaabbb1abaabaababbab0abba1abaabab01bbab00babaa1aabbaab1bab0ba11aaabababba0ba0babba1bab00bbabb00","baabb0ab1ab01a1abbaaab1aab00bbb0ababb0abbababaab1aa1a0b1aa11ababa1baabbabbaabbaa0bbabbaaba0babaabbab","baaba1baba0babbab0abba1aabab1a0babab00bbaa1a1abba1bba1baabaaba1a0bbaba0bb0ba0bab0bababbaa1ba1ab00bba","1a0baabab1aab1aababbabbab1a1aabb0aba0b0bba1baaba1a0baabbabab0bba0bbababaa1babaa1b1ab01ab00aababbabba","0babb0b00bbabaabb0babaabababbaa11a1a0bab0b1a1abab0baababa0bbabaa11ababb0bbaab1a0b0abbabab0ab1aababab","0abbababb0b1abaabaab01babbaba0aa1babbababaab1a0babbba0b0ab0ba1baab1ababaabaabbabbbaabb00ba0a10baba1b","a11ab0baa1baabab1aa1aab1ababbaa1aababab111aabaa1a1babbab00baabab1abbaabab0b0a1abba1aabbabaa1ababa1ba","1b0ababbaa1ab1aabaababba0babb0baa1ba0bba11ab0abaa1abbabbaabaa0bb0b01abbaa1bababaabaab1ab0baaba0bbabb","aabb0ab0bbabab0ababbb0babbab0010baba1aabababab1a1aba1abaabbaabaab1ab0bba0ba1ba1aabbabaabab1ba1a1abaa","bababaab1a0a10bab1ab0baba1bababa0ba1a0b1abbabaababbaab0b1ab00b1aba1baaab1aabaab1b0abbaba0b11ab0b0baa","1aabaa11a11abaab0b01abbab0bababbabaa1aba00babbababbabbabaa1aab0bba1ab0ab0aba11abbabb0babaaabaabbaab1","ba0ba1a11aa1baabaa1b0babbabaabbababaabbaaaba0bba1bbb0bababa0abb01a1aab1ab0b0baba0bababa1abbaa1babb00"]},{"nom":"12 × 12","n":12,"l":["ab0b01ba1baaabbaa1a0ba111aa1baabaa11bbaababbabaaab1aab0a11abba11aab0bab0aba1babbaba0aabaabab1a1bbaa11ab0ab0baba1aa1ba1bab0babba0ba0b1abab1abaab0","bb00b1a1a0ba1aaba1aabab10aba1ababb0bb1aa1ba1abaa0baba0bba0bbba1aaba0babba11ab0b0bb00b1abababa1a0aab1aa1aba1babba11ab0b0a1a0bbab1aabaaab1aababb0b","aba1babaabb000b1aba11aabba1abb0bab00bba0babaabbaa1abab00babbbabb0abbabaabbaabab0b0baabba01abba0bb0a1abab0b0bba1ab01aa1ba0b0ba0bababbaaba1bab1aab","abb00baa11abaa1baab0ba1bbbaababbaba0bb0b0babaa1a0ab1abbab0abbb0ab0baabab01aabba1b0b0aabbaab1abba1aba11aabaa1ab00b1ababa1babbaaba1a1a1aabbaaba11a","abbab0bb0b00b00bbabaabb0b0a1abaaba1babbaab0bba0babaa1abba1bab0ab1ab0a1ab1ab0abaa1a11abb0baabbaba0baba1ba0ba1bab0abbab0abababb00bb01ababbab0b0baa","ba11ab01aab0ab0ab1a1a1ababaabababa1bbab1a1baa1aaa11aaba1baa1bbaa1aabaa11b0ab1aba1baaaa11abaa1b0bbbaab0bba0b0b0ababaabb0bab1aba1abab000bb0ab1abb0","0b01aba1baa1ba0baba1babababab0baa11aa1babababaabbb0ba1a1ab001abaaba1babaab0bb0ba0babbb0baabab1a0aaba11ab0abbba0babaabbaba1bababa0bb0aababa11aabb","a0baababb0bbb0abab1a10ba1ba0baababa1aaba1aabb0b10abbabb0b0bab10baabbaba0b1aab0abaabb0abbab1a11a0bbaababaababaa11a1a1aabba11a11aabbaab1a11abaaba0","ba11abaabbaaba0b1a1babaaa1aabba0b0bbaab1abba1baabb0ab0aba0bbababbabaabbabab00bbab00b0bb0bba1ab0a0babaab1aab1babaabaabbaba11ab00bbababaab0a11a0bb","ba0b0b1a0babab0aba1b00bbaab1ababbab01abba1baa1aa1ba0babaababa0baba0bb0bb1aa1a11ab0b0ababb0a1ababa1b0aba11abababba0bababab1a0ba0ba10b01b0b1aabb0a","bb0abbaa1aab11a1aa1ab00baab1abababb01ababa1baabaababaaba1bab00b0bba1bab0ba1a0bab00bbababbabaaba1a1ba0bba1baabababaab1a1ab0a1baabababab0ba1b0abb0","0b0a1baababbbaaba1ba0b0b0bb0baa10bbaaabaa1a1babbbb0baababb0abaa1baa1aab10bb00bbab00bbaabbababbaa1aba0b0b0bbaa1abbaa1ba0bbabba1ba0b0a0bb0ba1b00ba","a1ab0bab0abbbaa11aabbaab0bbaabbabba01a1baab1aabaabaa11aabb0b0babb00b0b0bbab0abbababa0abbab1abaabbbaab0ab0bb0b0babbaab0b000bb00bb0babbbaaba1a0bba","0abba0b1aabb0b00bbaababbb1abaababbaababa11ab0ab0abb0ba0baabbbaababba1b000babaabababbba1abaaba1abbbaa11aa1b00aa1ba1bababaabaababbab0bb0bba1a1a1aa","a1aba1abaa1b0bb0ba1aab1ababa0bbab0abba0bbaabbaba0ba1bab1ab00a1baa1b00babbabbabaabababba0baabababaab1aabababbbabaabbab1a0ab0abbaba11aba0bb0abbaab","1a0babb0bbaabbab0ababa1aa0bab1ab00b1abababb00ba1b0b0b0abbabaababba0b1aab1ab1a1baabaa1ab00ba0babbabaaba1bababbabbaabba0baab0abb0a1bababbab00babba","ba0bbaba0b0b0b0b0b0b0abb0bbaabbabb00baa1b00b0abbaab1aab1abbaabba0b1abaabbbaabbab00b0babbaababbaaaabab1aababb1b0a11ababaaa1abaababba1bababa0bbaba","bb0bab0abbaab0abab0bab1aa0bab0ba1abbbbabb0baab00baababab1aabab1aab0aba1bba1ababaab1aabab0ba1baab00bababb0bbababaa1ba0b0b0b0bbaabb0abab1abab1aa1a","a1baababbab0babbaab1abaa0babbabaababbab0abaababbb01a1aababbaabab1ababbaaba0baba11aaba1baa1a1ab1aabaabababa1bbabbabb00ba0ab00bbab00bbbaab1ab0baa1","bbaababaababbaababa11ab0abbababa1aabba1b0abbaba01a0ba1aba11aabaaba1ababbabba0babb00bb0abbabba1aaabbabb0a1ab0ba0ba1a1abab0bbababaab1a00b1ab00b0bb","abbab1abaaba1ab00bbabab0b0abbabaa1abab1aba0ba1abababab0bbaba1a1aa1baaba111aabaa11aabaabbaba1ba1ab1abbabaabaa0abaa11ababbbaabbaababbaa1ab0ab0bbab","0bb0b0babbaaa1b0bb0ab00bba0babab0a11babbaaba0bbaa1babababaabbba0b10ba1aaaabb0ba11ababa0baababa1bbbaa1abbaba0aababbaababbbaabaa11abb0a1ababa1abab","ba0bbaba1ab0a1baa11abaaba1baa1ab0b0bbaabba0babbaab10b0babaabaab0abbabbabbaabab0babba1baabaabaabbaa11abbabb00baa1a1ab1aab0bbabab0abb011ab1aaba0ba","1ababa1ab0ba1ab1aababa1aab01a1ab0babab0ab00bbabbbabbabba0b000baabba1abbaba10bababaababababaab1abb0b00bab0bb0b0abbababaabab1aaba1aa11ababbab1ab0a","ba1a1a1b0b00ab1aab1abaabbaab1aabbabaaa1aba11ab01abba0bbabb001a0baba1aabb1baababaa11aa0bbab0bbaabababa1aa1ab1babababaabba0babb0ab0babbbababaababa","baab1abba0baabaab1abb0bab0baa1aabbabbabbaabaaba10ba1b0bba0b0bb0abba0bb0a0ab1aaba1abba1bab1aba0b0baabaababbabbabaaba1aab10bbababb0b0a0b0babaabb0b","b00ba1a1abbab0bababaab0babbabb0aba0bababababbababaabbaba0bbaab1aa1ba0babaabaa1a1bab1baabba0babbabbaa1aba1a0b0bbaababb0b0ba1ba0bbab000babbabab00b","1abbab0abbaaababbabaabbaabbaba0baabb1aabab00bbab1aababba1ba0abb0babbaab01baab0abbaabbabbabba0b0aabaababbaab1baabbaa11ab00bb0abbaababa0b00b0bbabb","a1abbab1ab00aabba1ababbabab00baabab1a1a0bababbab11abba0baabababa0bbabab0aab1a0babb0b01abba0ba1abbab0ababbabaaba1abbabaabbaba1a1a0bab11aa1ba1aaba","1b0bbab00baaa1ababbab00bbab0bbab0aba0bba1aa1a1b0ba0baababbababba11abaa1ab0b0ababa0bbb0ab1ab0bb0aaba1aaba1ab1abbaababab011aa1baabbabaaabaab1abba1"]}];
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+/* Partie commune aux jeux de grilles : liste, chrono, sauvegarde, annuler, indice, fin.
+   Chaque jeu fournit un objet JEU :
+     neuf(niveau, n)  -> état de départ E, un objet simple qui se sauve en JSON (E.t = chrono, ajouté ici)
+     monte()          prépare le plateau et les boutons (plateau(n), outil(...)), une fois par grille ouverte
+     peint()          remet l'écran d'accord avec E
+     touche(c, geste) une case touchée ; geste vaut 'clic', ou 'glisse' pour les cases suivantes sous le doigt
+     fautes()         cases du joueur différentes de la solution
+     fini()           la grille est terminée et juste
+     indice()         [case, action] à donner au joueur
+     auto()           facultatif : [[case, action], ...] quand il ne reste plus rien à décider, sinon []
+     touches(e)       facultatif : clavier propre au jeu */
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(ID + '.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { v == null ? localStorage.removeItem(ID + '.' + k) : localStorage.setItem(ID + '.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) };
+const icone = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`, duree = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let E = null, N = 0, ici = null, serie = load('serie', 0), pile = [], occupe = false, sel = -1, horloge = 0, cases = [], tours = 0; // ici : [série, numéro] de la grille ouverte ; tours change à chaque grille ouverte
+const cle = (s, i) => s + '.' + i;
+
+/* ---------- liste ---------- */
+function liste() {
+  arrete(); E = null; ici = null; tours++; occupe = false; save('ouverte', null); $('jeu').hidden = true; $('liste').hidden = false; serie = Math.min(serie, SERIES.length - 1);
+  const faits = load('faits', {});
+  $('series').replaceChildren(...SERIES.map((s, k) => {
+    const b = document.createElement('button'), n = s.l.filter((_, i) => cle(k, i) in faits).length; b.className = k === serie ? 'on' : ''; b.setAttribute('aria-pressed', k === serie);
+    b.innerHTML = `${s.nom}<small>${n} / ${s.l.length}</small>`; b.onclick = () => { serie = k; save('serie', k); beep(420, .06, 'sine', .04); liste(); }; return b;
+  }));
+  $('numeros').replaceChildren(...SERIES[serie].l.map((_, i) => {
+    const b = document.createElement('button'), k = cle(serie, i), t = faits[k], p = load('p.' + k, null); b.className = p ? 'cours' : t !== undefined ? 'fait' : '';
+    b.innerHTML = `${i + 1}${p || t !== undefined ? `<small>${duree(p ? p.t : t)}</small>` : ''}`; b.setAttribute('aria-label', `Grille ${i + 1}${p ? ', en cours' : t !== undefined ? ', terminée' : ''}`);
+    b.onclick = () => { beep(420, .08); ouvre(serie, i); }; return b;
+  }));
+}
+
+/* ---------- partie ---------- */
+function ouvre(s, i) {
+  const S = SERIES[s]; ici = [s, i]; serie = s; save('serie', s); save('ouverte', ici); N = S.n; pile = []; occupe = false; sel = -1; tours++;
+  E = { ...JEU.neuf(S.l[i], N), t: 0, ...load('p.' + cle(s, i), {}) };
+  $('liste').hidden = true; $('jeu').hidden = false; $('fin').hidden = true; $('bas').style.minHeight = ''; $('commandes').hidden = $('outils').hidden = false; $('titre').textContent = `${S.nom} n° ${i + 1}`; $('temps').textContent = duree(E.t);
+  $('commandes').replaceChildren(); $('outils').replaceChildren(); $('plateau').className = '';
+  outil('annule', 'Annuler', '<path d="M9 6 4 11l5 5M4 11h10a5.500 5.500 0 0 1 0 9"/>', annule); JEU.monte();
+  outil('indice', 'Indice', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/>', indice);
+  mesure(); montre(); demarre(); suite();
+}
+function plateau(n, classe = '') { // n lignes de n cases ; une page peut aussi remplir #plateau elle-même
+  const p = $('plateau'); p.className = classe; p.style.gridTemplateColumns = `repeat(${n},var(--u))`; p.style.gridAutoRows = 'var(--u)';
+  p.replaceChildren(...Array.from({ length: n * n }, () => document.createElement('div'))); cases = [...p.children];
+}
+function outil(id, nom, dessin, action) { const b = document.createElement('button'); b.id = 'o-' + id; b.innerHTML = icone(dessin) + nom; b.onclick = () => { if (!occupe) action(); }; $('outils').append(b); return b; }
+function mesure() { if (!E) return; const z = $('zone'); $('plateau').style.setProperty('--u', Math.max(16, Math.min(66, Math.floor(Math.min(z.clientWidth - 8, z.clientHeight - 8) / N))) + 'px'); }
+function montre() { $('o-annule').disabled = !pile.length; cases.forEach((d, c) => d.classList.toggle('sel', c === sel)); JEU.peint(); }
+function garde() { if (ici) save('p.' + cle(...ici), E); }
+// Tout changement passe par ici : il devient annulable, il est sauvé, et la fin est vérifiée. memeGeste : s'ajoute au précédent.
+function change(f, memeGeste) { const avant = JSON.stringify(E); f(); if (JSON.stringify(E) === avant) return false; if (!memeGeste) pile.push(avant); garde(); montre(); suite(); return true; }
+function annule() { if (!pile.length) return; const t = E.t; E = { ...JSON.parse(pile.pop()), t }; beep(300, .07, 'sine', .05, 0, .8); garde(); montre(); }
+function effet(c, nom) { const d = cases[c]; if (!d) return; d.classList.remove(nom); void d.offsetWidth; d.classList.add(nom); setTimeout(() => d.classList.remove(nom), 1100); }
+function indice() {
+  const f = JEU.fautes(); if (f.length) { f.forEach(c => effet(c, 'rate')); return beep(170, .16, 'triangle', .07, 0, .7); }
+  const r = JEU.indice(); if (!r) return; sel = r[0]; beep(660, .12, 'sine', .05); change(r[1]); effet(r[0], 'aide');
+}
+function suite() { // victoire, ou fin automatique quand il ne reste plus rien à décider
+  if (occupe) return; if (JEU.fini()) return gagne(); const l = JEU.fautes().length ? [] : JEU.auto?.() || []; if (!l.length) return;
+  occupe = true; sel = -1; const moi = tours; l.forEach(([c, f], k) => setTimeout(() => { if (moi !== tours) return; f(); garde(); montre(); effet(c, 'saute'); beep(523.25, .08, 'sine', .04); if (k === l.length - 1) { occupe = false; suite(); } }, 260 + k * 90));
+}
+function gagne() {
+  occupe = true; arrete(); const [s, i] = ici, k = cle(s, i), faits = load('faits', {}), t = Math.round(E.t), l = SERIES[s].l;
+  const autres = l.map((_, j) => faits[cle(s, j)]).filter(v => v !== undefined), record = autres.length && t < Math.min(...autres);
+  faits[k] = Math.min(t, faits[k] ?? t); save('faits', faits); save('p.' + k, null); save('ouverte', null); const c0 = Math.max(0, sel); sel = -1; montre();
+  cases.forEach((d, c) => d.style.setProperty('--d', Math.abs(c % N - c0 % N) + Math.abs(Math.floor(c / N) - Math.floor(c0 / N)))); $('plateau').classList.add('gagne'); jingle(true);
+  let p = null; for (let q = 1; q < l.length && !p; q++) if (!(cle(s, (i + q) % l.length) in faits)) p = [s, (i + q) % l.length];
+  for (let q = 1; q < SERIES.length && !p; q++) { const z = (s + q) % SERIES.length, j = SERIES[z].l.findIndex((_, j) => !(cle(z, j) in faits)); if (j >= 0) p = [z, j]; }
+  $('bas').style.minHeight = $('bas').offsetHeight + 'px'; $('commandes').hidden = $('outils').hidden = true; $('fin').hidden = false;
+  $('fin').innerHTML = `<p>Grille réussie !<small>${duree(t)}${record ? ', ton meilleur temps' : ''}</small></p><div><button class="big b" id="bAutres">Grilles</button>${p ? '<button class="big" id="bSuite">Suivante</button>' : ''}</div>`;
+  $('bAutres').onclick = liste; if (p) { $('bSuite').onclick = () => { beep(420, .08); ouvre(...p); }; $('bSuite').focus({ preventScroll: true }); }
+}
+
+/* ---------- chrono, doigt, clavier, boutons ---------- */
+let vu = 0;
+function compte() { if (!E) return; const n = performance.now(); E.t += (n - vu) / 1000; vu = n; $('temps').textContent = duree(E.t); }
+function demarre() { arrete(); vu = performance.now(); horloge = setInterval(compte, 500); }
+function arrete() { if (horloge) { clearInterval(horloge); horloge = 0; compte(); } }
+let doigt = null;
+const sous = e => { const r = $('plateau').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
+$('plateau').addEventListener('pointerdown', e => {
+  if (occupe || !cases.length || doigt) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return; doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
+});
+addEventListener('pointermove', e => {
+  if (!doigt || e.pointerId !== doigt.id || occupe) return; const c = sous(e); if (c < 0 || c === doigt.c) return; // toutes les cases entre deux positions comptent, même si le doigt va vite
+  const x0 = doigt.c % N, y0 = Math.floor(doigt.c / N), dx = c % N - x0, dy = Math.floor(c / N) - y0, k = Math.max(Math.abs(dx), Math.abs(dy)); doigt.c = c;
+  for (let i = 1; i <= k && E && !occupe; i++) JEU.touche((y0 + Math.round(dy * i / k)) * N + x0 + Math.round(dx * i / k), 'glisse');
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (doigt?.id === e.pointerId) doigt = null; });
+addEventListener('keydown', e => {
+  if (!E || occupe) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return annule(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d && cases.length) { e.preventDefault(); document.body.classList.add('clavier'); document.activeElement?.blur(); const x = sel < 0 ? 0 : (sel % N + d[0] + N) % N, y = sel < 0 ? 0 : (Math.floor(sel / N) + d[1] + N) % N; sel = y * N + x; montre(); return; }
+  if (JEU.touches?.(e)) return e.preventDefault();
+  if ((e.key === ' ' || e.key === 'Enter') && sel >= 0 && !e.target.closest?.('button')) { e.preventDefault(); JEU.touche(sel, 'clic'); }
+});
+function son() { for (const b of document.querySelectorAll('.bSon')) { b.innerHTML = icone(`<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${opt.sound ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9.500l5 5M22 9.500l-5 5"/>'}`); b.setAttribute('aria-pressed', opt.sound); } }
+for (const b of document.querySelectorAll('.bSon')) b.onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(520, .1); b.blur(); };
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+$('bListe').onclick = () => { if (E && !occupe) garde(); liste(); };
+document.addEventListener('visibilitychange', () => { if (!E || $('fin').hidden === false) return; if (document.hidden) { arrete(); garde(); } else demarre(); });
+addEventListener('pagehide', () => { if (E && $('fin').hidden) { compte(); garde(); } });
+new ResizeObserver(mesure).observe($('zone'));
+function lance() { son(); const o = load('ouverte', null); if (o && SERIES[o[0]]?.l[o[1]]) ouvre(...o); else liste(); } // à appeler à la fin du jeu
+/* Binero : autant de 0 que de 1 par ligne et par colonne, jamais trois pareils d'affilée, jamais deux lignes ni deux colonnes identiques */
+let SOL = [], DON = [], L = []; // L : les lignes puis les colonnes ; -1 = case vide
+const met = (c, v) => () => { E.g[c] = v; };
+const texte = u => u.map(c => E.g[c] < 0 ? '-' : E.g[c]).join(''), combien = (u, v) => u.filter(c => E.g[c] === v).length;
+const JEU = {
+  neuf(t, n) { SOL = [...t].map(c => c > '9' ? c.charCodeAt(0) - 97 : +c); DON = [...t].map(c => c <= '9'); L = Array.from({ length: 2 * n }, (_, i) => Array.from({ length: n }, (_, k) => i < n ? i * n + k : k * n + i - n)); return { g: SOL.map((v, c) => DON[c] ? v : -1) }; },
+  monte() {
+    plateau(N, 'binero'); cases.forEach((d, c) => d.classList.toggle('don', DON[c]));
+    outil('vide', 'Effacer', '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', () => change(() => { E.g = E.g.map((v, c) => DON[c] ? v : -1); }) && beep(300, .1, 'sine', .05, 0, .7));
+  },
+  peint() {
+    const F = new Set();
+    for (const u of L) { for (let i = 0; i < N - 2; i++) { const v = E.g[u[i]]; if (v >= 0 && v === E.g[u[i + 1]] && v === E.g[u[i + 2]]) for (let k = 0; k < 3; k++) F.add(u[i + k]); } for (const v of [0, 1]) if (combien(u, v) > N / 2) u.forEach(c => { if (E.g[c] === v) F.add(c); }); }
+    L.forEach((u, i) => { const t = texte(u); if (!t.includes('-')) L.forEach((w, k) => { if (k !== i && k < N === i < N && texte(w) === t) u.forEach(c => F.add(c)); }); });
+    cases.forEach((d, c) => { const v = E.g[c], h = v < 0 ? '' : `<b class="v${v}">${v}</b>`; if (d.dataset.h !== h) { d.innerHTML = h; d.dataset.h = h; } d.classList.toggle('faux', F.has(c)); });
+  },
+  touche(c, geste) { // toucher : 0, puis 1, puis rien
+    if (geste !== 'clic') return; sel = c; if (DON[c]) return beep(170, .08, 'triangle', .04, 0, .8); const v = E.g[c];
+    const pleines = () => L.filter(u => u.includes(c) && !texte(u).includes('-') && combien(u, 0) === N / 2).length, a = pleines();
+    if (v < 1) effet(c, 'saute'); change(met(c, v === 1 ? -1 : v + 1)); if (JEU.fini()) return;
+    if (pleines() > a && !cases[c].classList.contains('faux')) [523.25, 659.25, 784].forEach((f, i) => beep(f, .16, 'sine', .05, i * .07, 1.01)); else beep(v === 1 ? 300 : v ? 392 : 523.25, .08, 'sine', .05, 0, v === 1 ? .8 : 1.1);
+  },
+  fautes: () => E.g.flatMap((v, c) => v >= 0 && v !== SOL[c] ? [c] : []),
+  fini: () => E.g.every((v, c) => v === SOL[c]),
+  indice() { // d'abord une case qui se déduit de ses voisines ou d'une ligne qui a déjà tous ses 0 ou tous ses 1
+    const V = E.g.flatMap((v, c) => v < 0 ? [c] : []); if (!V.length) return null;
+    const c = V.find(c => { const w = 1 - SOL[c]; return L.some(u => { const i = u.indexOf(c); if (i < 0) return false; const g = k => E.g[u[i + k]] === w; return g(-1) && g(-2) || g(1) && g(2) || g(-1) && g(1) || combien(u, w) === N / 2; }); }) ?? V[0]; return [c, met(c, SOL[c])];
+  },
+  auto() { const V = E.g.flatMap((v, c) => v < 0 ? [c] : []); return V.length && V.every(c => L.some(u => u.includes(c) && combien(u, 1 - SOL[c]) === N / 2)) ? V.map(c => [c, met(c, SOL[c])]) : []; }, // il ne reste que des lignes à compléter
+  touches(e) { const v = { 0: 0, 1: 1 }[e.key] ?? { Numpad0: 0, Numpad1: 1, Digit0: 0, Digit1: 1 }[e.code], w = ['Backspace', 'Delete'].includes(e.key) ? -1 : v; if (w === undefined || sel < 0 || DON[sel]) return; change(met(sel, w)); beep(w < 0 ? 300 : 523.25, .08, 'sine', .05); return true; },
+};
+lance();
+}
+</script></body></html>

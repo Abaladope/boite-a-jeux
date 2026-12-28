@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Fil à fil</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{color-scheme:light;--fond:#5b43d6;--ombre:#35239a;--ink:#1b1636;--creme:#fff6e6;--titre:#fff}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--fond);color:var(--titre);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px}
+header button,.outil{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);font-weight:700;box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+header button:active,.outil:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ombre)}
+.outil:disabled{opacity:.45}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+h1{flex:1;margin:0;font-size:21px;line-height:1.05;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#galerie{height:100%;overflow-y:auto}
+#series{max-width:980px;margin:auto;padding:4px 14px 40px}
+h2{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 10px;font-size:24px;line-height:1;font-weight:800}h2 small{font-size:16px;font-weight:700}
+.rang{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(68px,21vw),1fr));gap:10px}
+@media(min-width:700px){.rang{grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:14px}}
+.vue{position:relative;aspect-ratio:1;border-radius:14px;background:var(--creme);box-shadow:0 4px 0 var(--ombre);overflow:hidden;display:grid;place-items:center;font-size:24px;font-weight:800}
+.vue:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+.vue canvas{position:absolute;inset:0;width:100%;height:100%}
+.vue.encours::after{content:"";position:absolute;right:8px;top:8px;width:11px;height:11px;border-radius:50%;background:var(--fond)}
+#jeu{height:100%;display:flex;flex-direction:column}
+#zone{flex:1;min-height:0;position:relative;overflow:hidden;touch-action:none}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block}
+#bas{flex:none;min-height:84px;padding:10px 12px 16px;display:flex;align-items:center;justify-content:center;gap:10px}
+#bas .outil{height:52px;min-width:52px}
+#mode{display:flex;height:58px;padding:5px;border-radius:18px;background:var(--ombre);gap:4px;flex:0 1 190px}
+#mode button{flex:1;border-radius:14px;display:grid;place-items:center}
+#mode svg{width:30px;height:30px;color:var(--creme);stroke-width:3.4}
+#mode .on{background:var(--creme)}#mode .on svg{color:var(--ink)}
+#fin{flex:none;padding:6px 14px 20px;text-align:center}
+#fin b{display:block;font-size:30px;line-height:1.05;font-weight:800;text-wrap:balance}#fin p{margin:4px 0 14px;font-size:17px;font-weight:700}
+#fin div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+header button,.outil,.vue,.big.b,#regles{color:var(--ink)}
+.big{min-height:52px;padding:0 24px;border-radius:16px;background:var(--ink);color:#fff;font-weight:800;font-size:19px;box-shadow:0 4px 0 #0006}.big:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
+.big.b{background:var(--creme);box-shadow:0 4px 0 var(--ombre)}
+#regles{position:fixed;inset:0;z-index:5;background:#0008;display:grid;place-items:center;padding:16px}#regles>div{width:min(100%,400px);max-height:100%;overflow:auto;background:var(--creme);border-radius:24px;padding:20px 22px 22px;text-align:center}#regles p{margin:0 0 12px;font-size:18px;line-height:1.3;font-weight:500}#regles canvas{width:170px;height:170px;margin:0 auto 12px;display:block}
+@media(max-width:560px){header button span{display:none}}
+@media(max-height:480px) and (orientation:landscape){#jeu{display:grid;grid-template:auto 1fr/1fr auto}#jeu header{grid-column:1/3}#bas{flex-direction:column;padding:8px}#mode{flex-direction:column;height:auto;width:58px;flex:none}#mode button{min-height:44px}#bas .outil{height:44px}#fin{align-self:center;max-width:260px}}
+</style></head><body>
+<main id="galerie">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Fil à fil</h1></header>
+<div id="series"></div>
+</main>
+<main id="jeu" hidden>
+<header><button id="bRetour" aria-label="Retour aux grilles"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Grilles</span></button><h1 id="titre"></h1>
+<button id="bRegles" aria-label="Règles du jeu"><svg class="i" viewBox="0 0 24 24"><path d="M8.500 9a3.500 3.500 0 1 1 5.500 3c-1.200.9-2 1.500-2 3M12 19v.1"/></svg></button><button id="bVide" aria-label="Recommencer cette grille"><svg class="i" viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 10a7.500 7.500 0 1 1-1 5"/></svg></button><button id="bSound" aria-label="Son"></button></header>
+<div id="zone"><canvas id="cv"></canvas></div>
+<div id="bas"><button class="outil" id="bAnnule" aria-label="Annuler"><svg class="i" viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a5 5 0 0 1 0 10h-3"/></svg></button>
+<div id="mode" hidden><button id="m1"></button><button id="m2"></button></div>
+<button class="outil" id="bAide" aria-label="Aide : corrige une erreur ou avance un peu"><svg class="i" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.500c.8.8 1 1.500 1 2.500h6c0-1 .2-1.700 1-2.500A6 6 0 0 0 12 3z"/></svg></button></div>
+<div id="fin" hidden><b id="fNom"></b><p id="fMot"></p><div><button class="big" id="bSuite">Grille suivante</button><button class="big b" id="bRejoue">Rejouer</button></div></div>
+</main>
+<div id="regles" hidden role="dialog"><div><canvas id="exemple"></canvas><p>Relie les deux pastilles de chaque couleur en glissant le doigt.</p><p>Les fils ne se croisent jamais et remplissent toute la grille.</p><button class="big" id="bOk">Jouer</button></div></div>
+<script>
+// Fil à fil : relier les pastilles de même couleur en remplissant toute la grille. G = une liste de cases par fil.
+const Engine = {
+  lit(l) { // "12ddb 3gb" : case de départ puis directions
+    l.sol = l.d.split(' ').map(s => { let c = parseInt(s); const p = [c]; for (const m of s.replace(/^\d+/, '')) p.push(c += { d: 1, g: -1, b: l.w, h: -l.w }[m]); return p; });
+    l.bout = {}; l.sol.forEach((p, k) => { l.bout[p[0]] = l.bout[p[p.length - 1]] = k; });
+  },
+  relie: (l, p, k) => p.length > 1 && l.bout[p[0]] === k && l.bout[p[p.length - 1]] === k,
+  coupe(l, p, k, c) { // un autre fil passe sur la case c : on garde le plus long morceau encore accroché à une pastille
+    const j = p.indexOf(c); if (j < 0) return p; const a = p.slice(0, j), b = p.slice(j + 1).reverse();
+    return Engine.relie(l, p, k) && b.length > a.length ? b : a;
+  },
+  prend(l, G, c) { // doigt posé sur la case c : rend le numéro du fil saisi, ou -1
+    if (l.bout[c] !== undefined) { const k = l.bout[c]; G[k] = [c]; return k; }
+    const k = G.findIndex(p => p.includes(c)); if (k >= 0) G[k] = G[k].slice(0, G[k].indexOf(c) + 1); return k;
+  },
+  avance(l, p, k, c) { // la tête du fil p va vers la case c ; vrai si elle a bougé
+    const w = l.w, cx = c % w, cy = c / w | 0; let bouge = false;
+    const j0 = p.indexOf(c); if (j0 >= 0) { if (j0 === p.length - 1) return false; p.length = j0 + 1; return true; }
+    for (let n = 0; n < 40; n++) {
+      const t = p[p.length - 1]; if (t === c) break; const dx = cx - t % w, dy = cy - (t / w | 0), h = dx ? t + Math.sign(dx) : -1, v = dy ? t + w * Math.sign(dy) : -1;
+      const pas = (Math.abs(dx) >= Math.abs(dy) ? [h, v] : [v, h]).filter(q => q >= 0);
+      const ok = pas.find(q => { if (p.includes(q)) return true; if (Engine.relie(l, p, k)) return false; return l.bout[q] === undefined || l.bout[q] === k; });
+      if (ok === undefined) break; const j = p.indexOf(ok); if (j >= 0) p.length = j + 1; else p.push(ok); bouge = true;
+    }
+    return bouge;
+  },
+  pose: (l, base, p, k) => base.map((q, i) => i === k ? p.slice() : p.reduce((r, c) => Engine.coupe(l, r, i, c), q)),
+  gagne: (l, G) => G.every((p, k) => Engine.relie(l, p, k)) && G.reduce((s, p) => s + p.length, 0) === l.w * l.h
+};
+
+</script>
+<script>
+{
+const NIVEAUX = [{"w":6,"h":6,"l":["0bdb 1dbb 9hddbbbgbggghgh 10bgbg 29bgggggh","0bbb 1ddddbbbgbgg 9ggb 14ddh 21ggbgbdddddh","13hddbbdb 19dh 27ggbghhhhhdddddb 32dddhhhgh","3ddbgbbbggggb 17bbbg 20gghhhddbd 21hggh 33gg","8dhddbbbbbg 15gbbg 19hhhd 21dhh 28gbggghhhhh","1gbbddbd 5gggbg 15dbbgggh 18bbdddddhhhhgg","0bddddbdbbbg 1ddddb 20bggb 27bgg 28hghgggbd","0dbbbd 4dbbbbb 8hdbdbbb 14dbbgg 34gggghhhh","7bbbddd 9bdbdbbggggghhhhhd 17hh 21ghhhddb","6hdddbdbbdbb 8gbgb 17hhg 27ghhdb 28bgggghdh","0dd 14gbbdd 15dh 33ggghhhhdddhddbbbb 35ghhgg","9dbbbg 25hhhdhdddbbbbbg 31ghhhhhd 33ghhhdb","9bdd 10dhggggg 22dbbgggghhhd 26hdbd 30hhhhdd","6ddbdbddb 12dbd 16dhhgbghggg 18bbddddd 28ggg","3bd 15bghhhggbbbbbdddddhhhhhg 16bbg 26ghhh","3db 7bbbd 9bdbdhhh 12hhddbbbdbd 29bggggghh","5ggbb 7dbbddh 10dbbbbgh 26ghh 27bggghhhhhdd","5bgggg 19hddddb 20ddbdbggggg 27ggghhhhdddd","10ggggbbb 15ggbb 26hd 30dddhd 34dhhghdhhggggg","1gb 3gbgbgbddd 11bgbbggggb 14dhdhd 31ddddhh","8hdddbbbbbg 9dbbbgbggg 19hdd 21gbgghhhhdb","8ddhdbbbggg 16gg 27gghhh 34gggghhhhhddd 35hg","9hddbbbbbg 13dhh 20dhdh 22bgbgggh 26ghghhhdb","2bbgbbddd 7hgbbbbbdddddhhh 11gbbgg 15hhdd","7bd 8dbbd 11hgggggbbbddbdd 17gh 23bbggggghd","8hdddb 10bdbbbgggggh 13hhg 21ghdh 22bggghghh","6hddbbdb 9hddbbbbbggggghd 10bbb 27ghgghdh","6hdbbg 9db 23hhhgggbbdbgggbbd 25dbdddh 27dh","5bbbgbg 8dbb 16hhggggbdbbbbg 24hh 29bggghhh","0dddddbgbgggbbd 9gggbbbbdddhd 20dd 34dhhh"]},{"w":7,"h":8,"l":["8bbdbdbbbg 12bghg 37bghh 40dh 47db 50ghhhhhhhddbbdbd 54ghhhdhdhhhggg","5db 8ddbdbdbbb 28bbbdh 45hhhghg 48hhhhghghggggbbbdbd 52ghhg 55gghhh","12bbbbg 23dbb 32hhgg 35hhhhhddddddbbbbbbg 52ggghdhhhhhddd 55gghgghh","5dbbbgbbggbbghg 8bd 9dbbggb 19gbbggbggbbd 28hhhhddddbd 34bbbg 53hd","11hddbbbbbbbgghg 12bbb 31dhh 38ghhdhhhggb 39db 44ghhhhdh 52ggghhhhhhh","8dddbdd 27gggb 44ghhhh 46gbggghhhhhhhddddddbg 47hggghhhd 53ddhhhgg","4gggb 5dbggggbgghh 22dddd 39gghggh 41hhhggg 43ddddhhgg 48bgggggghhd","12ghggg 30gh 32ghd 33hhgghgggh 40ggggghhhddb 42bddddddhhhhhhhg 43dddd","2ddbdbbgbb 10gghgbbbbbbbd 24bbgghhh 30hhdd 41bbgggghg 45ddhhdhhhhg","0bd 13hggggg 34bbbgghhhghgg 44ghg 47hhhghg 50gh 51dhhghgghhddhdddbdb","1gbbb 2ddddbbbbg 8bbbgbbbddddhd 17bdbbddbbg 18hggbbbdbb 26hh 44hgb","1gbbbbbbbd 8bbdbbdb 17ghhdddbb 24bdbbbgghghh 54hhhhghhg 55hhhhhhh","19dhhggggbgb 24dhhd 27gbgggbbbd 34bbbgghgh 35hhhhhd 39db 42bdhhhhdhdh","0dbbdbd 7bbd 11gbdbdb 30gg 31db 43dbddddh 50ghhdddbddhdhhhghdhggggb","3gbbgb 8hgbbbbddhdhddh 26dhhhggbg 31bgbg 33dbbbgghgbggghhd 47hghh","23hddddhhggggggbbbbbdd 26dbg 39hhg 49hdd 50ddhhhgghhhdddd 53hd 54dhhg","8dbbdbbdbd 11db 15bbdb 18ghhdddbbbg 34ggh 40dbbggggggh 45gghghhhhhdd","3gggbbbdd 9ddhddbbbg 12bgbbddbbbggggggh 28ddbbdddh 35db 39ghhhggh","4ggggbbdbbbb 8dbbbdd 17hddhdbbbbbbbggggh 21bbbbd 24dhd 26bbggg 45dd","0dbb 19ggbbdbgbggh 22dhhddd 33hg 37hg 40bgbgggghhhhhh 54dhhhhhhhgggg","14hhddddddbbbbbgb 17gbbgb 25gbbgbgghhhdhhdddd 32dhhg 39bbddh 49dddh","7hddddbbdb 12hdbbbbbbbgggg 22dh 25bd 30bbdddh 43hh 50ghhhhhdhddbbbbd","3dbbbg 5dbbbbb 10gh 12bbbggbghhhd 44ghhhhhh 47hg 48bgghgbggghhhhhhh","12ggggbbdb 18dbdbbbbgh 20hhggggggbbbbdbbdd 25ghg 33bgbbgggghh 37dhd","18bbb 20hhggggggbb 27ghhggggbbgbbbbddddddhh 29dhhd 43hd 44dhhh 46dhhd","8hdddddbbgbdbbbbggggggh 12gb 21hhh 22bgbdb 33ghghhg 39ghghhg 40bgggh","1gbbbbbddbbddd 2dbbg 9gbbbddbbddh 12bbbgb 23ddhhhddbbbbbbb 43bgh","14hhdddd 18ggbbg 32hd 33bgbbgggghd 44hgghhdhhddddb 45hhh 47bdhhhhhhhg","8bdbdb 9dbd 11hggggbb 12bbgbbgghg 22gbbbbddddddhh 36bdddd 40hdhhhhg","9hggbbbdbddbbddh 11bdbbgb 12dbbbbbbgggghhggh 17hhddd 25gghgh 42bdh"]},{"w":8,"h":10,"l":["0bb 15hgggbbbbdd 30ghh 33dhhh 46dhhhgh 51dhd 60dd 73ghhhhhhdhhhddbbbbbgbbdbddddhhgg 79ggggghghhh","0dd 12bgggb 13bbbd 14bbdbbgggbgg 36hggbg 48hhhhhdddhddddbb 61hddbbbggghhggbg 67bggghhdhhddh 69dh","0ddddbbbd 7ggbbdbbggghg 14dbbb 18gbbdbdddddbbbbg 19hgggbbbbdbd 48bbddddhd 59gg 72dddddhdhhggg","15hgggggggb 30ghggg 35bddhddhhgh 36hggg 49dhhgghhdhdddd 52gbggb 69gggbgghhhhd 70hhgbg 75ddddhhhhg","5bggggbbbbd 7bbbbgg 34hh 35hhdddhh 43dhhdd 51ggghhhhhhdddd 54bb 65dbdddddhhhhggbgb 73ghhdddbddh","0bbbbbd 9hddddddbbbbbbbbbgggggh 12ddbbbggggghhdh 20gh 26dddh 42ddddbbbggg 53bggggbbg 64hhdddd","12ddbbdbbgbbb 20ghgg 23hhgggggggbbdd 27gggbbbbbbdddddddhhh 33bdbbdd 45hd 49bb 51hhg 66dddhhghhhdh","0dbdd 2dd 8bbbbbbbbddddd 31bbgggbbgbdddbd 33hhdddhdd 53dd 58hdhhdddh 66ghhhdhhdddhddhhgg 71hgg","7gggggggbbbb 13ddbbbbbbbbgghhhg 29bbg 36hgbbbgg 60bb 64bdddhhg 66ghghhddhhhd 70hhhhhhgghgggbbb","8hdddddddbbb 19gbgbbdhd 30ghg 43bg 46bbbggggg 49ghhhhdhdddddb 52hhhg 76gggghhdddddhhh 77ddhhhhhg","5ddbbbbgghh 11bdbbbdddbbgggbg 25hghhddddbddbb 41hd 49dhdhhghhg 56hhhh 65hddhddd 66bggh 75ddhddbg","1gbbbbbdddbbb 9bbbdd 26hhhdddddbbgbbbbd 27hhddd 28bbbbbdd 47hh 57bgbdddddddhhgghhhhhg 66hhggb","0dbdddbd 2dddbdbbb 6dbbbbbgghhgghgggh 32bbbbbddddhdbddhhhg 33bbbb 35ghgg 36bggbbbd 53gbgh 61db","9bbdddbdb 16hhdddddddb 24bbbbbbddddhddhdhhhhhghggg 38hghgggh 42bd 61hdh 66ghhhhddbdbb 67hg 71bgg","34hdhdhg 35dhdhddhhg 37ddhg 42ghhhdhhdddbd 57gbbdddddddhhhhggggb 59ghgghhhhhhdb 65dddhhddb 70gh","4dddbbb 18ddbbbbg 21bbb 25hhd 26bgb 27bbgbbdd 39bbbbbggggggghh 53bbgggg 57hghhhhhhdddbdddbbbbbbb","3gggbbbbbbbbbddhhhh 4bgggbbddbbbb 14gh 22gbb 30bbgghhhgg 60hddbb 61bggb 65hhhhd 76dddhhhhhhhhhg","2dddddbbbg 35gbbbdb 39gghhgggg 45ghhgggbb 49bbd 61gbbgggghhhhhhhhhdbdddddb 69dhhgggh 77ddhhhhg","1gbbbbdbddbd 2dddddbbbbb 9dddddbbbb 28ggbd 59ghggh 61gbggghg 62bg 78ggggggh 79hhhgghghdhhggggb","10bbgghhh 21bbb 22bbdbbbbbggggggghhh 31hhhggggggbb 40hdddhhhddd 43ggbbd 46bgghhhh 62ggghg 65ddddd","3gbgbbdbdddbbbbbddhhhhhhhg 14gbgbg 15hgggbgbg 29dbbbbb 51bbgg 52hggb 58ghhhghhhhd 60bbgggghhhh","9bbbbbdddb 10bbdb 14gbdbbgg 29ghghhgggbbbbbbbddd 34bddd 39hhhhgggb 47bbbb 65gbddddddhh 66dddhhdh","1gbdd 2dddddbb 21gbgggbbbd 58dhhg 60hhhgg 61hh 66ddddhhhhgh 76ggggh 77ddhhhhhhghhgggbgggbbbbbdb","36bbgbbbghgh 43hhdhhgggbb 45hhhhd 58hg 62dhhhh 71gg 73ghhhhddhhhd 79ggghhdhdhhhhdhhgggggggbbbbd","1gbbbbbd 2dbddd 9bbbdbbggb 26hh 28dddbbbbbb 38bbbbbgg 51hhhhddddhhggg 57bgbdddhddhhhh 66hddhhh","8hdddddddbbbbbbbbbggggg 25bbbgbbb 28gbg 40hhhdhdddddb 57dhh 61gh 62hghdhhghgggb 70ggghhhdhd 73hd","11dddbdbbb 19ddbdb 26ddbdbdbdbbbg 34dbdbdbg 62bggghh 64hhhhhhhhdb 72dhhh 77ggghhhhghhhdhhdddddb","10dhd 12bbb 18dbb 37hhhhddbbbbbbgbgbbggggghhdd 40bdddb 41hghhhhdd 53hdhhhh 63bbgh 65dddhhhgghhghh","10bbbbd 14ghgb 24hhh 27bdbdbdbbg 32bbbbbddd 41hhhhhddbbddddhhg 46hghg 58dbdbdddhhhhhhg 66ghhdddbd","6bbbggghgg 9dddbd 26gbbbbbddd 35gbbb 36ddbbggbg 45ggb 69hddhhhhhhh 70dbggggggghhhhhhhhhdddddb"]},{"w":9,"h":11,"l":["10dd 16bggbggbbbbdbdd 19bb 34gbggbbd 53bgbbbg 64hhghhhhhddddddddbbbbgb 68dhhg 71bbbggghgghghhhhhhddhdd 73bd 94gggghhhh","10bgbbbbd 14gggbbgbbdbdbdbddb 33gg 38dhhdddhd 40ddbbbg 48dbdh 65ggbbbd 82hddbddbddhhhhhhhh 83bdd 98hhhhhhhhhhggggggggb","11hggbbbbb 24gbbggghhd 26hhgggggb 30dhhdddbbdbbbbgggggbg 33bbggggghhhh 65gbb 83ddhdddd 87gbggggghhhhdddddddhh 88dbgg","7dbbbbbbbgbggbgghhhggbbb 22gg 23dbbggggbg 37hdddd 48dbbb 51gbb 69hdhhhhhggggggb 80bbg 88gbgggghhh 91ghhhhhhhhhhdddddd","9hdddbb 10dbbddhhddbb 18bbbddd 19bbddd 23bbdbbgbgbbd 50gbgbghggbbbbdh 75bbdddddh 77dhdhhhhhhdhgggg 87dhdhhhhhh 92hhgh","1gbbbbd 3gbbdbb 10bbdbbgbbbbdddddddb 16ggbgb 25gbgbgbgbgbbdddhdbddhhhh 42bbdb 52hhdhhhggggbg 66dhdh 97ggggggghhhhh","17hggggggggb 25hggggggbgbbbbbbbbdd 26bg 55hhhdhddbbbgb 62hhgghhg 68bdb 69hggbgbg 76bd 79bdbggggghgghhdhhhdh 80hghhgghh","2ggbbbbddd 11gbbdddhddbb 13dddbbdbbbbbbbgggggggghh 26hhgggggbbg 43bggghdh 47bgbbd 48bdbdddbbgggggg 61gg 63hhd 65dbddd","0bbbbbbbbbb 11bbbbbbbdbbgg 16bgb 21bdbbbbg 34dhhhggbghggggbbbbbbbbbd 57hh 62hhggbbbbdb 86dbddhhhghh 95ghhdhhhhhhghg","10ddddddbbbbgbggggbb 20gghhddddd 27bddddhd 28ddhdddbbgbgg 73hh 82ddhhdddbbbddh 85hd 88hdhghdhhhhhhgg 90hhhhhdd 91ddddh","37hhddd 39hddhhgggg 40bgghh 51dbdbbbbgggghhghhgghghhhhhddddddbddhg 53hgh 70bbgghhgh 73bdd 74hggh 78hhghhdhhddb 93ggghh","10bbbbbdhdddd 13dbdddhhg 16ghgggbbd 30ghhhggbbbbbb 41ddbbbgggggbgb 60ggg 64gbbbddddddddhhhhhhhggggbgg 79gggg 88ggggg","7dbbbbb 19hddddbd 28ghhhddddddbdbbbgggggbg 30gh 33gghg 84gh 86gbgggghhhhhhd 89hhhghggggbggbbb 95dhhgh 98ghhhghggbbghg","2bbbgbbbd 10ghd 14gbbdbbgb 19gbbbbbdbb 23dbbbbgbgggbbdbdddddhhhhhhhhhhg 38bdb 75db 86hdh 87dhhhhhhhhghgggbbbbd 92gghh","8gggggg 10bdhdddddd 51bgbdbd 52hhgggbgbbbdbd 58hdhd 70hdhhhhgggggbg 71bbbgggggggghhhh 83ghhhhgh 88gggghghhhhghghhhd","16ggbgbbg 19dhhd 34dhhhggggbgbbggbbbbbgbbd 52db 57hddhhdhd 59gbgghhh 63hhhhhhhdb 74dddhd 82dbddddddhhhghghhdd 84dddhdb","4ddbbdbb 10ddddbbgggbbd 16hdbbbbbbbgbdbbggghgb 22gg 27bbbbbbddhhhddddb 33bg 61hggghg 66ddbdbd 73hhhhhhghhddd 90dddhhd","8gbgbbddbbbbbbbgggggggghhhhhd 10ddddhd 19ddddbbddbbbbbg 25dh 28dddbbddb 39bb 65dddhg 74ddddh 86gggghhhdhhgghhhhdddd","9dddddbb 16hdbbbbbggbb 21dbbbbbbgbgbgghhhdhd 25bb 28bddbbbgbgb 30ghggbb 54hdd 61dbbbbggggg 70bgghhhhdhhhhgggggg 85ddd","10ddbbbb 13bbbbbdb 14dd 23dd 27hhhddddddddbbbbbbbbgbgghgh 70hhhg 78hhhghhdd 81bdhhghhhhdhh 89bgggghghhhghhhh 93ghhhghh","9hd 10dhddddddbbbbbbbbbbgh 18dddhddddbbbbbgb 33gbggggbbbb 48gbbbbgghhhhhhddddhdd 57bbbbggg 59bbb 94hhhhhddh 95dhhdh","20bbdbbbb 21bdbbbbbbggghhhhhgh 28hghhdddddbddbb 32bbbbbbd 33hgghggg 61dhg 70dbbbgggg 74hhh 88hghhhhddhhhhgg 93ggghhhhh","6bdb 14hgggggbbbbbbbdb 21bbbbdbbb 35hhhg 52dhghghgghggbbbbbbbbg 55hhhhh 62gbbb 71bbbgghhhhhhgh 72bbdddddhhhhhghh 84hh","2ggbbbdhddbbddddbbbbbggggggh 10ddhdddbd 13dbdddhhg 22bddddbbbbbbbgggggggghhhdhdhd 29bgb 54hh 59ggbgb 67ddhhgg 78ggg","16gbgghhgb 17hgggb 25db 29bddddbd 50bbbb 56dbbbbgggh 61bbbbggghhhhhgg 83hhghhhhhh 87hhh 98hhhhhhghgggghghhggbbbbbbbbdb","5dbbbbbbb 8gb 9hddddbdbbbbgbdbbd 17bbbbb 20bddb 22ghggbgbbbbbbbbddddddddhhhghhhhh 28bddbgbbbbg 57bdb 73hhh 79bggggh","1gbbbbbbbbbbdddddhhghg 22bbddhhhhddbbbb 29hhhdddbbb 47hghhh 78hghg 83ghhhh 85ghghhd 96hdhhhghggghhhhd 97dhhhhhghhhh","8ggggggggb 16dbbbggggh 20bbbgghhh 25bgghdhgggggbbb 62hggggghhhd 64db 66bdbdddh 73bdd 77hghggggbbbbddddddddhhhgh 78hhg","4ggggbbdd 5dddbbbbbbgggbggghggb 37dhdhhgg 42hhg 51dhhhhgggbbbg 57hggghhd 58hdhh 64bbdddd 72bbddddddhhgggg 89bghhdhgg","5gggggbbdbbbbdbgbbddd 13gbbbdbbbbdbd 16bggg 27bbbbbbbddddddddhhhhhhgghgg 34dhhhggbg 57hghhhhg 66bg 68hd 88hghdhhggh"]},{"w":9,"h":13,"l":["5gggggbbbbbbbbbddd 7gbbgbgb 12gb 14gbgbbbddhdh 16bbbbgbggg 29bbbbddddbdb 70hdhhhhhh 87ghgggghhhhhhh 95dddhhh 101ddddddb 108hhddddh 115ggggggh","5dddb 10bdbbggbd 11dbbbbbdbddhhhghhhd 16bdbbb 47bggbbddbbgb 59hghhhhhggggbbbd 62bbbbbbggggghhdhg 78dhhhhhgh 88bb 101bgghhhd 103dh 105hhghgghgg","9hdbbgbbbbbb 16ggggb 33gbgggbbbbb 34hgggbg 42ddhhhhggggggbbbgbbbbbbgbb 53gggggbbbb 60gg 70gggb 101bddddhdh 102ddhdhddbbbg 108dhhdddhdhdddhhg","9hddddbbbbdbbb 24hd 27hdhddbbbgbgbb 28dh 32hhhdddbbg 33bdbb 37gbbbbddhhdhdb 81bbbddddddddhhhhhhhhhg 91hddhhdbddbbgb 100dhd 102dhhd 105dhhhhghh","15ghgggggbbddb 40hdhd 43dhhhhgg 47hdhhdhggg 65hdhddhdhdhh 68bbbbd 76bgggbb 78hdh 79dhhhggbggbgbgghhhhhg 87bdb 101hddbbddddhhhg 102bggghhhhhhhh","7dbbbbbg 13dbbgb 22ghggbbbbbbd 33hhhggggggbbbbbbbbdddhdd 43hhh 49ghh 70gbbbbgggg 82gbbbddddddddhhh 93ddhhg 100hdhdd 106hhhdhhgghhgbbggghhhh","12ggb 13dbbbdb 17hgbbdbbbb 20ddbbbb 47hggb 79gggghd 82hhdhdhhhggghhhddddddbbbdbbbg 84bbg 96ggbbgggghhhhhhdh 100hdhh 113hddhhggg 114ddhhhhhggghh","13hgbggbbdddddbbbggb 14hddd 24gggg 45bbbbbbbdddddh 46db 49gbbbdbddddbgb 50hggggghhhhdd 68bdddhhhhh 69dhhhhhdhgg 83hh 92dh 107bgghhggbggghhhhh","24gbbbdd 30gb 39bbbdbdddbbbg 55ghhhhhhddddddddbbbgg 63ddhhghhhhddddddb 68hghhhhgg 69hddhhgg 72dddbg 82gbbbddddddddhhhhhg 91bddddhdh 92ddhd","6gggbb 7dbbbbbbbg 30dhhddd 57ddbb 64hhhhhh 66dbbddd 73bbg 81hhhhhhhhhddbbbbdddhhddbbbbgbbddbbgbggbgggggh 100dhh 102hhhghhhddddhh 103hdd 114ddh","10ddddddb 27dbdd 56dd 62gghh 70gbbddbbb 73hhhdddhhgghgghhddddddddbbbgbdbg 79dh 82ghhhhh 91gbbdddddddhhgghhg 94hghhddhhhhdhggg 100dhhhh 105gggh","5gggggbbbbbbbbbbbddd 6ddbbbbbbbggggg 11ddddbbb 20dbbgg 22dbbbddhhhh 29ghh 47gbbbbbdddbdddhhh 48dhh 78gbghg 84ghhhddddd 87bg 108ddddddddhhhh","16gggggg 20gbb 35hhhggggggggbbbb 39bbggbbbbbb 41bbddbbbbbb 52ghhggbbb 68ggbb 69bgbbbgbgghhhhh 102hdhh 113dhhh 116hhhhhhhhghhggggbgbbggbbbbbbb","10dbdd 15bghgg 16bbgbbbdbbgh 38gbbbdbdbb 39bgb 43bdbbbbgbbgghghhhgh 44hhhhggggggggbbd 50hhgggggbbbbbbbd 73bdbbddbddddhh 96hghhhghh 108hd 109dd","10bb 37dhhhddd 46ghhhhhddddddddbbbbbbbbbbbbgg 59hdhhgg 60dhhhhh 64bghhddhdhhhdddh 75dhhhhd 81bbbddhh 87hg 100hhdhhdh 103hdddhhhgg 106ggbgghhhdd","8bbbbggghhdh 10ddddhddbbbg 37hhghhdddd 50dbdbbb 52dbbbbbbggggggghhddd 63hhhh 69ghghhhhggbbbg 75ghhg 86bggg 97ghhgghghhhh 116gggggggghhhhdh","11ggbbbd 12dbbbbbbbdddbbbgggggghghhhhhddhhg 14bb 17hgbbdb 19ddbbb 44ghghhhgggggg 60db 74hh 86gghhh 87bg 94gghghhh 99bddddddddhhhhhhhgghgbbbd","0bbbbbbbddb 1dddddbbbgbggh 17hgbbbbg 19hddddb 26bbbggggggh 31hggbgbbbddbbbgbddddb 70ggbgb 72dbgbbbdddddddd 78bg 79bbb 104ggggh 107hhhhhggggb","2ggbbbddbbdbbd 3dddddbbbbbbbbb 10bddbbdbbdbbgggbggbbbddhdddhd 11dddbdbbdbbbbbbbg 15dbb 22bdb 50dbbbbggg 64dh 73ghhdhghd 100hddd 111dddddhh","1gbbbbbbbbbbbbddddddddhhhhggg 2ddddddbbbbbbbggggbbdbd 14ddb 20bbbd 23dbdb 51hghghhgggbbbbbdd 52bggh 58hhghh 83dhhgg 87dbbgg 93dbggh 100hhhd"]}];
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+const COUL = ['#ff2d3d', '#1f7bff', '#ffd91a', '#1fc44a', '#ff8a00', '#19d3f0', '#ff5fc0', '#9a3dff', '#a8672f', '#f4f1ff', '#b6f03a', '#8b93b8'];
+const FOND = '#17113d', LIGNE = '#3d3580';
+let u = 30, x0 = 0, y0 = 0, act = -1, tete = null, doigt = null, liens = 0;
+const JEU = {
+  cle: 'relie', prepare: Engine.lit, vide: l => l.sol.map(() => []), solution: l => l.sol.map(p => [...p]), gagne: () => Engine.gagne(L, G),
+  mesure(W, H) { u = Math.min((W - 20) / L.w, (H - 12) / L.h, 64); x0 = (W - u * L.w) / 2; y0 = (H - u * L.h) / 2; liens = compte(); },
+  vignette(c, l, t) {
+    const a = t / Math.max(l.w, l.h), X = (t - a * l.w) / 2, Y = (t - a * l.h) / 2; c.fillStyle = FOND; c.fillRect(0, 0, t, t); c.lineCap = c.lineJoin = 'round';
+    l.sol.forEach((p, k) => { fil(c, l, p, a, X, Y, COUL[k], .4); for (const b of [p[0], p[p.length - 1]]) rond(c, X + (b % l.w + .5) * a, Y + ((b / l.w | 0) + .5) * a, a * .34, COUL[k]); });
+  },
+  dessine(c) {
+    const w = L.w, h = L.h, P = i => [x0 + (i % w + .5) * u, y0 + ((i / w | 0) + .5) * u];
+    c.fillStyle = FOND; c.beginPath(); c.roundRect(x0 - 6, y0 - 6, w * u + 12, h * u + 12, 14); c.fill();
+    G.forEach((p, k) => { c.fillStyle = COUL[k] + '3d'; if (p.length > 1) for (const i of p) c.fillRect(x0 + i % w * u, y0 + (i / w | 0) * u, u + .5, u + .5); });
+    for (const [i, v] of alerte) { c.fillStyle = `rgba(255,255,255,${.55 * Math.abs(Math.sin(v / 160))})`; c.fillRect(x0 + i % w * u, y0 + (i / w | 0) * u, u, u); }
+    c.strokeStyle = LIGNE; c.lineWidth = 1.5; c.beginPath(); for (let x = 0; x <= w; x++) { c.moveTo(x0 + x * u, y0); c.lineTo(x0 + x * u, y0 + h * u); } for (let y = 0; y <= h; y++) { c.moveTo(x0, y0 + y * u); c.lineTo(x0 + w * u, y0 + y * u); } c.stroke();
+    L.sol.forEach((q, k) => {
+      const p = G[k]; fil(c, L, p, u, x0, y0, COUL[k], .4);
+      for (const b of [q[0], q[q.length - 1]]) { const v = pops.get(k) || 0, s = 1 + .28 * Math.sin(Math.min(1, v / 260) * Math.PI); rond(c, ...P(b), u * .35 * s, COUL[k]); }
+      if (fini && revele < 1) { const n = (revele * 1.25 - .12) * p.length; for (let j = 0; j < 4; j++) { const i = p[Math.round(n - j)]; if (i !== undefined) { c.globalAlpha = 1 - j * .25; rond(c, ...P(i), u * .17, '#fff'); } } c.globalAlpha = 1; } // une lumière court dans chaque fil
+    });
+    if (doigt && act >= 0) { c.globalAlpha = .35; rond(c, ...doigt, u * .85, COUL[act]); c.globalAlpha = 1; }
+  },
+  bas(x, y) {
+    const i = ou(x, y); if (i < 0) return false; act = Engine.prend(L, G, i); if (act < 0) return false;
+    tete = [...G[act]]; geste.g = G.map(p => [...p]); pops.set(act, 260); doigt = [x, y]; beep(330, .06, 'triangle', .05, 0, 1); liens = compte();
+  },
+  bouge(x, y) {
+    doigt = [x, y]; const i = ou(x, y, true), avant = Engine.relie(L, tete, act); if (!Engine.avance(L, tete, act, i)) return;
+    G = Engine.pose(L, geste.g, tete, act); const n = compte();
+    if (!avant && Engine.relie(L, tete, act)) { pops.set(act, 260); const f = 392 * 2 ** ([0, 2, 4, 5, 7, 9, 11, 12, 14, 16, 17, 19][Math.min(11, n - 1)] / 12); beep(f, .14, 'triangle', .07, 0, 1); beep(f * 1.5, .2, 'sine', .035, .07, 1); }
+    else if (n < liens) beep(190, .1, 'triangle', .05, 0, .8); liens = n;
+  },
+  leve() { doigt = null; act = -1; G = G.map(p => p.length > 1 ? p : []); if (compte() === L.sol.length && !Engine.gagne(L, G)) { const pris = new Set(G.flat()); for (let i = 0; i < L.w * L.h; i++) if (!pris.has(i)) alerte.set(i, 1500); beep(262, .16, 'sine', .05, 0, .9); } }, // tout est relié mais il reste des trous
+  aide() {
+    const juste = (p, s) => p.length === s.length && (p.every((c, i) => c === s[i]) || p.every((c, i) => c === s[s.length - 1 - i])), k = L.sol.findIndex((s, k) => !juste(G[k], s)); if (k < 0) return false;
+    G = Engine.pose(L, G, L.sol[k], k).map((p, j) => j === k ? p : L.sol[k].reduce((r, c) => Engine.coupe(L, r, j, c), p)).map(p => p.length > 1 ? p : []); pops.set(k, 260); beep(520, .12, 'triangle', .06, 0, 1); liens = compte(); return true;
+  }
+};
+const compte = () => G.filter((p, k) => Engine.relie(L, p, k)).length;
+const ou = (x, y, serre) => { let a = Math.floor((x - x0) / u), b = Math.floor((y - y0) / u); if (serre) { a = Math.min(L.w - 1, Math.max(0, a)); b = Math.min(L.h - 1, Math.max(0, b)); } return a < 0 || b < 0 || a >= L.w || b >= L.h ? -1 : b * L.w + a; };
+function rond(c, x, y, r, f) { c.fillStyle = f; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+function fil(c, l, p, a, X, Y, f, e) { if (p.length < 2) return; c.strokeStyle = f; c.lineWidth = a * e; c.beginPath(); p.forEach((i, k) => c[k ? 'lineTo' : 'moveTo'](X + (i % l.w + .5) * a, Y + ((i / l.w | 0) + .5) * a)); c.stroke(); }
+/* ---------- partie commune aux jeux de grille ----------
+   Chaque jeu fournit JEU (dans son ui.js) : cle, titre(L), prepare(L), vide(L), gagne(), dessine(cx, W, H), vignette(cx, L, t),
+   bas(x, y, bouton), bouge(x, y), leve(), aide(), et au besoin modes [svg, svg] et noms. L = grille ouverte, G = état du joueur (copiable en JSON). */
+const $ = id => document.getElementById(id);
+const cv = $('cv'), cx = cv.getContext('2d'), zone = $('zone');
+let L = null, G = null, pile = [], mode = 1, aides = 0, fini = false, revele = 0, W = 0, H = 0, sale = true, avant = 0, geste = null;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(JEU.cle + '.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { v === null ? localStorage.removeItem(JEU.cle + '.' + k) : localStorage.setItem(JEU.cle + '.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) }, faits = load('faits', {});
+const LISTE = NIVEAUX.flatMap((s, k) => s.l.map((d, i) => ({ w: s.w, h: s.h, f: s.f, d, serie: k, i: `${k}-${i}` }))); LISTE.forEach((l, i) => { l.num = i + 1; });
+const pops = new Map(), alerte = new Map(); // petites animations en cours, en millisecondes restantes
+const lisse = t => t * t * (3 - 2 * t), borne01 = t => Math.min(1, Math.max(0, t));
+
+function galerie() {
+  L = null; $('jeu').hidden = true; $('galerie').hidden = false; const s = $('series'); s.textContent = '';
+  NIVEAUX.forEach((serie, k) => {
+    const lot = LISTE.filter(l => l.serie === k), h = document.createElement('h2'), r = document.createElement('div'); r.className = 'rang';
+    h.innerHTML = `${serie.w} × ${serie.h}<small>${lot.filter(l => faits[l.i]).length} / ${lot.length}</small>`;
+    for (const l of lot) {
+      const b = document.createElement('button'), part = !faits[l.i] && load('c.' + l.i, null); b.className = 'vue'; b.dataset.i = l.i;
+      if (faits[l.i]) { const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 184; JEU.prepare(l); JEU.vignette(g, l, 184); b.append(c); } else { b.textContent = l.num; if (part) b.classList.add('encours'); }
+      b.setAttribute('aria-label', `Grille ${l.num}${faits[l.i] ? ', réussie' : part ? ', commencée' : ''}`); b.onclick = () => ouvre(l); r.append(b);
+    }
+    s.append(h, r);
+  });
+}
+function ouvre(l, rejoue) {
+  L = l; JEU.prepare(l); fini = !!faits[l.i] && !rejoue; revele = fini ? 1 : 0; const p = fini ? null : load('c.' + l.i, null);
+  G = fini ? JEU.solution(l) : p?.g ?? JEU.vide(l); aides = p?.a || 0; pile = []; geste = null; pops.clear(); alerte.clear(); choisit(1);
+  $('galerie').hidden = true; $('jeu').hidden = false; ecran(); JEU.analyse?.(); mesure();
+}
+function ecran() {
+  $('titre').textContent = `Grille ${L.num}`; $('bas').hidden = $('bVide').hidden = fini; $('fin').hidden = !fini; $('bAnnule').disabled = !pile.length;
+  if (fini) { $('fNom').textContent = 'Bravo !'; $('bSuite').hidden = !suivante(); const n = faits[L.i] - 1; $('fMot').textContent = n ? `Avec ${n} coup${n > 1 ? 's' : ''} de pouce` : 'Sans aide !'; }
+}
+const suivante = () => { const k = LISTE.indexOf(L); return [...LISTE.slice(k + 1), ...LISTE.slice(0, k)].find(l => !faits[l.i]); };
+function valide(base) { // fin d'un geste : on retient, et on termine si tout est juste
+  const g = JSON.stringify(G); if (base !== g) { pile.push(base); if (pile.length > 300) pile.shift(); }
+  save('c.' + L.i, g === JSON.stringify(JEU.vide(L)) ? null : { g: G, a: aides }); $('bAnnule').disabled = !pile.length; JEU.analyse?.(); sale = true;
+  if (JEU.gagne()) { fini = true; revele = 0; faits[L.i] = 1 + aides; save('faits', faits); save('c.' + L.i, null); ecran(); mesure(); jingle(true); }
+}
+function annule() { if (fini || geste || !pile.length) return; G = JSON.parse(pile.pop()); beep(290, .05, 'sine', .04, 0, 1); valide(JSON.stringify(G)); }
+function mesure() {
+  if (!L) return; W = zone.clientWidth; H = zone.clientHeight; const d = Math.min(3, devicePixelRatio || 1); cv.width = W * d; cv.height = H * d; cx.setTransform(d, 0, 0, d, 0, 0); JEU.mesure(W, H); sale = true;
+}
+function frame(now) {
+  const dt = Math.min(60, now - avant); avant = now; requestAnimationFrame(frame); if (!L) return;
+  if (fini && revele < 1) { revele = Math.min(1, revele + dt / 1800); sale = true; }
+  for (const m of [pops, alerte]) for (const [i, v] of m) { v > dt ? m.set(i, v - dt) : m.delete(i); sale = true; }
+  if (sale) { sale = false; cx.clearRect(0, 0, W, H); cx.lineCap = cx.lineJoin = 'round'; JEU.dessine(cx, W, H); }
+}
+const lieu = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+cv.addEventListener('pointerdown', e => {
+  if (!L || fini || geste) return; e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch {}
+  geste = { id: e.pointerId, base: JSON.stringify(G) }; if (JEU.bas(...lieu(e), e.button === 2 ? 3 - mode : mode) === false) geste = null; sale = true;
+});
+cv.addEventListener('pointermove', e => { if (geste?.id !== e.pointerId) return; for (const p of e.getCoalescedEvents?.().length ? e.getCoalescedEvents() : [e]) JEU.bouge(...lieu(p)); sale = true; });
+cv.addEventListener('pointerup', e => { if (geste?.id !== e.pointerId) return; const b = geste.base; JEU.leve(...lieu(e)); geste = null; valide(b); });
+cv.addEventListener('pointercancel', e => { if (geste?.id !== e.pointerId) return; G = JSON.parse(geste.base); geste = null; JEU.analyse?.(); sale = true; });
+cv.addEventListener('contextmenu', e => e.preventDefault());
+
+function choisit(m) { mode = m; for (const k of [1, 2]) { $('m' + k).className = m === k ? 'on' : ''; $('m' + k).setAttribute('aria-pressed', m === k); } }
+if (JEU.modes) { $('mode').hidden = false; for (const k of [1, 2]) { $('m' + k).innerHTML = JEU.modes[k - 1]; $('m' + k).setAttribute('aria-label', JEU.noms[k - 1]); $('m' + k).onclick = () => choisit(k); } $('mode').addEventListener('pointerdown', e => { if (!e.target.closest('button')) choisit(3 - mode); }); }
+$('bAnnule').onclick = annule;
+$('bAide').onclick = () => { if (fini || geste) return; const b = JSON.stringify(G); if (JEU.aide()) { aides++; valide(b); } };
+$('bVide').onclick = () => { if (fini || geste) return; const b = JSON.stringify(G); G = JEU.vide(L); if (b !== JSON.stringify(G)) { valide(b); beep(200, .12, 'sine', .05, 0, .8); } }; // annulable
+$('bRetour').onclick = () => { const i = L.i; galerie(); document.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'center' }); };
+$('bRejoue').onclick = () => ouvre(L, true);
+$('bSuite').onclick = () => { const s = suivante(); s ? ouvre(s) : galerie(); };
+$('bRegles').onclick = () => { $('regles').hidden = false; const c = $('exemple'); c.width = c.height = 510; JEU.vignette(c.getContext('2d'), L, 510); $('bOk').focus(); };
+$('bOk').onclick = () => { $('regles').hidden = true; }; $('regles').onclick = e => { if (e.target === $('regles')) $('regles').hidden = true; };
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+addEventListener('keydown', e => {
+  if (!L) return; if (e.key === 'Escape') { if (!$('regles').hidden) $('regles').hidden = true; else $('bRetour').click(); } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); annule(); } else if (e.key.toLowerCase() === 'x' && JEU.modes) choisit(3 - mode);
+});
+const son = () => { $('bSound').innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${opt.sound ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>' : '<path d="M17 10l4 4M21 10l-4 4"/>'}</svg>`; $('bSound').setAttribute('aria-pressed', opt.sound); };
+$('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(440, .1); };
+new ResizeObserver(mesure).observe(zone); document.fonts?.ready.then(() => { sale = true; }); son(); galerie(); requestAnimationFrame(frame);
+
+}
+</script></body></html>

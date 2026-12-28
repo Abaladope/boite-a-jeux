@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Queens</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{--fond:#96205a;--ombre:#640f39;--accent:#c02a74}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{--ink:#17111c;--creme:#fff8ec;--or:#ffc41f;margin:0;background:var(--fond);color:var(--creme);font:500 16px/1.3 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;color-scheme:light}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;flex:none}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;flex:none}
+header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
+h1{flex:1;margin:0;font-size:20px;line-height:1.05;font-weight:800;white-space:nowrap}h1 small{display:block;font-size:15px;font-weight:700;margin-top:2px;font-variant-numeric:tabular-nums}
+main{height:100%;display:flex;flex-direction:column}
+/* liste des grilles */
+#series{flex:none;display:flex;gap:6px;width:100%;max-width:620px;margin:auto;padding:4px 12px 14px}
+#series button{flex:1;padding:8px 2px 7px;border-radius:14px;background:var(--ombre);font-size:15px;line-height:1.1;font-weight:700;white-space:nowrap}
+#series small{display:block;font-size:13px;font-weight:700}
+#series .on{background:var(--creme);color:var(--ink)}
+#defile{flex:1;overflow-y:auto;overscroll-behavior:contain}
+#numeros{display:grid;grid-template-columns:repeat(auto-fill,minmax(58px,1fr));gap:10px;max-width:620px;margin:auto;padding:4px 12px 32px}
+#numeros button{height:58px;border-radius:15px;background:var(--creme);color:var(--ink);font-size:21px;line-height:1;font-weight:800;box-shadow:0 4px 0 var(--ombre)}
+#numeros small{display:block;font-size:13px;margin-top:3px;font-weight:700}
+#numeros .fait{background:var(--ombre);color:var(--creme);box-shadow:none}
+#numeros .cours{background:var(--or)}
+/* partie */
+#table{flex:1;min-height:0;display:flex;flex-direction:column}
+#zone{flex:1;min-height:0;display:grid;place-items:center;margin:4px 8px;touch-action:none}
+#plateau{position:relative;display:grid;background:#fff;color:var(--ink);box-shadow:0 0 0 4px var(--ink);border-radius:3px;touch-action:none;flex:none}
+#plateau>div{position:relative;display:grid;place-items:center;font-weight:700;line-height:1;overflow:hidden}
+.clavier #plateau>.sel::after{content:"";position:absolute;inset:1px;border:3px solid var(--ink);border-radius:4px}
+#plateau>.saute>*{animation:saute .22s}@keyframes saute{0%{transform:scale(.55)}70%{transform:scale(1.12)}}
+#plateau>.aide{animation:aide 1s}@keyframes aide{0%,50%{box-shadow:inset 0 0 0 99px var(--or)}}
+#plateau>.rate{animation:rate 1.1s}@keyframes rate{0%,25%,50%,75%{box-shadow:inset 0 0 0 99px #ff3b30}12%,37%,62%,100%{box-shadow:inset 0 0 0 99px #ff3b3000}}
+#plateau.gagne>div{animation:vague .5s calc(var(--d)*45ms) both}@keyframes vague{40%{transform:translateY(-22%) scale(1.06);z-index:1}}
+#bas{flex:none;width:100%;max-width:520px;margin:0 auto;padding:10px 12px 14px;min-height:170px;display:flex;flex-direction:column;justify-content:center;gap:12px}
+#outils{display:flex;gap:8px}
+#outils button{flex:1;height:58px;border-radius:15px;background:var(--ombre);font-size:14px;line-height:1.1;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;white-space:nowrap}
+#outils button:active{background:var(--ink)}#outils button:disabled{opacity:.45}
+#outils [aria-pressed=true]{background:var(--or);color:var(--ink)}
+#fin{text-align:center}#fin p{margin:0 0 12px;font-size:25px;line-height:1.1;font-weight:800}#fin small{display:block;font-size:17px;font-weight:700;margin-top:4px}
+#fin div{display:flex;gap:10px;justify-content:center}
+.big{min-height:54px;padding:0 26px;border-radius:16px;background:var(--or);color:var(--ink);font-weight:800;font-size:20px;box-shadow:0 4px 0 #0006}.big.b{background:var(--creme)}
+.big:active,header button:active,#numeros button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--ombre)}
+@media(max-width:560px){header button span{display:none}}
+@media(min-width:700px) and (orientation:landscape){#table{flex-direction:row;max-width:1150px;width:100%;margin:auto}#bas{width:340px;margin:0;padding-right:20px}}
+@media(prefers-reduced-motion:reduce){#plateau>div,#plateau>div>*{animation-duration:.01s!important;animation-delay:0s!important}}
+@media(max-height:620px){#outils button{height:48px}#bas{min-height:0;gap:8px;padding:6px 12px 10px}}
+.queens>div{box-shadow:none}
+.queens>.fd{border-right:1px solid #17111c38}.queens>.fb{border-bottom:1px solid #17111c38}.queens>.bd{border-right:2.5px solid var(--ink)}.queens>.bb{border-bottom:2.5px solid var(--ink)}
+.queens svg{width:calc(var(--u)*.82);fill:var(--ink);stroke:var(--ink)}
+.queens s{width:calc(var(--u)*.34);height:calc(var(--u)*.34);background:linear-gradient(45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%),linear-gradient(-45deg,transparent 42%,var(--ink) 42% 58%,transparent 58%)}
+.queens s.auto{opacity:.42}
+.queens>.faux{background:#d3140a!important}.queens>.faux svg{fill:#fff;stroke:#fff}
+
+</style></head><body>
+<main id="liste">
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Queens</h1><button class="bSon" aria-label="Son"></button></header>
+<div id="defile"><div id="series"></div><div id="numeros"></div></div>
+</main>
+<main id="jeu" hidden>
+<header><button id="bListe" aria-label="Choisir une grille"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Grilles</span></button><h1><span id="titre"></span><small id="temps"></small></h1><button class="bSon" aria-label="Son"></button></header>
+<div id="table"><div id="zone"><div id="plateau"></div></div>
+<div id="bas"><div id="commandes"></div><div id="outils"></div><div id="fin" hidden></div></div></div>
+</main>
+<script>
+{
+const ID = 'queens', SERIES = [{"nom":"7 × 7","n":7,"l":["hhfffffhhhcfffhhhhhfahhhhhffhehddffeebbdffeeebdff5361420","aeeeeebaeeeeeeaceeeeeaaaahffaaaddffaaaddffaddddff6314052","bhhddacbhhhhacfhhhhacffhhhccfffhcccffffgccffffccc3052641","ffffccfaefffffaeffbffaeefbffaeeidffaaaddddaaaaaaa5241360","eeeebbbceebbbbeeebbbbeeebbiieeebdiieffffiifffffgi2036415","iieeaaaiieeecciieeeeciieffcciiifffciiiibffgiiibbb5263140","eeeffffefffffcefffccchffffcchdddggcddggggcddigggg1460352","eeeeeekeeeeekkeeeaaabeeaaadbcefaddbcffaaddfffffdd1536402","ajjjjhhaggjjhhaaggaahaaaaaacaaaffffkaaafffaafffff1536204","eeeeeeeeeeeeaeeffffaecffbbbicfffddicffddddffffddd2513604","bbbbggabbbbbaabbbbaaabbbbehabbeeehakkeeejjkkejjjj4615203","eaaagggeaaccgieeaccciheccccchhhhhcchhhhhhhbbhhhhh4261530","kcccgggcccggggccfggggfffbaggffffaggfffaaadffffddd0253146","cccccccgcccccaggciceeffiieeeffffeeefffffhhfffffhh3602415","ddddddddjdjjddjjjjhdfgbjhhffgbjhaffbbbbabbbbbbbbb5163042","eeebhhdeeebhhheeebhhheeeeaaaeeeaaaaiiffaaaiiifaaa6351420","giiffffiiiifffeeeeeafejeeeffjjeeehfeeefhhffffffff0253146","eeiiicceiiiiigiifigggffffffghhfffgghhbfffgbbbbbbb5036142","eejjjjheeejjjjeeeajjjcceajjjcccaaggcfccaagcffffag6413502","fffeiiibfeeiiibbheeeebbbeeeeeeeeceaeecccaaecccccc1520364","aaaadhhaaaaddheaaaffheaaahhhekchhhhekcchhhecccchh4250613","fffeeeeffhhccefafffcefffffceffiiiciiiiiiiiiiidddd6315024","ifffeeeigfeeeeigfeeheiibbehebbbbhhhbbbbhhhbbbbdhh3160524","cccciffcccgiffcccgfffccccfffehhhfffehddddfhhhhdff4136052","hhbbbgghhbbggghhhbbdghhhfbddchhfddfefffdffeefffff4625031","hhhhhhcfdhhhhcfdhhhhhffhehhaeeeeeaaeeeejjaeeejjaa6130524","iiiiddabbiifaabbggffabgggfffbbgggffggggcffgggcccf4260513","aahhhbdaahhhbdffffhhdffffdddfffdddicffffiicffiiii5146203","cccchhhccchheeccahhhhggaddhhgggdddfggdddffgggggff1642035","ccccgggccfcgggfffcgggddfffiidhfffiedhfefeehheeeee3620514"]},{"nom":"8 × 8","n":8,"l":["eeeccccceeeefcfceeeefffgeeebfffgeeafffffaaaaffffjaaaafffjaaaaahh41735206","ffffffffcfffffffeiibffhheiiffhhheeeefhhheeeeahhheeeehhhheeeeeejh50317426","fhhacckkfffaacckfffaccccffffccccfffeeeeeffiieebbfffeeeebffeeeebb17350246","ccgggaaecaaaaaaecccaaaaafffaaaaaifffffaafffdffaddddddhdddddddddd47160253","eehhhhjheehhhhhheahhhhhhaaaahhhdggaddhddcgddddddcggdbdddggbbbbbd61537024","efffffffeefffffabbbbffffbbbbbiffgbbbiiddggbhddddgbbdddddggbddddd07425361","fffffbbefaffbbbbaaffbbbbaafbbbhdaaddibbdadddddddggddddddggdddddd75264031","eeeaakkcfeeaaaccffaaacccfffahhchdfhhhhhhddhhhhhhdddhhhhhdddhhjhh62731405","keeiieeeeeeeieeeeeeeeeafeeeeeaaahheaaaaajhaaaaaajhjaaagajjjaaaaa04735162","aaaddgffjaaddfffjjadafffajaaaaffaaaaafffaakbabffkakbbbffkkkkkkcf53170246","ggggggjjggggaajjggggaadjbfaaaaddbbbeeaaabbbeaaaabbkeeeaebeeeeeee73615024","ddddiiifdddddiifdddddfefaddddfffaddddfffaaaagbffacccgggfccgggggf42607513","aaggggggaaaffgggdffffggcdffffgccbfffecccbfffecccbfefeeckbbeeeekk52036471","caaaaaaahhaaaaaahhaaajaahheeaaaaheehddaahhhhdffahhbbfffahbbfffff07524136","aaakeeeeaaaeeeeeaaafffeeaaaeeeebaaaaejeeaaaajjejdaaaajjjdhhhaajj36471502","ffffffddfffgffhhfffffcchbffffachbbfffahhbbbhhhhhbbbhhhhhbkbhhhhh73625041","hhaaaffdeeaaaffdeecaaaddeecaaaageeeeaaggeejeaaaajejjjjaajjjjjjja05726413","bdddiiiibbddiiiibddddfffddddffaedddaffaedddaaaaegdaaaaaagaaaaahh41527306","ffffbbbbafffebbbaeeeeeeeaacceeeeaacccekkaaccccccaccccggiacccccci41306257","aaaaaaaajjaaaaafhjjjaaafhhjjaaaabbddaaaabbgggggagggggggaggggggcc57203146","ffffffiiffffffggfffffffgchhffaagccccfaaaccccffffkkcccccckeeccccc64715302","eeeeebbbeeeehbbbejjehhbaeejjaaaaaaaaaaaaaakaaaaackkkaaaacckkaadd14635207","jjhhhhaijjjhccaijjhhhccijjddcccijjgggggibbggiiiibbggggiibbbbbiii63520741","ddddaaaadddddjfadfddffffdfdfffbbffdffffbefffffbbeeecggggccccgggg75263041","aaeeeiigaeeeiiigaeeeeiigaeeeeiffeeefffffeehddfffeehhhfcceehhhhcc04715362","aaaaaajahhhaaaaahhhhbbbahhhhbkkadhhhbkkaddfbbeeeddffeeeedddfeeee63150427","iiiiifffiiififbbeecffffbcccffhhbccchdhhhcaahhhhhaahhhhhhaaahhhhh35174062","feeehhhhfifehhhhfifhhhhhfffaahhhffffaaahfffggahhfbbbbahhbbbbbbdd31506427","hhccccgghhcccggghhhcciiihffiiiiieeeeiiiieeeeeiiiaaeebiiiaaeebiii57026314","aajjjjjhaaaaaahhaaaaadddggaaaaddgggaadddccgggdddefffgdddeeffffdd57462031"]},{"nom":"9 × 9","n":9,"l":["fcccccgggfccccggbgcccacggbgcaaaggbbgcaaaaabbbcaaaddbejccdaddjjjccddddjjjiidjjjjjj052637481","jjaaaaaadjjgaaaaaajjjjaaaaajjjjjaaaajjjbbbaaaejjbbiaaaejebbaaaaeeebbaacceekkkkkkk826135074","aaahhdiiiaahhfffiiaahhfffifeehffffifeeeffffffeeeffffbfejefefebfjjeeeeebfjeeeekkbf580247136","ggggdcdddggggdddddgggdddaaaggggdddaagggfddaaaggfffiiaegbbbiiiiibbbbiiiiibhbbiiiii504738261","bbbbbffifbbbeeffffdbbbfffffddddffffadddddffffdddddffffdddddcfffddhddccccjjhhccccc741863520","ffffffiggffjfffigaffjfjaggaffjjjaaaahfjbaaaaabbjbaaaaabbbbaaaaabbbdaaaaabbbbbkaaa647208135","cciiiiibjcccciddjjcccciddjjccggggjjjccgggggggccaagfffgccaaaaffgccaaaafffckaaaffff746825031","heeeeaakcheeeaaakchheeeaakcheeeeccccheeeefccceeeiefffceeeiiifccbiiiiifgcbiiiiiggc741825306","jjggfffbbgggggffbbgggcggffbiggccgfbbicccccffbcccccfffdcchhccaaachhhccaaahhhhhhhhh152708463","hcchhheeehhhhhhaeehhhdhdaaafhddddddafddddddaaffddgaaaabfddgggjabdddddjjabdddddjjj274831506","ccgggbaaaccdgbbaaaidddbbbaaidddbbbaadddbbbaaadbbbbbaaabbhhbffaebbheeeeeebbbbeeeee413058627","fggffiifffggffffffffffffffcffffffcccfffbfffhhbbbbhhhhhkkkbhhhhhkkkehhhhhkkkeehhdh514682037","bbbbefggcbbbbefcccbbbbbffcdbbibffdddbbiffddddbbbffadddbbbfaadddhbffaaaadbbfaaaaad647281305","kccgggdhhkcccggdhdccccggdddccccgggbdccgggfgbdcfffgffbdfffffffffeefffffffeeaafffff806247513","ffddaddggffddaddddffdddddddffdibbbddfffibbhhhfebbbhhhjbbbbbhhhjbbbbbbhhhbbbhhhhhh746031825","eceeeeaaaeceeeeeiieeeeeeeeifeeebejjdffeebjjddffbbbddddffdddddddfhhddddddfhddddddd718364025","ffgggggggffbggggggfibbgdgggfifggdgccffffffgccffffffffcffeefhhffffeeehaaffffeeaaaf425180637","ffffiaaaefffaaaaaeffffafaaafcffffgaafccfffgggfcdddfjjgfcccdjjjgcccdddjjghhhddjjjg486271530","eeeeeeeeeeeeeaaeeejjeaaaahhjgiiabahhjgiibbbhhbiiibbbbbbbbbbbbbbbbbbbffddbbbbbbfdd240713586","fffaaaaaaffffaaaagfeefeaaaaeeeeeaaaaebeeeaadabbeeeakaahheeeekaaheeccckaacccccccaa285371604","iiiiiccchiciccccchiccccecchiicccehhhidggcffhhidggfffffigggggfffgggbbbfbbgggbbbbba035716248","jjjjbbbaajjjbbbaaajjbbbbadajjbggggddjbbgggdddjbbgddddcjjjgdiiccjhhffficcjjjjffffc062738514","ffgaaaaaaffaaaaabaheaaaabbbheeaeeeekhheeeeekkheeheceekhhhhccekkhdhhhcckcdddddcccc207358164","hbbbbbbiihhjjbjbbihjjjbjggghjjjjjggghajgggggghaagcggccddagcgcccdaaccccckddccccccc740352681","bbbbbbbddbbbbbbbdikebbbbbbikeeeeffbieeefffiiieeefgaaaaeeefggaaaeeefjgaaaeeeejaaaa170263584","cckkccccdccccccccdcccccccccccccccggghhhffcggghhhhfgggghhhafggggbaaafigggbbbiiiiii285741306","jjjhhbbbbjjjjbbekkjjebbeeekjjeeeeeeejjaaaeeeejjjaaaiiejjjgiiiiiddjgiiiiiddjggiiii358620714","gggggggggjjbbgggggjjfffggggjjfffggggjaaffffcgjffffffccjdffiiiicjdffeeeccddfeeeccc730428615","cceeeiiiicceeeeiiiecceeeeiieeeeeebigeeeehhddgeeeahhdddefeahddddafeaaadddaaaaddddd503684172","ggggbbfiiggjggbffijjjjabfffjaaaaafffjjjaaaaffhhhahacffhhhhhhccchhhdhhhcchhhdhcccc285047136"]},{"nom":"10 × 10","n":10,"l":["iiifaaaaakiiffffaaaaiiiiifaaaaiiiiibaaaaiiiiiiaaaaiiiiigggjaiiiiiggggacccceccggacccccccggahccccccccc9375186420","ccddbbbbbbcchddbbbbbccccddibbbcccccddbbbeeccddddbbeccccddgbbeccccdggggaaacaagjggaaaaaaafggaaaaafffgg8261409735","bbfaaaagggbffffaggggbffffacfggbffffffffgbbffffffffeeeffiiiideeeeiiiiiieeeeiiieeikeeeeeeeeekeejeeeeee5864197203","aaakaaafiiaaakaddiiijaaaaddiiiaaaaadiiibaaaaadiiieaaaaaiiieeaaaaiiiieeaaciiieeeehacccceeeehhccccccee7309526841","ejjjjjjdddeejjjjddddjjjjjdddiijjjjhddiiijjjjaccccijjjjacccffjjjjaacaafajaaaccaafaaabaaaaffaaaaaagggg7184259036","jjjbeeiiicjbjbeeiiiijbbbbeiiiihbbbbiibiihabbbbbbbihabbbbbbbiaabbffbbbiaaaaafdgggaaaaaaggggaaaaaagggg9258304617","eeeeegggccieeeeggggceeeeeecccceeeeeacccceeeeehccdceeefhhhdddebffhhhdddeefjjhhdddejjjhhddddjjjjjjdddd7025931684","aaaaaaaceeaaaaaaeeeeaaaaaakkaeaiiaaaaaabaaaaaaaabbdaaaagaabbhhhbbgbbbbhhbbbbbbbbhhhhhhhbbbhhhhjjjbbb7961305824","fffaakkkkkbbfaaaekkkbbbbbeekkkbibbbeeeekbbbbbeeeekbbbbeeeekkggbbbeeeeegbbbdhceeeggdddhheeeggdddhhhee2591830647","aajaaaaeeeaaaaabeeeeffaaaaeeaecfaaaaaaaaccccaaaaahkcccccccahkccccccdddkkcccccdddkcccggcdddcccccgcddd2571693048","akkkaaaaadaakkaaaaaagaaaaaaaaabbbaaaaeeebbhaaaeeeebbeeeeeeeebbeeeeeeeebbbiefeecebbbiiffeeebbiiiiieee9305271864","bbbiigggbbbbbbibbbbbbbbbibbbjjbebbbbaadjeeebbbbbdjehbbbbbdddehhffdddddeffffffcddfffffffdddffffdddddd5146902738","aaaaaaaakkaaaaaaadaaaaaaaaaaaaaaccffaaaaaffffeeeeeaffffefeeeagfffffbbbggggibbbbbgggggbbbbhgggggbbbhh9702531468","bbggdddcddbgggggdcddbbbbgdddddbbbbbhddddkbbabaddadkkbaaaaaadeeeaaaaaiieeaaaaaaaieeeeaaaaaijeeeaaaaai7425918630","kaaacccicckaaaccccccaaaaccccceaaaacaccccaahaaaccccaaaaaaaaccafffagggccbbffffggccbbfffffgggffffffffdg7094253618","ffheeeeeeafhhcceeeaaffcceekkccfffcckkcccffffckccccfffccccgggffffcgggggffiiggggggfiiiiddgggffddddjjgg9146038257","ggggddddbbgggddddbbbfgfiddbbbkfgfidddbbbffffddddbbffffdadabefjhhdadaeefjjhaaaaeefjjjaaaaaaffjjjjaaaa1793502864","ccciddddddecciddddddecciidddddcccgiiiiddcckggggdddaakaabddddaaaaabddddaaaaaaddddaaaaaahdddaaaaahhddf1807425369","ffffhheeeeffffhhheeefffbbeeeeeffffbbbeeeffffffeeaaiffffffjaaifffffjjggifffcddddgffcccdddddffffcddddd4731806925","eeeeeccccckeeeeecicckaaajecicckaaaaaiiidaaaaaaidddaaababidddhhbbbbidddhbbbbbbbdgbbbbbbbgggbbbbbbbbgg7240361859","bbbbdddaaabbbbdddaaabbbkbaaaaebbbbbbaeeebbiibaaaaeiiigaaaafeiigggcaaffiiiggaaaafigigggaaffgggggggjff4038625917","jjjakaaaaejjjaaaaaceddjaaaaccedjjjaaccccdddgfffccciddgfffcccddggffccccgggggfffccggggggffccggggfffhcc4195208637","ffffjjjjjjfffajjjjddgffahhjdddgacahhjjddgaaahhbbbbgaaehhbbbbaaaebbbbbbaaeeeiibbbaeeiiibbbbeeeiiiibbb3792051486","bbaaaaffffbiiaaaffffaiaaaaffffaaaaaajjffaaaaajjfffaaagajjfffaaaaajjfcfddahhjjjeehdhhhjjjjehhhhhhhhhe0274638195","jjjjddddffddddddafffdddddaaiffbddgdaafffbbdgbaaaaabddbbaaaaabbbbaaaaaakbbaaaaaaakbeeaeaaaheeeeeeeehh1479362058","aaaakkkkeeaaaaakkeeecaffaeeeeeddffaeeeeeddffaeeeeedbbbeeeeeeddbbbbjjeeddbbbbbhhhdddibhhhhhiiiibbhhhh6403197582","iiiiidddddiiiiiiidddiiccidddggiicccdbgggiifffbbbjjiiifbbbbbaieeeeebbbaeebbbbbbaaeeekkbkbbaekkkkkkbba5027936814","kkbbhhhhdckkbbbhhhddkbbhhhhdddkbbbhjhdddkbbbbjddddkbbbbbddaabbiaaaadaabiiaaaaaaafifffaaaaafffeeaaaaa9163572804","ciibgggdjjciibbbddjjciiiiiddjjcicieiddjacccceidajacceeeeaaaacceeeeaaaacceeeekaaafceeeekaaafceeekkaaa6473819205","ggdbbiiieedgddbbbieeddddbbbbeedddddbaaecdddaabaaccdddaaaaaccdjaaacacccdjaaacccccdffccccckcdfffccckkk0795241683"]},{"nom":"11 × 11","n":11,"l":["ggggggggggjgggggggggggggggggggdggegkgggggiiieeegggbbiiieeeeeeebbbieeeeebbbbbbhhaaebbbbbbhhaaaabffbbhaaabbbbffbhcaaaabbbbba5829460731","dddddaaaakkdddddaaaakcbbbaaaaakkcbbiaaaaakccbbbaaagaaccjjjaaaaaacfjjjjaeafaafjjeeeeaffffjeeeehhhhffeeeeeeehhffeeeeeeehfffa3026941758","ggggggggggggggggggbgggddgggggbbakddiggggaaaaddddgggaccadjjaagaacaadjjjaaaacccffjjaaaaaccffffeahccccfhffhhhhhcchhhhhhhhccc57a20931468","dfhhjjbbbbbdhhjjjbbbbbdhhhjjbbbbbddhddjjjbbbdddddjjjekkdddddjjeekkdddddggceaadddddgaaeeadddddggaaaaddddggaaaaaddidggggaaa16358a70942","bbhhhhhhhhebbhhhhhhheebbbhhhhhheebbbbhfhccecdjaaaaaccccdjaaaaaccccdddaaackcccdiddaacccccdidddcccccciiidddccccgiidddddcccc692514738a0","dddddddddddigdddddddddaggdddddbbdaagggddddbbaccggdfddbeaccceffeheeaacaeeeeeeeaacaaaeeeeeaaaaaeeejeeaaaakeeejeeaaaakkeejjj5093682714a","cckaajjjfffcckkaaaafahcckaaaaaaahccaaaaaahhhcaaaaaaaeeecccaaaaaieiaaaaaaaaiiiddaaaaigiiidddaaaiiiiidddaiaiiiiidddbiiiiiii582a0947163","bbbfffffcccbbbbfffffhhbkbbfffffjjkkbbffjfjjjekbfffjjjjjeebfffjjjjjeeieajjjjjjeeeeaajjjjjeeeeaajjjjjeeeggjjjjjjeeeejjjdjjj8a631925047","fffffffiiiiffffddgiiiiffffffgifeifffjfffffeefjfjjhhffeefjjjjaaaeeejjjaaaaaaaeaaaaaaaeeeeaaaaaaaaceebkaaaaaacccbkkaaaaaccc9461537a802","ffiibbbeeeefiibbbeeeeefffbbbeeeeeffffjjjjeeeffffaaaeeeefffaaeeeeeefffhaeeeegeffhhkkkkkkeffhhcckkkkkffhhccckkkkcccccdckkkk61a70392485","gggggggbbbbggggggggdbbjjggfggiibajjjffgfiaaajjjffffiafajejeffffaffeeeehfhfaffeeeehhhffffceekhhhhfffckkkhhhhhhfcchhhhhhhhfa8697251304","ggddbbbiiiigggbbbbbiiigbbbbbbbiiigggbbbbbiiigggggbbbbifgggggehhfffggggkeaafffggggkccaaffggggkccccccjggkkccccccggggccccccc2931a758406","iiegggggkkkiieeegggkgkiiegggggggkeeeeggggggkeeeegajggggbeeeaajffggbeeaaaafffghheehafffffhheehffhfffhhhhhhfhhfchhhhhhhhddc915260374a8","ggggggeeeehjgggggiehehfffgfgiehhhfffffciihhhbbffccchhhhbbbfffcchhhbbbfaccchhhbbaaaacchhhbbbbaakchhhbbbbaahhhhhbbbbbahhhdh80372a51649","ffffdddddcdffffdiiddddffffdiiidddgjefiiiiiddgeeeiiiiiiiggeeieiiiiigeeeeeeeeiieeeeekkkeeieeeeekkkbaahhheekkkaaaheeeekkkaaa9731504682a","cceeeeeeeiicceeeeeeeggachekkkkeegahhhkakkeeeahhhhaeeeeeahbbbaaffeeabbbbaaffeeajjaaaaffeeaaaaaadffeeaaaaaadffeeaaaaadddfee90a68142735","gggggggdddfgggggbdddffggkggadddfdgckggadddddgckaaaahdddgcccaadddddaacaaaaadddaaeaaaaaiidaaeeeaaaiidaaaaaaaaaaaaaaajaaaaaa059271a8364","aaajjjjggggaaggjgggggkaaagggggggkaaaggggbgggaaagggggffgaaaagcgffffaiaadffffffaaaadffffffaaeedffffffheehhffffffhhhhhffffff68a70514293","jfffeeeeeeejjffieeeeeejaafieeeaeejaaaieiaaeeaaaiiiiaeebdaaaaaaaaabaaaaaaaahhbggaaaaahhhhggagaagchhhgggggggcchcggggggkkccc3194a085726","ggggggggggggeeggdggggggeegggggcggffeffgggcckfffffgggcccffffffffcccjjjffffccccjhhfffiiiccjjhhfaaaiccjjbbfaaaiccjjjaaaaaccc751a4902836","adddddcccccaahddccccccaadddccccccaafddccfgccaffffffffffaafbbffffffakbbbjjffffkkbbbffffiikkbbiiiiiiikeeiiiiiiiieeeeiiiiiii52a80964173","bbffffffjjjibfffffjjjjibbffaffjjjieffaafffhhieeaafffhhhaaaaaaaachhaaaaaaaahhhaaaaaaaahhhaaaaaagahhhaaakaagadhhaaakaaaaddh1740285a639","kkeehhhhhhhkkeeeffhdddeeeefffddddfffiiffddddfffffffddddfffffffddddfffffjjjjgbffffjjajgggcffffaaaaggcffffagggggffffggggggg172493a5806","jjeehhhhdiijjebddhddiijjbbdhhddiijjjjdddddiijddddddddiiggggaddddicggggaadddicgggggadddffggggaaadfffkgggagggggfkgggggggggg263197a5804","ffffifffeecfffffffeeecffffffffeeefffffffffeedffffhfhjebddffhhhhjbbdddbbbhjjbbaadbbbjjjbbgggbbbbjjbbggbbbbbjbbbggbbbbbbbkb4a835170269","iiiidddddddiiibbdbbdddiiffbbbddddifffbbbddddiffabbbbbddiffaaaaaagdifcaaeeekggeeceeeeekegeeeeeeeeeeeeejjjeeeeeheejjeeeehhh7051392864a","gccciiifdddgcccciiiiddgccceeiidddcccceebbdddceeceebbbddcecceeebdddceeeeeebbddkkeeeeehhdjkeeeeeahhhjeeeeeeaaajjeeeeaaaaajj750269318a4","dddjjjjhbbbdddjjjjbbbbdaajggbbbfbaajjggggbffaaaagfggbffaagggffgbffaagggffffffeaaagffffffeeekgcffiffeekkkcfciffeekkkccciff72a36190584","eaaaaaaaagkeeaaaaaaggkhaaaadaaagghhaaadddggghaaddddjbbbhaddddjjbbbddddddjbbbbdddddddddbbddddfdfbbbbddiifffbbbbdiiccffbbbba1380759624","aaaaaeeeeeeaaaaaaeeekehahhaaeeekkhahhheeeeeghhhhheeeeegjhhffcceeegjjjffffggggjbjddigggggjbjdiiiggggbbbddiiigggbbbbbiigggg8592a640371"]}];
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+/* Partie commune aux jeux de grilles : liste, chrono, sauvegarde, annuler, indice, fin.
+   Chaque jeu fournit un objet JEU :
+     neuf(niveau, n)  -> état de départ E, un objet simple qui se sauve en JSON (E.t = chrono, ajouté ici)
+     monte()          prépare le plateau et les boutons (plateau(n), outil(...)), une fois par grille ouverte
+     peint()          remet l'écran d'accord avec E
+     touche(c, geste) une case touchée ; geste vaut 'clic', ou 'glisse' pour les cases suivantes sous le doigt
+     fautes()         cases du joueur différentes de la solution
+     fini()           la grille est terminée et juste
+     indice()         [case, action] à donner au joueur
+     auto()           facultatif : [[case, action], ...] quand il ne reste plus rien à décider, sinon []
+     touches(e)       facultatif : clavier propre au jeu */
+const $ = id => document.getElementById(id);
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem(ID + '.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { v == null ? localStorage.removeItem(ID + '.' + k) : localStorage.setItem(ID + '.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, ...load('reglages', {}) };
+const icone = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`, duree = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
+let E = null, N = 0, ici = null, serie = load('serie', 0), pile = [], occupe = false, sel = -1, horloge = 0, cases = [], tours = 0; // ici : [série, numéro] de la grille ouverte ; tours change à chaque grille ouverte
+const cle = (s, i) => s + '.' + i;
+
+/* ---------- liste ---------- */
+function liste() {
+  arrete(); E = null; ici = null; tours++; occupe = false; save('ouverte', null); $('jeu').hidden = true; $('liste').hidden = false; serie = Math.min(serie, SERIES.length - 1);
+  const faits = load('faits', {});
+  $('series').replaceChildren(...SERIES.map((s, k) => {
+    const b = document.createElement('button'), n = s.l.filter((_, i) => cle(k, i) in faits).length; b.className = k === serie ? 'on' : ''; b.setAttribute('aria-pressed', k === serie);
+    b.innerHTML = `${s.nom}<small>${n} / ${s.l.length}</small>`; b.onclick = () => { serie = k; save('serie', k); beep(420, .06, 'sine', .04); liste(); }; return b;
+  }));
+  $('numeros').replaceChildren(...SERIES[serie].l.map((_, i) => {
+    const b = document.createElement('button'), k = cle(serie, i), t = faits[k], p = load('p.' + k, null); b.className = p ? 'cours' : t !== undefined ? 'fait' : '';
+    b.innerHTML = `${i + 1}${p || t !== undefined ? `<small>${duree(p ? p.t : t)}</small>` : ''}`; b.setAttribute('aria-label', `Grille ${i + 1}${p ? ', en cours' : t !== undefined ? ', terminée' : ''}`);
+    b.onclick = () => { beep(420, .08); ouvre(serie, i); }; return b;
+  }));
+}
+
+/* ---------- partie ---------- */
+function ouvre(s, i) {
+  const S = SERIES[s]; ici = [s, i]; serie = s; save('serie', s); save('ouverte', ici); N = S.n; pile = []; occupe = false; sel = -1; tours++;
+  E = { ...JEU.neuf(S.l[i], N), t: 0, ...load('p.' + cle(s, i), {}) };
+  $('liste').hidden = true; $('jeu').hidden = false; $('fin').hidden = true; $('bas').style.minHeight = ''; $('commandes').hidden = $('outils').hidden = false; $('titre').textContent = `${S.nom} n° ${i + 1}`; $('temps').textContent = duree(E.t);
+  $('commandes').replaceChildren(); $('outils').replaceChildren(); $('plateau').className = '';
+  outil('annule', 'Annuler', '<path d="M9 6 4 11l5 5M4 11h10a5.500 5.500 0 0 1 0 9"/>', annule); JEU.monte();
+  outil('indice', 'Indice', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/>', indice);
+  mesure(); montre(); demarre(); suite();
+}
+function plateau(n, classe = '') { // n lignes de n cases ; une page peut aussi remplir #plateau elle-même
+  const p = $('plateau'); p.className = classe; p.style.gridTemplateColumns = `repeat(${n},var(--u))`; p.style.gridAutoRows = 'var(--u)';
+  p.replaceChildren(...Array.from({ length: n * n }, () => document.createElement('div'))); cases = [...p.children];
+}
+function outil(id, nom, dessin, action) { const b = document.createElement('button'); b.id = 'o-' + id; b.innerHTML = icone(dessin) + nom; b.onclick = () => { if (!occupe) action(); }; $('outils').append(b); return b; }
+function mesure() { if (!E) return; const z = $('zone'); $('plateau').style.setProperty('--u', Math.max(16, Math.min(66, Math.floor(Math.min(z.clientWidth - 8, z.clientHeight - 8) / N))) + 'px'); }
+function montre() { $('o-annule').disabled = !pile.length; cases.forEach((d, c) => d.classList.toggle('sel', c === sel)); JEU.peint(); }
+function garde() { if (ici) save('p.' + cle(...ici), E); }
+// Tout changement passe par ici : il devient annulable, il est sauvé, et la fin est vérifiée. memeGeste : s'ajoute au précédent.
+function change(f, memeGeste) { const avant = JSON.stringify(E); f(); if (JSON.stringify(E) === avant) return false; if (!memeGeste) pile.push(avant); garde(); montre(); suite(); return true; }
+function annule() { if (!pile.length) return; const t = E.t; E = { ...JSON.parse(pile.pop()), t }; beep(300, .07, 'sine', .05, 0, .8); garde(); montre(); }
+function effet(c, nom) { const d = cases[c]; if (!d) return; d.classList.remove(nom); void d.offsetWidth; d.classList.add(nom); setTimeout(() => d.classList.remove(nom), 1100); }
+function indice() {
+  const f = JEU.fautes(); if (f.length) { f.forEach(c => effet(c, 'rate')); return beep(170, .16, 'triangle', .07, 0, .7); }
+  const r = JEU.indice(); if (!r) return; sel = r[0]; beep(660, .12, 'sine', .05); change(r[1]); effet(r[0], 'aide');
+}
+function suite() { // victoire, ou fin automatique quand il ne reste plus rien à décider
+  if (occupe) return; if (JEU.fini()) return gagne(); const l = JEU.fautes().length ? [] : JEU.auto?.() || []; if (!l.length) return;
+  occupe = true; sel = -1; const moi = tours; l.forEach(([c, f], k) => setTimeout(() => { if (moi !== tours) return; f(); garde(); montre(); effet(c, 'saute'); beep(523.25, .08, 'sine', .04); if (k === l.length - 1) { occupe = false; suite(); } }, 260 + k * 90));
+}
+function gagne() {
+  occupe = true; arrete(); const [s, i] = ici, k = cle(s, i), faits = load('faits', {}), t = Math.round(E.t), l = SERIES[s].l;
+  const autres = l.map((_, j) => faits[cle(s, j)]).filter(v => v !== undefined), record = autres.length && t < Math.min(...autres);
+  faits[k] = Math.min(t, faits[k] ?? t); save('faits', faits); save('p.' + k, null); save('ouverte', null); const c0 = Math.max(0, sel); sel = -1; montre();
+  cases.forEach((d, c) => d.style.setProperty('--d', Math.abs(c % N - c0 % N) + Math.abs(Math.floor(c / N) - Math.floor(c0 / N)))); $('plateau').classList.add('gagne'); jingle(true);
+  let p = null; for (let q = 1; q < l.length && !p; q++) if (!(cle(s, (i + q) % l.length) in faits)) p = [s, (i + q) % l.length];
+  for (let q = 1; q < SERIES.length && !p; q++) { const z = (s + q) % SERIES.length, j = SERIES[z].l.findIndex((_, j) => !(cle(z, j) in faits)); if (j >= 0) p = [z, j]; }
+  $('bas').style.minHeight = $('bas').offsetHeight + 'px'; $('commandes').hidden = $('outils').hidden = true; $('fin').hidden = false;
+  $('fin').innerHTML = `<p>Grille réussie !<small>${duree(t)}${record ? ', ton meilleur temps' : ''}</small></p><div><button class="big b" id="bAutres">Grilles</button>${p ? '<button class="big" id="bSuite">Suivante</button>' : ''}</div>`;
+  $('bAutres').onclick = liste; if (p) { $('bSuite').onclick = () => { beep(420, .08); ouvre(...p); }; $('bSuite').focus({ preventScroll: true }); }
+}
+
+/* ---------- chrono, doigt, clavier, boutons ---------- */
+let vu = 0;
+function compte() { if (!E) return; const n = performance.now(); E.t += (n - vu) / 1000; vu = n; $('temps').textContent = duree(E.t); }
+function demarre() { arrete(); vu = performance.now(); horloge = setInterval(compte, 500); }
+function arrete() { if (horloge) { clearInterval(horloge); horloge = 0; compte(); } }
+let doigt = null;
+const sous = e => { const r = $('plateau').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
+$('plateau').addEventListener('pointerdown', e => {
+  if (occupe || !cases.length || doigt) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return; doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
+});
+addEventListener('pointermove', e => {
+  if (!doigt || e.pointerId !== doigt.id || occupe) return; const c = sous(e); if (c < 0 || c === doigt.c) return; // toutes les cases entre deux positions comptent, même si le doigt va vite
+  const x0 = doigt.c % N, y0 = Math.floor(doigt.c / N), dx = c % N - x0, dy = Math.floor(c / N) - y0, k = Math.max(Math.abs(dx), Math.abs(dy)); doigt.c = c;
+  for (let i = 1; i <= k && E && !occupe; i++) JEU.touche((y0 + Math.round(dy * i / k)) * N + x0 + Math.round(dx * i / k), 'glisse');
+});
+for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (doigt?.id === e.pointerId) doigt = null; });
+addEventListener('keydown', e => {
+  if (!E || occupe) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return annule(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
+  if (d && cases.length) { e.preventDefault(); document.body.classList.add('clavier'); document.activeElement?.blur(); const x = sel < 0 ? 0 : (sel % N + d[0] + N) % N, y = sel < 0 ? 0 : (Math.floor(sel / N) + d[1] + N) % N; sel = y * N + x; montre(); return; }
+  if (JEU.touches?.(e)) return e.preventDefault();
+  if ((e.key === ' ' || e.key === 'Enter') && sel >= 0 && !e.target.closest?.('button')) { e.preventDefault(); JEU.touche(sel, 'clic'); }
+});
+function son() { for (const b of document.querySelectorAll('.bSon')) { b.innerHTML = icone(`<path d="M4 9v6h4l5 4V5L8 9z" fill="currentColor"/>${opt.sound ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9.500l5 5M22 9.500l-5 5"/>'}`); b.setAttribute('aria-pressed', opt.sound); } }
+for (const b of document.querySelectorAll('.bSon')) b.onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(520, .1); b.blur(); };
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+$('bListe').onclick = () => { if (E && !occupe) garde(); liste(); };
+document.addEventListener('visibilitychange', () => { if (!E || $('fin').hidden === false) return; if (document.hidden) { arrete(); garde(); } else demarre(); });
+addEventListener('pagehide', () => { if (E && $('fin').hidden) { compte(); garde(); } });
+new ResizeObserver(mesure).observe($('zone'));
+function lance() { son(); const o = load('ouverte', null); if (o && SERIES[o[0]]?.l[o[1]]) ouvre(...o); else liste(); } // à appeler à la fin du jeu
+/* Queens : une couronne par ligne, par colonne et par couleur, et deux couronnes ne se touchent jamais, même en coin */
+const TONS = ['#ff5a5f', '#ffb02e', '#ffe94a', '#7ed957', '#1fb58f', '#7fe3ff', '#4a8dff', '#a06bff', '#ff8fd0', '#e6d3b3', '#a9adb8']; // mêmes couleurs que fabrique.js
+const COURONNE = '<svg viewBox="2 3 20 20"><path d="M3.500 7.500l4.500 4L12 5l4 6.500 4.500-4L19 18.500H5z" stroke-width="1.600" stroke-linejoin="round"/></svg>';
+let Z = [], SOL = [], croix = load('croix', true), trait = null; // croix : les cases interdites se barrent seules ; trait : ce que le doigt étale
+const lig = c => Math.floor(c / N), col = c => c % N, reines = () => E.g.flatMap((v, c) => v === 2 ? [c] : []);
+const vise = (a, b) => a !== b && (lig(a) === lig(b) || col(a) === col(b) || Z[a] === Z[b] || Math.abs(lig(a) - lig(b)) < 2 && Math.abs(col(a) - col(b)) < 2);
+const pose = c => () => { E.g[c] = 2; };
+const JEU = {
+  neuf(t, n) { Z = [...t.slice(0, n * n)].map(c => c.charCodeAt(0) - 97); SOL = [...t.slice(n * n)].map((x, y) => y * n + parseInt(x, 36)); return { g: Z.map(() => 0) }; }, // 0 vide, 1 croix, 2 couronne
+  monte() {
+    plateau(N, 'queens'); cases.forEach((d, c) => { d.style.background = TONS[Z[c]]; if (col(c) < N - 1) d.classList.add(Z[c + 1] === Z[c] ? 'fd' : 'bd'); if (lig(c) < N - 1) d.classList.add(Z[c + N] === Z[c] ? 'fb' : 'bb'); });
+    outil('croix', 'Croix auto', '<path d="M4 4h16v16H4zM9 9l6 6M15 9l-6 6"/>', () => { croix = !croix; save('croix', croix); beep(420, .06, 'sine', .04); montre(); });
+    outil('vide', 'Effacer', '<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>', () => change(() => { E.g.fill(0); }) && beep(300, .1, 'sine', .05, 0, .7));
+  },
+  peint() {
+    const R = reines(); $('o-croix').setAttribute('aria-pressed', croix);
+    cases.forEach((d, c) => { const v = E.g[c], vu = v < 2 && croix && R.some(r => vise(r, c)); d.classList.toggle('faux', v === 2 && R.some(r => vise(r, c)));
+      const h = v === 2 ? COURONNE : v === 1 || vu ? `<s class="${v ? '' : 'auto'}"></s>` : ''; if (d.dataset.h !== h) { d.innerHTML = h; d.dataset.h = h; } });
+  },
+  touche(c, geste) { // toucher : croix, puis couronne, puis rien ; glisser étale les croix, ou les efface si on part d'une croix
+    if (geste === 'clic') {
+      const v = E.g[c], auto = !v && croix && reines().some(r => vise(r, c)); sel = c; trait = { v, premier: c, commence: false, fait: !auto };
+      if (auto) return beep(170, .08, 'triangle', .04, 0, .8); // déjà barrée par une couronne
+      change(() => { E.g[c] = (v + 1) % 3; }); effet(c, 'saute'); beep(v === 1 ? 523.25 : v ? 300 : 392, v === 1 ? .14 : .05, 'sine', v === 1 ? .07 : .04, 0, v === 2 ? .8 : 1.1); return;
+    }
+    if (!trait || trait.v === 2) return;
+    if (!trait.commence) { trait.commence = true; if (trait.v === 1) change(() => { E.g[trait.premier] = 0; }, true); }
+    const vers = trait.v ? 0 : 1; if (E.g[c] === 1 - vers && !(vers && croix && reines().some(r => vise(r, c)))) { change(() => { E.g[c] = vers; }, trait.fait); trait.fait = true; beep(392, .04, 'sine', .025, 0, 1); }
+  },
+  fautes: () => E.g.flatMap((v, c) => v === 2 && !SOL.includes(c) || v === 1 && SOL.includes(c) ? [c] : []),
+  fini: () => reines().length === N && SOL.every(c => E.g[c] === 2),
+  indice() { const l = SOL.filter(c => E.g[c] !== 2), R = reines(), libres = c => E.g.filter((v, d) => Z[d] === Z[c] && !v && !R.some(r => vise(r, d))).length; if (!l.length) return null; const c = l.reduce((a, b) => libres(b) < libres(a) ? b : a); return [c, pose(c)]; },
+  auto() { const l = SOL.filter(c => E.g[c] !== 2); return l.length === 1 ? [[l[0], pose(l[0])]] : []; }, // la dernière n'a plus qu'une place
+};
+lance();
+}
+</script></body></html>
