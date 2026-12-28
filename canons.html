@@ -587,14 +587,19 @@ function rapide() { opt.vite = opt.vite === 1 ? 2 : 1; save('reglages', opt); de
 let doigt = null; // le doigt (ou la souris) qui vise ; un autre doigt peut toucher les canons en même temps
 const ou = ev => { const r = cv.getBoundingClientRect(); return [(ev.clientX - r.left) / e, (ev.clientY - r.top) / e]; };
 const cible = (x, y) => ({ x: Math.max(4, Math.min(LARG - 4, x)), y: Math.max(8, Math.min(MUR - 8, y)) });
+// au doigt, le viseur est environ 1,5 cm au-dessus pour ne pas être caché par le pouce ; près de la muraille l'écart se resserre pour atteindre les gobelins du bas
+const visee = (ev, x, y) => {
+  if (ev.pointerType === 'mouse') return cible(x, y);
+  const d = 78 / e, bas = 420, fin = MUR + 28; return cible(x, y < bas ? y - d : bas - d + (y - bas) / (fin - bas) * (MUR - 8 - bas + d));
+};
 const lache = () => { doigt = null; G.vise = null; };
-addEventListener('pointermove', ev => { if (ev.pointerId === doigt) G.vise = cible(...ou(ev)); });
+addEventListener('pointermove', ev => { if (ev.pointerId === doigt) G.vise = visee(ev, ...ou(ev)); });
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, ev => { if (ev.pointerId === doigt) lache(); });
 cv.addEventListener('contextmenu', ev => ev.preventDefault());
 cv.addEventListener('pointerdown', ev => {
   const [x, y] = ou(ev); ev.preventDefault(); if (etat !== 'joue' || ev.button > 0) return;
   if (y > BAS - 8) { const k = CASES.findIndex(a => x >= a - 2 && x < a + 47); if (k >= 0) return joueBonus(k); if (x > 338) return rapide(); }
-  else if (doigt === null) { doigt = ev.pointerId; G.vise = G.clic = cible(x, y); try { cv.setPointerCapture(doigt); } catch {} }
+  else if (doigt === null) { doigt = ev.pointerId; G.vise = G.clic = visee(ev, x, y); try { cv.setPointerCapture(doigt); } catch {} }
 });
 addEventListener('keydown', ev => {
   if (ev.ctrlKey || ev.metaKey || ev.altKey || ev.repeat) return; const d = ev.code.match(/^(?:Digit|Numpad)([1-3])$/);
@@ -652,7 +657,7 @@ function atelier() {
   const ligne = L => { const tete = `<div class="nom"><canvas width="120" height="120" data-c="${L.i}"></canvas><b>${L.nom}</b></div>`;
     if (L.i >= 0 && !S.niv[L.i]) { const p = E.prix(S, 'canon', L.i); return `${tete}<button class="neuf ${classe(p)}" data-q="canon" data-i="${L.i}"><span>${DIT[L.i]}</span>${cout(p)}</button>`; }
     return tete + L.c.map(([q, f], k) => { const p = E.prix(S, q, L.i); return `<button class="${classe(p)}" data-q="${q}" data-i="${L.i}" aria-label="${L.nom}, ${COLS[k][0].toLowerCase()}">${saut(p, f())}${cout(p)}</button>`; }).join(''); };
-  $('atelier').innerHTML = `<h2>${h}</h2>${b ? `<div id="gain"><span class="sous">+${nb(b.or)}</span><b>Meilleure série : ${b.combo}</b></div>` : S.rembourse ? `<div id="gain"><b>Munitions remboursées</b><span class="sous">+${nb(S.rembourse)}</span></div>` : ''}${debut ? `<p>${matchMedia('(pointer:coarse)').matches ? 'Garde le doigt appuyé' : 'Garde le clic appuyé'} sur les gobelins pour tirer.</p>` : ''}${S.vague > 1 ? `<div id="vagues" aria-label="Choisir une vague">${Array.from({ length: S.vague }, (_, i) => `<button data-v="${i + 1}"${i + 1 === n ? ' aria-current="true"' : ''} aria-label="Vague ${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}<div id="suite" aria-label="Prochaine vague"></div>${debut ? '' : `<div id="ameliore"><div id="canons"><span></span>${COLS.map(([t, d]) => `<span class="col">${svg(d)}${t}</span>`).join('')}${LIGNES.map(ligne).join('')}</div><div id="autres">${AUTRES.map(([q, nom, f, sur, d]) => { const p = E.prix(S, q); return `<button class="${q} ${classe(p)}" data-q="${q}">${svg(d)}<strong>${nom}</strong>${saut(p, f())}<small>${sur}</small>${cout(p)}</button>`; }).join('')}</div></div>`}<button class="go">${n < S.vague ? 'Rejouer la vague' : 'Vague'} ${n}</button>`;
+  $('atelier').innerHTML = `<h2>${h}</h2>${b ? `<div id="gain"><span class="sous">+${nb(b.or)}</span><b>Meilleure série : ${b.combo}</b></div>` : S.rembourse ? `<div id="gain"><b>Munitions remboursées</b><span class="sous">+${nb(S.rembourse)}</span></div>` : ''}${debut ? `<p>${matchMedia('(pointer:coarse)').matches ? 'Garde le doigt appuyé pour tirer. Le viseur est juste au-dessus du pouce.' : 'Garde le clic appuyé sur les gobelins pour tirer.'}</p>` : ''}${S.vague > 1 ? `<div id="vagues" aria-label="Choisir une vague">${Array.from({ length: S.vague }, (_, i) => `<button data-v="${i + 1}"${i + 1 === n ? ' aria-current="true"' : ''} aria-label="Vague ${i + 1}">${i + 1}</button>`).join('')}</div>` : ''}<div id="suite" aria-label="Prochaine vague"></div>${debut ? '' : `<div id="ameliore"><div id="canons"><span></span>${COLS.map(([t, d]) => `<span class="col">${svg(d)}${t}</span>`).join('')}${LIGNES.map(ligne).join('')}</div><div id="autres">${AUTRES.map(([q, nom, f, sur, d]) => { const p = E.prix(S, q); return `<button class="${q} ${classe(p)}" data-q="${q}">${svg(d)}<strong>${nom}</strong>${saut(p, f())}<small>${sur}</small>${cout(p)}</button>`; }).join('')}</div></div>`}<button class="go">${n < S.vague ? 'Rejouer la vague' : 'Vague'} ${n}</button>`;
   const V = $('vagues'), A = V?.querySelector('[aria-current]'); if (A) V.scrollLeft = A.offsetLeft - V.clientWidth / 2 + 22;
   if (V) V.onwheel = ev => { V.scrollLeft += ev.deltaY; ev.preventDefault(); };
   for (const [t, k] of Object.entries(compte)) { const d = document.createElement('div'), c = document.createElement('canvas'), u = t === 'chef' || t === 'brute' ? 48 : 38; c.width = c.height = u * 2; c.style.width = c.style.height = u + 'px'; const x = c.getContext('2d'); x.translate(u, u * 1.16); x.scale(u / 27, u / 27); gobelin(x, t, 0, t === 'bouclier'); d.append(c, '× ' + k); $('suite').append(d); }
