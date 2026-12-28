@@ -34,6 +34,11 @@ h1{flex:1;margin:0;font-size:20px;line-height:1.05;font-weight:800;overflow:hidd
 #zone{flex:1;min-height:0;position:relative;overflow:hidden;background:var(--ombre);touch-action:none}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 #outils{position:absolute;right:10px;bottom:10px;display:flex;gap:8px}
+#serie{position:absolute;left:10px;top:10px;height:36px;padding:0 13px 0 9px;border-radius:18px;background:var(--creme);color:var(--ink);box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;gap:5px;font-weight:700;font-size:15px;line-height:1;pointer-events:none;white-space:nowrap}
+#serie svg{color:#1c9a4b;stroke-width:3.500}#serie b{font-size:19px;font-weight:800}#serie span{margin-left:7px;padding-left:10px;border-left:2px solid #ddd0ba}#serie span b{font-size:15px}
+#serie.juste #sN{animation:juste .25s}@keyframes juste{50%{transform:scale(1.3)}}
+#serie.rate{animation:rate .4s}@keyframes rate{0%,60%{background:#ff3b30;color:#fff}20%{transform:translateX(-5px)}45%{transform:translateX(5px)}70%{transform:translateX(-3px)}}
+#bilan{flex-basis:100%;margin:0;text-align:center;font-size:19px;font-weight:800}
 #palette{flex:none;background:var(--creme);display:grid;grid-template-rows:repeat(2,54px);grid-auto-flow:column;grid-auto-columns:54px;gap:4px;padding:8px 10px 10px;overflow-x:auto;overscroll-behavior:contain;scrollbar-width:none;touch-action:pan-x;box-shadow:0 -4px 0 var(--ombre)}
 #palette::-webkit-scrollbar{display:none}
 #palette button{position:relative;width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-size:18px;font-weight:800;line-height:1}
@@ -56,8 +61,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 <header><button id="bRetour" aria-label="Retour aux dessins"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Dessins</span></button><h1><span id="nom"></span><small id="avance"></small></h1>
 <button id="bSound" aria-label="Son"></button></header>
 <div id="zone"><canvas id="cv"></canvas>
+<div id="serie"><svg class="i" viewBox="0 0 24 24"><path d="M4 12.500l5.500 5.500L20 7"/></svg><b id="sN">0</b> sans erreur<span>Record <b id="sM">0</b></span></div>
 <div id="outils"><button id="bTout" aria-label="Voir tout le dessin"><svg class="i" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button><button id="bAide" aria-label="Trouver une zone de cette couleur"><svg class="i" viewBox="0 0 24 24"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg></button></div>
-<div id="fin" hidden><button class="big" id="bAutre">Un autre dessin</button><button class="big b" id="bFilm">Revoir</button></div></div>
+<div id="fin" hidden><p id="bilan"></p><button class="big" id="bAutre">Un autre dessin</button><button class="big b" id="bFilm">Revoir</button></div></div>
 <div id="palette" role="toolbar" aria-label="Couleurs"></div>
 </main>
 <script>
@@ -153,7 +159,7 @@ const opt = { sound: true, ...load('reglages', {}) };
 const cv = $('cv'), cx = cv.getContext('2d');
 let J = null, G = null, info = null, sel = -1, chemins = [], traitsP = [], lignes = null;
 let vue = { s: 1, x: 0, y: 0 }, W = 1, H = 1, dpr = 1, smin = 1, smax = 12;
-let anims = [], rate = null, glisse = null, film = null, prevu = false, suite = 0;
+let anims = [], rate = null, glisse = null, film = null, prevu = false, serie = { s: 0, m: 0, e: 0 }; // zones justes d'affilée, meilleure série, erreurs
 
 /* ---------- galerie ---------- */
 function galerie() {
@@ -270,8 +276,8 @@ cv.addEventListener('wheel', e => { e.preventDefault(); if (!film && $('fin').hi
 /* ---------- partie ---------- */
 function commence(j) {
   attend = null; J = j; const d = load('d.' + J.id, null); G = Engine.partie(J, d?.n === J.zones.length ? d.o : []);
-  $('galerie').hidden = true; $('jeu').hidden = false; $('fin').hidden = true; $('outils').hidden = false; $('nom').textContent = info.nom;
-  anims = []; rate = glisse = film = null; suite = 0; doigts.clear(); prepare(); sel = G.reste[0] ? 0 : Engine.suivante(G, 0); palette(); compte();
+  $('galerie').hidden = true; $('jeu').hidden = false; $('fin').hidden = true; $('outils').hidden = false; $('nom').textContent = info.nom; serie = { s: d?.s || 0, m: d?.m || 0, e: d?.e ?? (G.ordre.length ? null : 0) }; // e null : commencé avant le compteur
+  anims = []; rate = glisse = film = null; doigts.clear(); prepare(); sel = G.reste[0] ? 0 : Engine.suivante(G, 0); palette(); compte(); montre();
   W = $('zone').clientWidth; vue.s = smin; mesure(); vue = entier(); if (Engine.fini(G)) termine(false);
 }
 const clair = h => { const n = parseInt(h.slice(1), 16); return (n >> 16) * .3 + (n >> 8 & 255) * .59 + (n & 255) * .11 > 135; };
@@ -285,7 +291,7 @@ function palette() {
 function jauge(i) { const b = $('c' + i); if (b) { b.style.setProperty('--p', (1 - G.reste[i] / G.total[i]) * 100); b.setAttribute('aria-label', `Couleur ${i + 1}, encore ${G.reste[i]}`); } }
 function choisit(i, muet) {
   $('c' + sel)?.classList.remove('on'); sel = i; const b = $('c' + i); if (!b) return demande();
-  b.classList.add('on'); jauge(i); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: muet ? 'auto' : 'smooth' }); if (!muet) beep(330 + i * 2, .06, 'sine', .04); demande();
+  b.classList.add('on'); jauge(i); b.scrollIntoView({ block: 'nearest', inline: 'center', behavior: muet ? 'auto' : 'smooth' }); if (!muet) beep(420, .06, 'sine', .04); demande();
 }
 function compte() { const p = G.ordre.length / J.zones.length; $('avance').textContent = `${Engine.fini(G) ? 100 : Math.min(99, Math.floor(p * 100))} %  ·  ${G.ordre.length} / ${J.zones.length} zones`; }
 function sous(x, y) { cx.setTransform(1, 0, 0, 1, 0, 0); return J.zones.find(z => x >= z.b[0] && x <= z.b[2] && y >= z.b[1] && y <= z.b[3] && cx.isPointInPath(chemins[z.i], x, y, 'evenodd')); }
@@ -295,9 +301,10 @@ function touche(p) {
     for (const r of [6, 13]) { let t = null; for (let a = 0; a < 12 && !t; a++) { const q = sous(x + Math.cos(a * .5236) * r / vue.s, y + Math.sin(a * .5236) * r / vue.s); if (q && q.c === sel && !G.fait[q.i]) t = q; } if (t) { z = t; break; } }
   }
   if (!z || G.fait[z.i]) return;
-  if (!Engine.colorie(G, z.i, sel)) { rate = { z, t: performance.now() }; suite = 0; beep(170, .12, 'triangle', .06, 0, .7); return demande(); }
+  if (!Engine.colorie(G, z.i, sel)) { rate = { z, t: performance.now() }; serie.s = 0; if (serie.e !== null) serie.e++; garde(); montre('rate'); beep(170, .12, 'triangle', .06, 0, .7); return demande(); }
   const r = Math.max(...[[0, 1], [2, 1], [0, 3], [2, 3]].map(([a, b]) => Math.hypot(z.b[a] - x, z.b[b] - y)));
-  anims.push({ z, x, y, r, t: performance.now() }); relie(); beep(392 * 2 ** (Math.min(suite++, 18) / 12), .13, 'sine', .07); // le son monte tant qu'on ne se trompe pas
+  anims.push({ z, x, y, r, t: performance.now() }); relie(); beep(523.25, .13, 'sine', .07); // toujours le même son, demandé par Louis
+  serie.s++; serie.m = Math.max(serie.m, serie.s); montre('juste');
   garde(); compte(); jauge(sel);
   if (Engine.fini(G)) { save('faits', { ...load('faits', {}), [J.id]: 1 }); save('avance', [Object.keys(load('faits', {})).length, DESSINS.length]); setTimeout(() => G && termine(true), 420); }
   else if (!G.reste[sel]) {
@@ -306,7 +313,11 @@ function touche(p) {
   }
   demande();
 }
-const garde = () => save('d.' + J.id, { n: J.zones.length, o: G.ordre });
+const garde = () => save('d.' + J.id, { n: J.zones.length, o: G.ordre, ...serie });
+function montre(effet) {
+  $('serie').hidden = Engine.fini(G); $('sN').textContent = serie.s; $('sM').textContent = serie.m; $('serie').setAttribute('aria-label', `${serie.s} zones sans erreur, record ${serie.m}`);
+  if (effet) { $('serie').classList.remove('juste', 'rate'); void $('serie').offsetWidth; $('serie').classList.add(effet); }
+}
 function vignette() { // l'état du dessin, montré dans la galerie
   if (!G || !G.ordre.length || Engine.fini(G)) return; const c = document.createElement('canvas'), k = 420 / Math.max(J.w, J.h); c.width = J.w * k; c.height = J.h * k;
   peint(c.getContext('2d'), { s: k, x: 0, y: 0 }, c.width, c.height, { lignes }); save('v.' + J.id, c.toDataURL('image/webp', .7));
@@ -319,7 +330,8 @@ function aide() { // la zone restante la plus proche du centre de l'écran, asse
 
 /* ---------- fin : le film du coloriage ---------- */
 function termine(gagne) {
-  sel = -1; $('outils').hidden = true; $('palette').hidden = true; $('fin').hidden = false; compte(); mesure(); vue = entier();
+  sel = -1; $('outils').hidden = true; $('palette').hidden = true; $('fin').hidden = false; compte(); $('serie').hidden = true;
+  $('bilan').hidden = !serie.m; $('bilan').textContent = serie.e === 0 ? 'Tout le dessin sans une seule erreur !' : `Meilleure série : ${serie.m} zones sans erreur`; mesure(); vue = entier();
   if (gagne) { try { localStorage.removeItem('coloriage.v.' + J.id); } catch {} jingle(true); joueFilm(); } else demande();
 }
 function joueFilm() {
