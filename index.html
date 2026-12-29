@@ -72,6 +72,8 @@ const JEUX = [
     icone: icon('#0c3b3a', `<path d="M22 22H60V60H98V98H22z" fill="#1f9c78"/><g fill="#7fb0a8"><circle cx="98" cy="22" r="5"/><circle cx="60" cy="98" r="5"/></g><path d="M22 25H60V63H98V101H22z" fill="none" stroke="#c98a00" stroke-width="13" stroke-linejoin="round"/><path d="M22 22H60V60H98V98H22z" fill="none" stroke="#ffc81f" stroke-width="12" stroke-linejoin="round"/><g fill="#e9fff6" font-family="'Baloo 2',sans-serif" font-weight="800" font-size="31" text-anchor="middle"><text x="41" y="53">3</text><text x="79" y="52">2</text><text x="79" y="90">3</text></g>`) },
   { id: 'navale', page: 'navale.html', nom: 'Bataille navale',
     icone: icon('#2aa5ee', `<path d="M-4 30q11-9 22 0t22 0M80 24q11-9 22 0t22 0" fill="none" stroke="#8fdcff" stroke-width="5" stroke-linecap="round"/><g stroke="#0d2748" stroke-width="4" stroke-linejoin="round"><path d="M58 30V12h20l-6 6 6 6H58" fill="#e3172a"/><path d="M52 30h13v20H52z" fill="#ffd21f"/><path d="M34 50h50v20H34z" fill="#fff6e6"/><path d="M8 68h104l-13 30H22z" fill="#33405c"/></g><path d="M15 77h90l-3 8H19z" fill="#e3172a"/><g fill="#0d2748"><circle cx="46" cy="60" r="4"/><circle cx="59" cy="60" r="4"/><circle cx="72" cy="60" r="4"/></g><path d="M0 98q10-10 20 0t20 0 20 0 20 0 20 0 20 0v22H0z" fill="#1766c2"/>`) },
+  { id: 'tirelire', page: 'tirelire.html', nom: 'Casse-tirelire !',
+    icone: icon('#0b8f94', `<g stroke="#2a1030" stroke-width="5" stroke-linejoin="round"><rect x="28" y="88" width="17" height="24" rx="5" fill="#ff7fb0"/><rect x="70" y="88" width="17" height="24" rx="5" fill="#ff7fb0"/><path d="M80 52l22-16q8 20-8 32z" fill="#d9447f"/><rect x="14" y="44" width="88" height="56" rx="28" fill="#ff7fb0"/><ellipse cx="102" cy="76" rx="8" ry="13" fill="#ffb3d1"/><path d="M36 47h34" stroke-width="9" stroke-linecap="round"/><circle cx="53" cy="25" r="20" fill="#ffc928"/></g><circle cx="83" cy="66" r="5" fill="#2a1030"/><path d="M101 72v7" stroke="#2a1030" stroke-width="4" stroke-linecap="round"/><text x="53" y="35" font-size="28" font-weight="800" text-anchor="middle" fill="#2a1030">€</text>`) },
 ];
 $('jeux').innerHTML = JEUX.map(j => `<a href="#${j.id}">${j.icone}${j.nom}</a>`).join('');
 let cadre = null;
@@ -101,7 +103,7 @@ va();
   document.querySelector('main').append(pied);
   document.querySelector('h1').after(document.getElementById('installer')); // en haut, bien visible
   const bouton = document.getElementById('installer'), etat = document.getElementById('etat');
-  const dit = t => { etat.textContent = 'Version du 29/12/2026 11:41' + t; };
+  const dit = t => { etat.textContent = 'Version du 29/12/2026 11:43' + t; };
   dit('');
   let invite = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; bouton.hidden = false; });
