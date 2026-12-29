@@ -89,6 +89,11 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 #main{position:fixed;left:0;top:0;width:54px;pointer-events:none;z-index:4}#main svg{width:54px;animation:tape .55s infinite alternate ease-in-out;filter:drop-shadow(0 3px 0 #43224d66)}@keyframes tape{to{transform:translate(-5px,-12px) scale(1.08)}}
 .vole{position:fixed;left:0;top:0;width:46px;height:46px;pointer-events:none;z-index:5}.plus{position:fixed;left:0;top:0;font:400 24px/1 "Lilita One",Fredoka,sans-serif;color:#fff;-webkit-text-stroke:5px var(--ink);paint-order:stroke fill;pointer-events:none;z-index:5}
 #charge{position:fixed;inset:0;background:#55cbe8;display:grid;place-content:center;text-align:center;font:400 32px/1.1 "Lilita One",Fredoka,sans-serif;color:#fff;padding:20px;z-index:9;transition:opacity .4s}
+/* 4 ou 5 clients sur un petit écran : cartes étroites, produits en liste, tout reste visible */
+@media(max-width:899px){#clients.serre{display:grid;grid-template-columns:repeat(var(--nc),minmax(0,150px));gap:5px;width:auto;overflow:visible;margin:0 -4px;padding:0 0 8px;justify-content:start}#clients.serre button{width:auto;min-width:0;height:116px;border-radius:16px;padding:2px 3px 4px;grid-template:30px 1fr/26px 1fr}
+#clients.serre button>img{width:34px;height:34px;margin:-3px 0 0 -4px}#clients.serre .prix{font-size:15px;gap:1px;letter-spacing:-.3px}#clients.serre .prix img{width:13px;height:13px}
+#clients.serre .l{display:grid;gap:0;align-content:center;justify-content:center}#clients.serre .l>span{display:flex;align-items:center;gap:3px;height:25px}#clients.serre .l img{width:25px;height:25px;margin:0}#clients.serre .l i{font-size:13px;letter-spacing:-.3px;white-space:nowrap}}
+@media(max-width:480px){#clients.serre .prix img{display:none}#clients.serre button>img{width:32px;height:32px}}
 @media(min-width:900px){:root{--bas:100px}#graines{display:grid;grid-template-columns:repeat(var(--n),62px)}#graines button{height:66px}#bas{grid-template-columns:minmax(0,1fr) auto;align-items:end;justify-items:start;padding:0 14px 14px}#menu{width:480px}#haut{padding:12px 14px 0}#panneau{left:auto;right:14px;translate:none;bottom:98px;width:460px;max-height:calc(100vh - 250px)}#clients button{width:150px}}
 @media(prefers-reduced-motion:reduce){#menu .neuf::after,#main svg,#panneau{animation:none}}
 </style></head><body>
@@ -917,7 +922,7 @@ function prends(k) { choisi = k; ecris('choisi', k); graines(); const b = gr[k],
 const cartes = [];
 const faitCarte = i => { const b = document.createElement('button'); b.onclick = () => { audio(); sert(i); }; cartes[i] = { b, id: null }; $('clients').append(b); };
 function clients() {
-  while (cartes.length < S.clients.length) faitCarte(cartes.length);
+  while (cartes.length < S.clients.length) faitCarte(cartes.length); classe($('clients'), 'serre', cartes.length > 3); $('clients').style.setProperty('--nc', cartes.length);
   S.clients.forEach((c, i) => {
     const k = cartes[i], id = c?.veut ? c.id : 0;
     if (k.id !== id) { k.id = id; k.b.innerHTML = id ? `<img src="${ICO[c.qui]}" alt=""><span class="prix"><img src="${ICO.piece}" alt="">${nb(c.prix)}</span><span class="l">${Object.keys(c.veut).map(x => `<span><img src="${ICO[x]}" alt="${E.NOMS[x]}"><i></i></span>`).join('')}</span>` : ''; k.b.disabled = !id; k.b.setAttribute('aria-label', id ? 'Commande : ' + Object.entries(c.veut).map(([x, n]) => n + ' ' + E.NOMS[x]).join(', ') : 'Un client arrive'); if (id && !calme) k.b.animate([{ transform: 'translateY(-30px) scale(.8)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.6,.6,1)' }); }
