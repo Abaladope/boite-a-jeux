@@ -66,6 +66,8 @@ const JEUX = [
     icone: icon('#ffb02e', `<path d="M0 0h60v40H40v80H0z" fill="#4a8dff"/><path d="M60 0h60v80H80V40H60z" fill="#ff8fd0"/><path d="M40 80h80v40H40z" fill="#7ed957"/><g fill="none" stroke="#17111c" stroke-width="4"><path d="M60 0v40H40v80M60 40h20v40h40M40 80h40"/></g><path d="M20 40l22 19 18-29 18 29 22-19-8 50H28z" fill="#fff" stroke="#17111c" stroke-width="6" stroke-linejoin="round"/>`) },
   { id: 'binero', page: 'binero.html', nom: 'Binero',
     icone: icon('#0b6c84', `<g font-size="40" font-weight="800" text-anchor="middle">${[[0, 0, 0], [1, 1, 0], [1, 0, 1], [0, 1, 1]].map(([v, x, y]) => `<rect x="${14 + x * 48}" y="${14 + y * 48}" width="44" height="44" rx="10" fill="${v ? '#ffb700' : '#1f6bff'}"/><text x="${36 + x * 48}" y="${50 + y * 48}" fill="${v ? '#3a2000' : '#fff'}">${v}</text>`).join('')}</g>`) },
+  { id: 'demineur', page: 'demineur.html', nom: 'Démineur',
+    icone: icon('#4fbf3f', `<path d="M60 0h60v60H60zM0 60h60v60H0z" fill="#fff3dc"/><path d="M60 0v120M0 60h120" stroke="#1f7a22" stroke-width="4"/><g font-size="50" font-weight="800" text-anchor="middle"><text x="90" y="48" fill="#1257e6">1</text><text x="30" y="108" fill="#e0101f">3</text></g><path d="M20 10v38M12 48h18" stroke="#17111c" stroke-width="6" stroke-linecap="round"/><path d="M22 11l27 12-27 13z" fill="#e3001f" stroke="#fff" stroke-width="3" stroke-linejoin="round"/><path d="M90 66v48M66 90h48M74 74l32 32M106 74l-32 32" stroke="#17111c" stroke-width="5" stroke-linecap="round"/><circle cx="90" cy="90" r="16" fill="#17111c"/><circle cx="84" cy="84" r="4.500" fill="#fff"/>`) },
   { id: 'relie', page: 'relie.html', nom: 'Fil à fil',
     icone: icon('#17113d', `<path d="M40 0v120M80 0v120M0 40h120M0 80h120" stroke="#3d3580" stroke-width="3"/><g fill="none" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"><path d="M20 20H100V60" stroke="#ff2d3d"/><path d="M20 60V100H60" stroke="#ffd91a"/><path d="M60 60V60" stroke="#19d3f0"/></g><g fill="#ff2d3d"><circle cx="20" cy="20" r="15"/><circle cx="100" cy="60" r="15"/></g><g fill="#ffd91a"><circle cx="20" cy="60" r="15"/><circle cx="60" cy="100" r="15"/></g><g fill="#19d3f0"><circle cx="60" cy="60" r="15"/><circle cx="100" cy="100" r="15"/></g>`) },
   { id: 'boucle', page: 'boucle.html', nom: "Boucle d'or",
@@ -101,7 +103,7 @@ va();
   document.querySelector('main').append(pied);
   document.querySelector('h1').after(document.getElementById('installer')); // en haut, bien visible
   const bouton = document.getElementById('installer'), etat = document.getElementById('etat');
-  const dit = t => { etat.textContent = 'Version du 29/12/2026 11:46' + t; };
+  const dit = t => { etat.textContent = 'Version du 29/12/2026 12:21' + t; };
   dit('');
   let invite = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; bouton.hidden = false; });
