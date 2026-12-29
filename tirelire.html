@@ -57,7 +57,7 @@ const Engine = {
     ['5 €', 500], ['10 €', 1000], ['20 €', 2000], ['50 €', 5000], ['100 €', 1e4], ['200 €', 2e4], ['500 €', 5e4],
     ["Lingot d'argent", 1e5], ["Lingot d'or", 2e5], ['Saphir', 5e5], ['Rubis', 1e6], ['Émeraude', 2e6], ['Diamant', 5e6], ['Couronne', 1e7]],
   // prix de départ (centimes), multiplication du prix à chaque achat, niveau maximum
-  A: { depart: [2500, 4.35, 14], gains: [100, 1.9, 999], chance: [400, 4.5, 12], series: [600, 4.5, 12], aimant: [900, 6, 10], secousse: [500, 7, 8], taille: [1200, 6, 10], auto: [2000, 6, 10] },
+  A: { depart: [4000, 5, 14], gains: [100, 2, 999], chance: [400, 4.5, 12], series: [600, 4.5, 12], aimant: [900, 6, 10], secousse: [500, 7, 8], taille: [1200, 6, 10], auto: [2000, 6, 10] },
   neuf() { return { or: 0, niv: Object.fromEntries(Object.keys(Engine.A).map(k => [k, 0])), pieces: [], best: 0, n: 1, record: 0, gagne: 0, charge: 0, file: [0, 0] }; },
   charge(s) { const n = Engine.neuf(); return s ? { ...n, ...s, niv: { ...n.niv, ...s.niv } } : n; },
   prix(S, k) { const [p, m, max] = Engine.A[k], n = S.niv[k]; if (n >= max) return null; const v = p * m ** n, d = 10 ** Math.max(0, Math.floor(Math.log10(v)) - 1); return Math.round(v / d) * d; },
@@ -335,6 +335,7 @@ function anime(dt) {
 function frame(n) {
   const dt = Math.min(.05, (n - avant) / 1000); avant = n; horloge += dt; reste += dt;
   while (reste >= 1 / 120) { E.pas(G, 1 / 120); reste -= 1 / 120; }
+  if (doigt !== null && (appui += dt) > .3) { coule = true; E.lache(G, visee); } // doigt laissé appuyé : une pièce après l'autre
   evenements(); anime(dt); tient = G.cassee || G.attente > 0 ? 0 : tient + dt; zv += (zoom() - zv) * Math.min(1, dt * 6);
   if (orVu !== S.or) { const d = S.or - Math.max(0, orVu); orVu = orVu < 0 || Math.abs(d) < 2 ? S.or : Math.round(orVu + d * Math.min(1, dt * 14 + .02)); $('or').textContent = argent(orVu); }
   const c = S.charge / E.CHARGE; if (jauge !== c) { jauge = c; $('secoue').firstElementChild.style.transform = `scaleX(${c})`; $('secoue').classList.toggle('pret', c >= 1); }
@@ -371,11 +372,12 @@ function collection() {
 
 /* ---------- commandes ---------- */
 const vise = ev => { visee = Math.max(-E.FENTE, Math.min(E.FENTE, (ev.clientX - cv.getBoundingClientRect().left - centre()[0]) / e / zv)); };
-let doigt = null;
-cv.addEventListener('pointerdown', ev => { if (ev.button > 0 || doigt !== null) return; ev.preventDefault(); cv.focus({ preventScroll: true }); doigt = ev.pointerId; vise(ev); try { cv.setPointerCapture(doigt); } catch {} });
+let doigt = null, appui = 0, coule = false; // appui : depuis quand le doigt est posé ; coule : les pièces tombent en continu
+cv.addEventListener('pointerdown', ev => { if (ev.button > 0 || doigt !== null) return; ev.preventDefault(); cv.focus({ preventScroll: true }); doigt = ev.pointerId; appui = 0; coule = false; vise(ev); try { cv.setPointerCapture(doigt); } catch {} });
 cv.addEventListener('pointermove', ev => { if (ev.pointerId === doigt || (doigt === null && ev.pointerType === 'mouse')) vise(ev); });
-cv.addEventListener('pointerup', ev => { if (ev.pointerId !== doigt) return; doigt = null; vise(ev); E.lache(G, visee); });
+cv.addEventListener('pointerup', ev => { if (ev.pointerId !== doigt) return; doigt = null; vise(ev); if (!coule) E.lache(G, visee); });
 cv.addEventListener('pointercancel', ev => { if (ev.pointerId === doigt) doigt = null; });
+addEventListener('blur', () => { doigt = null; });
 cv.addEventListener('contextmenu', ev => ev.preventDefault());
 $('secoue').onclick = () => { if (!E.secoue(G)) beep(180, .08, 'sine', .04, 0, .8); };
 addEventListener('keydown', ev => {
