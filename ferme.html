@@ -176,7 +176,7 @@ const Engine = (() => {
   const graine = k => k === 'ble' ? 0 : CULTURES[k] ? Math.round(VALEUR[k] * .8) : VALEUR[k] * 9; // le blé est gratuit : on n'est jamais coincé
   const CLIENTS = ['renard', 'ours', 'lapin', 'grenouille', 'chat', 'panda', 'souris', 'hibou'];
 
-  const neuf = () => ({ v: 1, or: 0, gagne: 0, servis: 0, etapes: {}, champs: Array(6).fill(null), arbres: [], parcelles: [], bateaux: [], repos: {}, metiers: [], slots: {}, total: {}, paliers: {}, enclos: {}, machines: {}, finis: {}, stock: {}, clients: [null, null, null], vus: { ble: 1 }, missions: {}, missionsFaites: 0, n: 0, tuto: 0 });
+  const neuf = () => ({ v: 1, or: 0, gagne: 0, servis: 0, etapes: {}, champs: Array(6).fill(null), arbres: [], parcelles: [], bateaux: [], repos: {}, metiers: [], slots: {}, mult: {}, total: {}, paliers: {}, enclos: {}, machines: {}, finis: {}, stock: {}, clients: [null, null, null], vus: { ble: 1 }, missions: {}, missionsFaites: 0, n: 0, tuto: 0 });
   const bonus = (S, cle, base, op) => ETAPES.reduce((v, e) => S.etapes[e.id] && e[cle] ? op(v, e[cle]) : v, base);
   const pousse = S => bonus(S, 'pousse', 1, (a, b) => a * b), atelier = S => bonus(S, 'atelier', 1, (a, b) => a * b), file = (S, m) => bonus(S, 'file', 3, (a, b) => a + b) + (S.slots[m] || 0) * SLOTS.n; // places de l'atelier m
   const graines = S => ['ble', ...ETAPES.filter(e => e.graine && S.etapes[e.id]).map(e => e.graine)];
@@ -217,7 +217,7 @@ const Engine = (() => {
   const prets = (S, e, now) => S.enclos[e].filter(f => f && f <= now).length, faim = (S, e) => S.enclos[e].filter(f => !f).length;
   function ramasse(S, e, now) {
     const n = prets(S, e, now); if (!n) return null; const A = ANIMAUX[e], libre = !Object.keys(A.mange).length;
-    S.enclos[e] = S.enclos[e].map(f => f && f <= now ? (libre ? now + A.t * 1000 : 0) : f); produit(S, A.donne, n); return { k: A.donne, n };
+    S.enclos[e] = S.enclos[e].map(f => f && f <= now ? (libre ? now + A.t * 1000 : 0) : f); const g = n * mult(S, e); produit(S, A.donne, g); return { k: A.donne, n: g };
   }
   function nourrit(S, e, now) {
     const A = ANIMAUX[e]; let n = 0;
@@ -255,6 +255,11 @@ const Engine = (() => {
   // Places de production en plus, atelier par atelier : 3 achats de 2 places, de plus en plus chers
   const prixSlot = (S, m) => { const j = S.slots[m] || 0; return S.machines[m] && j < SLOTS.prix.length ? Math.round((ETAPES.find(e => e.machine === m).prix * .5 + 200) * SLOTS.prix[j] / 50) * 50 : null; };
   function acheteSlot(S, m) { const p = prixSlot(S, m); if (!p || S.or < p) return null; S.or -= p; S.slots[m] = (S.slots[m] || 0) + 1; return true; }
+  // Multiplicateur de production d'un animal : chaque achat ajoute 1 (x2, x3, x4…), sans limite, de plus en plus cher
+  const MULT = { poule: 400, vache: 500, mouton: 800, abeille: 500, cochon: 900 }; // prix du premier achat
+  const mult = (S, e) => 1 + (S.mult[e] || 0);
+  const prixMult = (S, e) => { const j = mult(S, e); return S.enclos[e] ? Math.round(MULT[e] * j * (j + 1) / 2 / 50) * 50 : null; };
+  function acheteMult(S, e) { const p = prixMult(S, e); if (!p || S.or < p) return null; S.or -= p; S.mult[e] = mult(S, e); return true; }
   // Barques en plus des 3 étapes, dès que le port existe
   const FLOTTE = [3000, 6000, 10000, 16000, 24000], prixBarque = S => S.bateaux.length ? FLOTTE[S.flotte || 0] || null : null;
   function acheteBarque(S) { const p = prixBarque(S); if (!p || S.or < p) return null; S.or -= p; S.flotte = (S.flotte || 0) + 1; S.bateaux.push(0); return true; }
@@ -326,7 +331,7 @@ const Engine = (() => {
   const METIERS = ['champ', 'animal', 'usine', 'pause'], metier = (S, i) => S.metiers[i] || METIERS[i % 3], embauche = (S, i, m) => { S.metiers[i] = m; };
   function reprend(S, now) {
     S.metiers ||= S.repos.ouvrier ? ['pause', 'pause', 'pause'] : []; delete S.repos.ouvrier;
-    S.finis ||= {}; S.slots ||= {};
+    S.finis ||= {}; S.slots ||= {}; S.mult ||= {};
     if (S.machines.confiture) { S.machines.confiturerie = S.machines.confiture; delete S.machines.confiture; } // ancien nom dans les parties enregistrées // horloge de l'appareil reculée : rien ne doit rester bloqué
     const du = (cle, n) => ETAPES.reduce((v, e) => v + (S.etapes[e.id] && e[cle] || 0), n); // une partie d'avant reçoit les champs ajoutés depuis
     while (S.champs.length < du('champs', 6)) S.champs.push(null); while (S.arbres.length < du('places', 0)) S.arbres.push(null); while (S.parcelles.length < du('parcelles', 0)) S.parcelles.push(null);
@@ -338,7 +343,7 @@ const Engine = (() => {
     for (const c of S.clients) if (c?.attend > now + 5000) c.attend = now;
     return S;
   }
-  return { prixBarque, acheteBarque, prixSlot, acheteSlot, SLOTS, METIERS, metier, embauche, pretsA, ramasseA, achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
+  return { mult, prixMult, acheteMult, prixBarque, acheteBarque, prixSlot, acheteSlot, SLOTS, METIERS, metier, embauche, pretsA, ramasseA, achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
 })();
 
 </script>
@@ -979,14 +984,17 @@ function remplit() {
       maj = () => M.forEach(f => f());
     }
   } else if (q === 'plus') {
-    const l = E.offre(S), sig = 'p' + l.map(e => e.id) + Object.keys(S.machines) + !!S.bateaux.length;
+    const l = E.offre(S), sig = 'p' + l.map(e => e.id) + Object.keys(S.machines) + Object.keys(S.enclos) + !!S.bateaux.length;
     if (sig !== sigP) {
       sigP = sig; const f = Object.keys(S.etapes).length, n = E.ETAPES.length; mot($('titre'), l.length ? 'Agrandir la ferme' : 'La ferme est complète !'); C.replaceChildren(el(`<div id="jauge" role="img" aria-label="${f} étapes sur ${n}"><i style="width:${f / n * 100}%"></i></div>`), el('<div id="offres" class="offres"></div>')); if (E.compte(S, 'ouvrier') || E.compte(S, 'tracteur')) { const b = el(`<button class="equipe"><img src="${ICO.ouvrier}" alt=""><span>L'équipe</span><em class="act">Choisir</em></button>`); b.onclick = () => ouvre('equipe'); C.append(b); }
       const bs = l.map(e => { const b = el(`<button><img class="g" src="${ICO[icone(e)]}" alt=""><span>${e.nom}</span><span class="prix"><img src="${ICO.piece}" alt="">${nb(e.prix)}</span></button>`); b.onclick = () => achat(e, b); C.children[1].append(b); return b; });
-      const plus = [[ICO.barque, () => E.prixBarque(S), () => E.acheteBarque(S), () => `Une barque de plus (${S.bateaux.length} → ${S.bateaux.length + 1})`]]; // achats qui se répètent
-      for (const m in E.MACHINES) plus.push([ICO[m], () => E.prixSlot(S, m), () => E.acheteSlot(S, m), () => `${E.MACHINES[m]} : ${E.file(S, m)} → ${E.file(S, m) + E.SLOTS.n} places`]);
-      const la = plus.filter(x => x[1]()), sl = la.map(([img, , prend]) => { const b = el(`<button><img class="g" src="${img}" alt=""><span></span><span class="prix"><img src="${ICO.piece}" alt=""><b></b></span></button>`); b.onclick = () => { if (prend()) { son.neuf(); rebond(b); installe(); sauve(); montre(); } else { son.non(); secoue(b); secoue($('or')); } }; return b; });
-      if (la.length) { const g = el('<div class="offres"></div>'); g.append(...sl); C.append(el('<h3>Produire plus</h3>'), g); }
+      const betes = [], usines = []; // achats qui se répètent : image, prix, achat, texte
+      for (const e in E.ANIMAUX) if (S.enclos[e]) { const k = E.ANIMAUX[e].donne; betes.push([ICO[k], () => E.prixMult(S, e), () => E.acheteMult(S, e), () => `${E.NOMS[k]} : ×${E.mult(S, e)} → ×${E.mult(S, e) + 1}`]); }
+      betes.push([ICO.barque, () => E.prixBarque(S), () => E.acheteBarque(S), () => `Une barque de plus (${S.bateaux.length} → ${S.bateaux.length + 1})`]);
+      for (const m in E.MACHINES) usines.push([ICO[m], () => E.prixSlot(S, m), () => E.acheteSlot(S, m), () => `${E.MACHINES[m]} : ${E.file(S, m)} → ${E.file(S, m) + E.SLOTS.n} places`]);
+      const la = [], sl = [];
+      for (const [titre, liste] of [['Animaux et pêche', betes], ['Ateliers', usines]]) { const v = liste.filter(x => x[1]()); if (!v.length) continue; const g = el('<div class="offres"></div>'); C.append(el(`<h3>${titre}</h3>`), g);
+        for (const x of v) { const b = el(`<button><img class="g" src="${x[0]}" alt=""><span></span><span class="prix"><img src="${ICO.piece}" alt=""><b></b></span></button>`); b.onclick = () => { if (x[2]()) { son.neuf(); rebond(b); installe(); sauve(); montre(); } else { son.non(); secoue(b); secoue($('or')); } }; g.append(b); la.push(x); sl.push(b); } }
       maj = () => { l.forEach((e, i) => classe(bs[i], 'peut', S.or >= e.prix)); la.forEach(([, prix, , nom], i) => { const p = prix(), b = sl[i]; b.hidden = !p; if (!p) return; mot(b.children[1], nom()); mot(b.lastChild.lastChild, nb(p)); classe(b, 'peut', S.or >= p); }); };
     }
   } else {
