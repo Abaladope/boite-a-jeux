@@ -162,11 +162,11 @@ const Engine = (() => {
     E('filature', 'La filature', 2500, { machine: 'filature' }), E('place1', '2 places dans le verger', 1700, { places: 2 }), E('poire', 'Les poiriers', 2600, { graine: 'poire', places: 1 }),
     E('saumon', 'Un grand filet pour les saumons', 2900, { poisson: 'saumon' }), E('file1', '2 fabrications de plus en attente', 2800, { file: 2 }), E('cerise', 'Les cerisiers', 3100, { graine: 'cerise', places: 1 }), E('abeille', 'Les ruches', 3400, { animal: 'abeille', n: 3 }),
     E('client2', 'Un 5e client à la fois', 3600, { client: 1 }), E('mouton2', '2 moutons de plus', 3500, { animal: 'mouton', n: 2 }), E('orange', 'Les orangers', 4100, { graine: 'orange', places: 1 }),
-    E('parc2', '2 grandes parcelles de plus', 4800, { parcelles: 2 }), E('ouvrier2', 'Engager Karim', 4900, { ouvrier: 1 }), E('port2', 'Une deuxième barque', 4200, { bateau: 1 }), E('rouage1', 'Bons rouages : ateliers 25 % plus rapides', 4800, { atelier: .75 }), E('citron', 'Les citronniers', 5000, { graine: 'citron', places: 1 }),
+    E('parc2', '2 grandes parcelles de plus', 4800, { parcelles: 2 }), E('ouvrier2', 'Un ouvrier de plus', 4900, { ouvrier: 1 }), E('port2', 'Une deuxième barque', 4200, { bateau: 1 }), E('rouage1', 'Bons rouages : ateliers 25 % plus rapides', 4800, { atelier: .75 }), E('citron', 'Les citronniers', 5000, { graine: 'citron', places: 1 }),
     E('tournesol', 'Le tournesol', 5200, { graine: 'tournesol' }), E('crevette', 'Des casiers à crevettes', 5200, { poisson: 'crevette' }), E('place2', '3 places dans le verger', 5400, { places: 3 }), E('poule3', '2 poules de plus', 4800, { animal: 'poule', n: 2 }),
     E('peche', 'Les pêchers', 6100, { graine: 'peche', places: 1 }), E('parc3', '2 grandes parcelles de plus', 7500, { parcelles: 2 }), E('tracteur2', 'Un deuxième tracteur', 8100, { tracteur: 1 }), E('noisette', 'Les noisetiers', 6500, { graine: 'noisette', places: 1 }), E('citrouille', 'Les citrouilles', 6900, { graine: 'citrouille' }),
     E('vache3', '2 vaches de plus', 6900, { animal: 'vache', n: 2 }), E('cochon', 'Les cochons truffiers', 8100, { animal: 'cochon', n: 2 }), E('port3', 'Une troisième barque', 8100, { bateau: 1 }), E('eau2', 'Le puits : tout pousse 20 % plus vite', 8800, { pousse: .8 }),
-    E('parc4', '3 grandes parcelles de plus', 11900, { parcelles: 3 }), E('ouvrier3', 'Engager Nora', 10000, { ouvrier: 1 }), E('file2', '2 fabrications de plus en attente', 8800, { file: 2 }), E('cochon2', '2 cochons de plus', 9400, { animal: 'cochon', n: 2 }),
+    E('parc4', '3 grandes parcelles de plus', 11900, { parcelles: 3 }), E('ouvrier3', 'Un ouvrier de plus', 10000, { ouvrier: 1 }), E('file2', '2 fabrications de plus en attente', 8800, { file: 2 }), E('cochon2', '2 cochons de plus', 9400, { animal: 'cochon', n: 2 }),
     E('rouage2', 'Rouages en or : ateliers 25 % plus rapides', 10600, { atelier: .75 }), E('parc5', 'Les 3 dernières grandes parcelles', 17500, { parcelles: 3 }),
     // pour le plaisir des yeux
     E('fleurs', 'Des parterres de fleurs', 6200, { decor: 1 }), E('mare', 'Une mare aux canards', 8800, { decor: 1 }), E('lanternes', 'Des lanternes le long de la route', 10000, { decor: 1 }),
@@ -275,6 +275,10 @@ const Engine = (() => {
   const mult = (S, e) => 1 + (S.mult[e] || 0);
   const prixMult = (S, e) => { const j = mult(S, e); return S.enclos[e] ? Math.round(MULT[e] * j * (j + 1) / 2 / 50) * 50 : null; };
   function acheteMult(S, e) { const p = prixMult(S, e); if (!p || S.or < p) return null; S.or -= p; S.mult[e] = mult(S, e); return true; }
+  // Ouvriers en plus des 3 étapes, dès que la première est engagée
+  const EMBAUCHES = [6000, 10000, 15000, 22000, 30000], ouvriersDe = S => compte(S, 'ouvrier') + (S.renforts || 0);
+  const prixOuvrier = S => compte(S, 'ouvrier') ? EMBAUCHES[S.renforts || 0] || null : null;
+  function acheteOuvrier(S) { const p = prixOuvrier(S); if (!p || S.or < p) return null; S.or -= p; S.renforts = (S.renforts || 0) + 1; return true; }
   // Barques en plus des 3 étapes, dès que le port existe
   const FLOTTE = [3000, 6000, 10000, 16000, 24000], prixBarque = S => S.bateaux.length ? FLOTTE[S.flotte || 0] || null : null;
   function acheteBarque(S) { const p = prixBarque(S); if (!p || S.or < p) return null; S.or -= p; S.flotte = (S.flotte || 0) + 1; S.bateaux.push(0); return true; }
@@ -343,7 +347,7 @@ const Engine = (() => {
     return ev;
   }
   // Chaque ouvrier a un seul travail, choisi par le joueur : champs, animaux, usines, verger, pêche ou pause
-  const METIERS = ['champ', 'animal', 'usine', 'verger', 'peche', 'pause'], metier = (S, i) => S.metiers[i] || METIERS[i % 3], embauche = (S, i, m) => { S.metiers[i] = m; };
+  const METIERS = ['champ', 'animal', 'usine', 'verger', 'peche', 'pause'], metier = (S, i) => S.metiers[i] || (i === 4 && S.bateaux.length ? 'peche' : ['champ', 'animal', 'usine', 'verger'][i % 4]), embauche = (S, i, m) => { S.metiers[i] = m; };
   function reprend(S, now) {
     S.metiers ||= S.repos.ouvrier ? ['pause', 'pause', 'pause'] : []; delete S.repos.ouvrier;
     S.finis ||= {}; S.slots ||= {}; S.mult ||= {}; S.arret ||= {}; S.memoire ||= {}; S.relance ||= {};
@@ -360,7 +364,7 @@ const Engine = (() => {
     for (const c of S.clients) if (c?.attend > now + 5000) c.attend = now;
     return S;
   }
-  return { aRessemer, videC, aRelancer, mult, prixMult, acheteMult, prixBarque, acheteBarque, prixSlot, acheteSlot, SLOTS, METIERS, metier, embauche, pretsA, ramasseA, achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
+  return { ouvriersDe, prixOuvrier, acheteOuvrier, aRessemer, videC, aRelancer, mult, prixMult, acheteMult, prixBarque, acheteBarque, prixSlot, acheteSlot, SLOTS, METIERS, metier, embauche, pretsA, ramasseA, achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
 })();
 
 </script>
@@ -619,7 +623,9 @@ const CLIENT = {}; for (const k in TETE) CLIENT[k] = m => { const [c, f, sansYeu
 const FERMIER = perso(0xffcfa0, 0x2f7ae0, m => { m.yeux(0, 1.42, .44, .17, .06); m.boule(.09, 0xffb07a, 0, 1.32, .48, { t: 0 }); for (const s of [-1, 1]) { m.boule(.1, 0xff9a8a, s * .3, 1.28, .36, { s: [1, .6, .4], t: 0 }); m.boite(.1, .5, .08, 0x1f5ab8, s * .16, .82, .28, { r: [-.3, 0, 0], t: 0 }); } m.cyl(.85, .85, .09, 0xffd65a, 0, 1.74, -.08, { r: [-.16, 0, 0] }); m.cyl(.34, .47, .4, 0xffdf7a, 0, 1.94, -.1, { r: [-.16, 0, 0] }); m.cyl(.46, .48, .12, 0xe8403a, 0, 1.82, -.09, { t: 0, r: [-.16, 0, 0] }); m.boule(.2, 0xb5682c, 0, 1.4, -.4, { s: [1.8, 1.2, .6] }); }, 0x7a4320);
 
 const equipe = (peau, habit, chapeau, cheveux) => perso(peau, habit, m => { m.yeux(0, 1.42, .44, .17, .06); m.boule(.09, 0xffb07a, 0, 1.32, .48, { t: 0 }); m.boule(.5, cheveux, 0, 1.46, -.12, { s: [1.04, .95, .9] }); m.cyl(.3, .5, .34, chapeau, 0, 1.86, -.05); m.cyl(.62, .62, .08, chapeau, 0, 1.7, .05); }, 0x7a4320);
-const OUVRIERS = [equipe(0xffcfa0, 0xff5f96, 0xffd65a, 0xb5562c), equipe(0xc98a5a, 0x3fae58, 0xe8403a, 0x3b2a30), equipe(0x8a5a3a, 0xffa51f, 0x7cc4ff, 0x2a1a20)];
+const OUVRIERS = [equipe(0xffcfa0, 0xff5f96, 0xffd65a, 0xb5562c), equipe(0xc98a5a, 0x3fae58, 0xe8403a, 0x3b2a30), equipe(0x8a5a3a, 0xffa51f, 0x7cc4ff, 0x2a1a20),
+  equipe(0xf2c08c, 0x8a5fe8, 0xffffff, 0x2a1a20), equipe(0xffdcb8, 0x2fb8b0, 0xff8a2a, 0xe8a33a), equipe(0x6e452c, 0xffe04a, 0x5cc83a, 0x1e1418), equipe(0xe0a878, 0xe8403a, 0x3b4fa8, 0x6a3a20), equipe(0xffcfa0, 0x9adf4a, 0xff93c4, 0x8a4a22)];
+const PRENOMS = ['Lucie', 'Karim', 'Nora', 'Hugo', 'Rosa', 'Malik', 'Emma', 'Tom'];
 
 // ---- Bâtiments : chaque atelier a la forme de ce qu'il fabrique ----
 const porte = (m, c, x, y, z, w = .7, h = 1.1) => { m.boite(w + .2, h + .12, .12, 0xffffff, x, y + h / 2, z, { a: .05 }); m.boite(w, h, .16, c, x, y + h / 2, z + .03, { a: .05, t: 0 }); m.boule(.06, 0xffd21f, x + w * .3, y + h * .48, z + .14, { t: 0 }); };
@@ -802,7 +808,7 @@ function installe() {
   for (let i = arbres.length; i < S.arbres.length; i++) { const p = ouArbre(i), o = pose(GEO.trou, p.x, p.z); arbres.push({ o, p, ne }); boiteTouche(p.x, p.z, 2, 2.9, 2, { type: 'arbre', i }); }
   if (S.etapes.pont && !decors.pont) decors.pont = { ne, l: [pose(bat('pont'), -20.6, 13.6)] };
   for (let i = parcelles.length; i < S.parcelles.length; i++) { const p = ouParcelle(i), o = pose(GEO.parcelle, p.x, p.z); parcelles.push({ o, p, ne }); boiteTouche(p.x, p.z, 10, .7, 7, { type: 'parcelle', i }); }
-  while (ouvriers.length < E.compte(S, 'ouvrier')) { const i = ouvriers.length, o = pose(mod(OUVRIERS[i]).geo(), -6 + i * 1.5, 9.8); ouvriers.push({ o, chez: o.position.clone(), att: 0 }); }
+  while (ouvriers.length < E.ouvriersDe(S)) { const i = ouvriers.length, o = pose(mod(OUVRIERS[i]).geo(), -6 + i * 1.5, 9.8); ouvriers.push({ o, chez: o.position.clone(), att: 0 }); }
   if (S.bateaux.length && !decors.port) { decors.port = { ne, l: [pose(bat('ponton'), PORT[0], PORT[1], 0, 1, -.35)] }; boiteTouche(24.2, 8.2, 14, 1.6, 12, { type: 'port' }); }
   while (barques.length < S.bateaux.length) { const p = ouBarque(barques.length), o = pose(bat('barque'), p.x, p.z, PI / 2, 1.05, p.y); barques.push({ o, p, ne }); }
   while (tracteurs.length < E.compte(S, 'tracteur')) { const i = tracteurs.length, o = pose(bat('tracteur'), GX + 13 - i * 4, 14, -PI / 2, 1.25); tracteurs.push({ o, chez: o.position.clone() }); }
@@ -992,25 +998,25 @@ function remplit() {
       maj = () => { const R4 = E.recompenses(S).slice(0, 5), g = R4.map(r => r.k + r.but).join(); if (g !== sR) { sR = g; rec.lastChild.innerHTML = R4.map(r => `<div><img src="${icoRec(r.k)}" alt=""><span>${ditRec(r)}<i><u></u></i></span><span class="prix"><img src="${ICO.piece}" alt="">${nb(r.prix)}</span></div>`).join(''); } rec.hidden = !R4.length; R4.forEach((r, i) => { rec.lastChild.children[i].querySelector('u').style.width = r.n / r.but * 100 + '%'; }); for (const [c, bs] of M) for (const [k, x] of bs) { const f = c.fait[k] || 0, n = c.veut[k], peut = Math.min(E.a(S, k), n - f), B = x.children; B[1].querySelector('u').style.width = f / n * 100 + '%'; B[1].querySelector('s').style.width = peut / n * 100 + '%'; mot(B[2], f + '/' + n); mot(B[3], f >= n ? 'Complet' : peut ? '+' + peut : 'Produire'); classe(B[3], 'doux', !peut); classe(x, 'ok', f >= n); } };
     }
   } else if (q === 'equipe') { // un seul travail par ouvrier, choisi ici
-    const no = E.compte(S, 'ouvrier'), nt = E.compte(S, 'tracteur'), sig = 'e' + no + '-' + nt + !!S.bateaux.length;
+    const no = E.ouvriersDe(S), nt = E.compte(S, 'tracteur'), sig = 'e' + no + '-' + nt + !!S.bateaux.length;
     if (sig !== sigP) {
       sigP = sig; mot($('titre'), "L'équipe"); C.replaceChildren(); const M = [];
       const range1 = (img, nom, choix, lit, met) => { const b = el(`<div class="mach"><div><img src="${img}" alt=""><h3>${nom}</h3></div><div class="metiers"></div></div>`); for (const [k, ic, n] of choix) { const x = el(`<button>${ic ? `<img src="${ICO[ic]}" alt="">` : '<i></i>'}<span>${n}</span></button>`); x.onclick = () => { met(k); son.clic(); rebond(x); sauve(); remplit(); }; b.lastChild.append(x); M.push(() => x.setAttribute('aria-pressed', lit() === k)); } C.append(b); };
-      for (let i = 0; i < no; i++) range1(ICO['ouvrier' + i], ['Lucie', 'Karim', 'Nora'][i], [['champ', 'terre', 'Champs'], ['verger', 'pomme', 'Verger'], ['animal', 'vache', 'Animaux'], ['usine', 'four', 'Usines'], ...(S.bateaux.length ? [['peche', 'barque', 'Pêche']] : []), ['pause', '', 'Pause']], () => E.metier(S, i), m => { E.embauche(S, i, m); ouvriers[i].but = null; });
+      for (let i = 0; i < no; i++) range1(ICO['ouvrier' + i], PRENOMS[i], [['champ', 'terre', 'Champs'], ['verger', 'pomme', 'Verger'], ['animal', 'vache', 'Animaux'], ['usine', 'four', 'Usines'], ...(S.bateaux.length ? [['peche', 'barque', 'Pêche']] : []), ['pause', '', 'Pause']], () => E.metier(S, i), m => { E.embauche(S, i, m); ouvriers[i].but = null; });
       if (nt) range1(ICO.tracteur, nt > 1 ? 'Les tracteurs' : 'Le tracteur', [[false, 'parcelle', 'Grandes parcelles'], [true, '', 'Pause']], () => !!S.repos.tracteur, v => { S.repos.tracteur = v; });
       maj = () => M.forEach(f => f());
     }
   } else if (q === 'plus') {
-    const l = E.offre(S), sig = 'p' + l.map(e => e.id) + Object.keys(S.machines) + Object.keys(S.enclos) + !!S.bateaux.length;
+    const l = E.offre(S), sig = 'p' + l.map(e => e.id) + Object.keys(S.machines) + Object.keys(S.enclos) + !!S.bateaux.length + !!E.compte(S, 'ouvrier');
     if (sig !== sigP) {
-      sigP = sig; const f = Object.keys(S.etapes).length, n = E.ETAPES.length; mot($('titre'), l.length ? 'Agrandir la ferme' : 'La ferme est complète !'); C.replaceChildren(el(`<div id="jauge" role="img" aria-label="${f} étapes sur ${n}"><i style="width:${f / n * 100}%"></i></div>`), el('<div id="offres" class="offres"></div>')); if (E.compte(S, 'ouvrier') || E.compte(S, 'tracteur')) { const b = el(`<button class="equipe"><img src="${ICO.ouvrier}" alt=""><span>L'équipe</span><em class="act">Choisir</em></button>`); b.onclick = () => ouvre('equipe'); C.append(b); }
+      sigP = sig; const f = Object.keys(S.etapes).length, n = E.ETAPES.length; mot($('titre'), l.length ? 'Agrandir la ferme' : 'La ferme est complète !'); C.replaceChildren(el(`<div id="jauge" role="img" aria-label="${f} étapes sur ${n}"><i style="width:${f / n * 100}%"></i></div>`), el('<div id="offres" class="offres"></div>')); if (E.ouvriersDe(S) || E.compte(S, 'tracteur')) { const b = el(`<button class="equipe"><img src="${ICO.ouvrier}" alt=""><span>L'équipe</span><em class="act">Choisir</em></button>`); b.onclick = () => ouvre('equipe'); C.append(b); }
       const bs = l.map(e => { const b = el(`<button><img class="g" src="${ICO[icone(e)]}" alt=""><span>${e.nom}</span><span class="prix"><img src="${ICO.piece}" alt="">${nb(e.prix)}</span></button>`); b.onclick = () => achat(e, b); C.children[1].append(b); return b; });
       const betes = [], usines = []; // achats qui se répètent : image, prix, achat, texte
       for (const e in E.ANIMAUX) if (S.enclos[e]) { const k = E.ANIMAUX[e].donne; betes.push([ICO[k], () => E.prixMult(S, e), () => E.acheteMult(S, e), () => `${E.NOMS[k]} : ×${E.mult(S, e)} → ×${E.mult(S, e) + 1}`]); }
       betes.push([ICO.barque, () => E.prixBarque(S), () => E.acheteBarque(S), () => `Une barque de plus (${S.bateaux.length} → ${S.bateaux.length + 1})`]);
       for (const m in E.MACHINES) usines.push([ICO[m], () => E.prixSlot(S, m), () => E.acheteSlot(S, m), () => `${E.MACHINES[m]} : ${E.file(S, m)} → ${E.file(S, m) + E.SLOTS.n} places`]);
       const la = [], sl = [];
-      for (const [titre, liste] of [['Animaux et pêche', betes], ['Ateliers', usines]]) { const v = liste.filter(x => x[1]()); if (!v.length) continue; const g = el('<div class="offres"></div>'); C.append(el(`<h3>${titre}</h3>`), g);
+      for (const [titre, liste] of [['Ouvriers', [[ICO.ouvrier, () => E.prixOuvrier(S), () => E.acheteOuvrier(S), () => `Un ouvrier de plus (${E.ouvriersDe(S)} → ${E.ouvriersDe(S) + 1})`]]], ['Animaux et pêche', betes], ['Ateliers', usines]]) { const v = liste.filter(x => x[1]()); if (!v.length) continue; const g = el('<div class="offres"></div>'); C.append(el(`<h3>${titre}</h3>`), g);
         for (const x of v) { const b = el(`<button><img class="g" src="${x[0]}" alt=""><span></span><span class="prix"><img src="${ICO.piece}" alt=""><b></b></span></button>`); b.onclick = () => { if (x[2]()) { son.neuf(); rebond(b); installe(); sauve(); montre(); } else { son.non(); secoue(b); secoue($('or')); } }; g.append(b); la.push(x); sl.push(b); } }
       maj = () => { l.forEach((e, i) => classe(bs[i], 'peut', S.or >= e.prix)); la.forEach(([, prix, , nom], i) => { const p = prix(), b = sl[i]; b.hidden = !p; if (!p) return; mot(b.children[1], nom()); mot(b.lastChild.lastChild, nb(p)); classe(b, 'peut', S.or >= p); }); };
     }
