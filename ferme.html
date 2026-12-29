@@ -62,6 +62,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 #vente{position:sticky;bottom:-16px;margin:0 -14px -16px;padding:10px 14px 12px;background:#ffe08a;border-top:3px solid var(--ink);border-radius:0 0 24px 24px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 #vente strong{flex:1 1 90px;font-size:18px}
 .act{min-height:46px;padding:0 14px;border-radius:16px;background:var(--vert);border:3px solid var(--ink);box-shadow:0 3px 0 var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:7px;font:400 18px/1 "Lilita One",Fredoka,sans-serif}
+.relance{display:flex;align-items:center;gap:8px;width:100%;margin-bottom:8px;padding:5px 8px 5px 10px;border-radius:16px;background:#fff9;text-align:left;font-size:16px}.relance[hidden]{display:none}.relance svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--ink);stroke-width:3.500;stroke-linecap:round;stroke-linejoin:round}.relance img{width:32px;height:32px}.relance span{flex:1}.relance em{font:400 16px/1 "Lilita One",Fredoka,sans-serif;padding:7px 12px;border-radius:12px;background:#ddd2c4}.relance[aria-pressed=true] em{background:var(--vert)}
 .mach .fini{background:#fff;border:6px solid #2fc02a;box-shadow:0 0 0 3px var(--ink),0 6px 0 var(--ink);width:calc(100% - 6px);margin:3px 3px 12px!important;margin-bottom:8px;flex-wrap:wrap}.mach .fini[hidden]{display:none}.fini img{width:34px;height:34px}.fini span{margin-left:6px}.act.non{background:#ddd2c4;box-shadow:none;cursor:default}.act.doux{background:#fff}
 .mach{border-radius:22px;background:#e9dcff;padding:10px}.mach>div:first-child{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-bottom:8px}.mach h3{margin:0;font:400 20px/1 "Lilita One",Fredoka,sans-serif;flex:1 0 118px}.mach h3+div{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-left:auto}.mach>div>img{width:46px;height:46px;margin:-8px 0 -4px}
 .file{width:36px;height:36px;border-radius:50%;background:conic-gradient(var(--vert) var(--p,0%),#fff 0);border:2px solid var(--ink);display:grid;place-items:center;flex:none}.file img{width:28px;height:28px}.file.v{background:#ffffff80;border-style:dashed}
@@ -176,7 +177,7 @@ const Engine = (() => {
   const graine = k => k === 'ble' ? 0 : CULTURES[k] ? Math.round(VALEUR[k] * .8) : VALEUR[k] * 9; // le blé est gratuit : on n'est jamais coincé
   const CLIENTS = ['renard', 'ours', 'lapin', 'grenouille', 'chat', 'panda', 'souris', 'hibou'];
 
-  const neuf = () => ({ v: 1, or: 0, gagne: 0, servis: 0, etapes: {}, champs: Array(6).fill(null), arbres: [], parcelles: [], bateaux: [], repos: {}, metiers: [], slots: {}, mult: {}, total: {}, paliers: {}, enclos: {}, machines: {}, finis: {}, stock: {}, clients: [null, null, null], vus: { ble: 1 }, missions: {}, missionsFaites: 0, n: 0, tuto: 0 });
+  const neuf = () => ({ v: 1, or: 0, gagne: 0, servis: 0, etapes: {}, champs: Array(6).fill(null), arbres: [], parcelles: [], bateaux: [], repos: {}, metiers: [], slots: {}, mult: {}, memoire: {}, relance: {}, arret: {}, total: {}, paliers: {}, enclos: {}, machines: {}, finis: {}, stock: {}, clients: [null, null, null], vus: { ble: 1 }, missions: {}, missionsFaites: 0, n: 0, tuto: 0 });
   const bonus = (S, cle, base, op) => ETAPES.reduce((v, e) => S.etapes[e.id] && e[cle] ? op(v, e[cle]) : v, base);
   const pousse = S => bonus(S, 'pousse', 1, (a, b) => a * b), atelier = S => bonus(S, 'atelier', 1, (a, b) => a * b), file = (S, m) => bonus(S, 'file', 3, (a, b) => a + b) + (S.slots[m] || 0) * SLOTS.n; // places de l'atelier m
   const graines = S => ['ble', ...ETAPES.filter(e => e.graine && S.etapes[e.id]).map(e => e.graine)];
@@ -199,7 +200,7 @@ const Engine = (() => {
     const p = graine(g), arbre = !!ARBRES[g], l = arbre ? S.arbres : S.champs;
     if (i >= l.length || l[i] || S.or < p) return null;
     S.or -= p; const d = (arbre ? ARBRES[g].t * 1.2 : CULTURES[g].t) * pousse(S) * 1000;
-    l[i] = { g, d, fin: now + d }; return l[i];
+    if (!arbre) S.memoire[i] = g; l[i] = { g, d, fin: now + d }; return l[i];
   }
   function recolte(S, i, now) { const c = S.champs[i]; if (!c || c.fin > now) return null; S.champs[i] = null; const n = CULTURES[c.g].n; produit(S, c.g, n); return { k: c.g, n }; }
   // Une grande parcelle vaut 12 champs, d'une seule culture, en un seul geste
@@ -255,6 +256,14 @@ const Engine = (() => {
   // Places de production en plus, atelier par atelier : 3 achats de 2 places, de plus en plus chers
   const prixSlot = (S, m) => { const j = S.slots[m] || 0; return S.machines[m] && j < SLOTS.prix.length ? Math.round((ETAPES.find(e => e.machine === m).prix * .5 + 200) * SLOTS.prix[j] / 50) * 50 : null; };
   function acheteSlot(S, m) { const p = prixSlot(S, m); if (!p || S.or < p) return null; S.or -= p; S.slots[m] = (S.slots[m] || 0) + 1; return true; }
+  // Ce qu'un ouvrier peut relancer : toujours la même chose qu'avant, le choix reste au joueur
+  const aRessemer = (S, i) => { const g = S.memoire[i]; return !S.champs[i] && g && S.or >= graine(g) ? g : null; };
+  function videC(S, i) { if (!S.champs[i]) return null; S.champs[i] = null; delete S.memoire[i]; return true; }
+  function aRelancer(S, m) { // dernière recette lancée ici ; deux en file suffisent, et ce que les clients attendent est mis de côté
+    const k = S.relance[m]; if (!k || S.arret[m] || S.machines[m].length >= 2 || !possible(S, k)) return null;
+    const garde = i => S.clients.reduce((n, c) => n + (c?.veut?.[i] || 0), 0);
+    return Object.entries(RECETTES[k].i).every(([i, n]) => a(S, i) - garde(i) >= n) ? k : null;
+  }
   // Multiplicateur de production d'un animal : chaque achat ajoute 1 (x2, x3, x4…), sans limite, de plus en plus cher
   const MULT = { poule: 400, vache: 500, mouton: 800, abeille: 500, cochon: 900 }; // prix du premier achat
   const mult = (S, e) => 1 + (S.mult[e] || 0);
@@ -331,7 +340,9 @@ const Engine = (() => {
   const METIERS = ['champ', 'animal', 'usine', 'pause'], metier = (S, i) => S.metiers[i] || METIERS[i % 3], embauche = (S, i, m) => { S.metiers[i] = m; };
   function reprend(S, now) {
     S.metiers ||= S.repos.ouvrier ? ['pause', 'pause', 'pause'] : []; delete S.repos.ouvrier;
-    S.finis ||= {}; S.slots ||= {}; S.mult ||= {};
+    S.finis ||= {}; S.slots ||= {}; S.mult ||= {}; S.arret ||= {}; S.memoire ||= {}; S.relance ||= {};
+    S.champs.forEach((c, i) => { if (c) S.memoire[i] = c.g; }); // parties d'avant : ce qui pousse ou se fabrique déjà sert de modèle aux ouvriers
+    for (const m in S.machines) { const k = S.machines[m].at(-1)?.k || Object.keys(S.finis[m] || {})[0]; if (k) S.relance[m] ||= k; }
     if (S.machines.confiture) { S.machines.confiturerie = S.machines.confiture; delete S.machines.confiture; } // ancien nom dans les parties enregistrées // horloge de l'appareil reculée : rien ne doit rester bloqué
     const du = (cle, n) => ETAPES.reduce((v, e) => v + (S.etapes[e.id] && e[cle] || 0), n); // une partie d'avant reçoit les champs ajoutés depuis
     while (S.champs.length < du('champs', 6)) S.champs.push(null); while (S.arbres.length < du('places', 0)) S.arbres.push(null); while (S.parcelles.length < du('parcelles', 0)) S.parcelles.push(null);
@@ -343,7 +354,7 @@ const Engine = (() => {
     for (const c of S.clients) if (c?.attend > now + 5000) c.attend = now;
     return S;
   }
-  return { mult, prixMult, acheteMult, prixBarque, acheteBarque, prixSlot, acheteSlot, SLOTS, METIERS, metier, embauche, pretsA, ramasseA, achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
+  return { aRessemer, videC, aRelancer, mult, prixMult, acheteMult, prixBarque, acheteBarque, prixSlot, acheteSlot, SLOTS, METIERS, metier, embauche, pretsA, ramasseA, achatPrix, rayon, cout, prendAuMarche, manqueClient, POISSONS, poissons, rentre, part, recompenses, CULTURES, ARBRES, ANIMAUX, PRODUITS, MACHINES, RECETTES, ETAPES, MISSIONS, missionOuverte, envoie, change, NOMS, VALEUR, OU, ITEMS, CLIENTS, neuf, graine, graines, pousse, file, a, assez, possible, recettes, GRAND, planteP, recolteP, videP, compte, plante, recolte, cueille, arrache, prets, faim, ramasse, nourrit, lance, annule, livre, renvoie, reprise, vend, offre, achete, commande, tick, reprend };
 })();
 
 </script>
@@ -840,7 +851,7 @@ function touche(x, y) { // la bulle la plus proche d'abord, puis ce qu'il y a de
 const faisable = u => { const t = maintenant(); if (u?.type === 'parcelle') { const c = S.parcelles[u.i]; return c?.fin ? (c.fin <= t ? 'recolte' : null) : E.CULTURES[choisi] ? 'plante' : null; } if (u?.type === 'champ') { const c = S.champs[u.i]; return c ? (c.fin <= t ? 'recolte' : null) : E.CULTURES[choisi] ? 'plante' : null; } if (u?.type === 'arbre') { const c = S.arbres[u.i]; return c ? (c.fin <= t ? 'recolte' : null) : E.ARBRES[choisi] ? 'plante' : null; } return null; };
 function agit(u, sorte) { // semer ou récolter une case ; le même geste continue en glissant
   if (faisable(u) !== sorte) return false; const g = u.type === 'parcelle', L = g ? parcelles : u.type === 'champ' ? champs : arbres, c = L[u.i], t = maintenant(); let r;
-  if (sorte === 'recolte') { r = g ? E.recolteP(S, u.i, t) : u.type === 'champ' ? E.recolte(S, u.i, t) : E.cueille(S, u.i, t); son.recolte(); pouf(c.p.clone().setY(.6), 0xfff0a0, 5); gain(r, c.p.clone().setY(u.type === 'arbre' ? 2 : .8)); if (S.tuto === 1) S.tuto = 2; }
+  if (sorte === 'recolte') { r = g ? E.recolteP(S, u.i, t) : u.type === 'champ' ? E.recolte(S, u.i, t) : E.cueille(S, u.i, t); son.recolte(); c.vide = t; pouf(c.p.clone().setY(.6), 0xfff0a0, 5); gain(r, c.p.clone().setY(u.type === 'arbre' ? 2 : .8)); if (S.tuto === 1) S.tuto = 2; }
   else { r = (g ? E.planteP : E.plante)(S, u.i, choisi, t); if (!r) { if (geste !== 'pauvre') { son.non(); secoue($('or')); geste = 'pauvre'; } return false; } son.plante(); pouf(c.p.clone().setY(.3), 0xa8642f, 5, .7); if (S.tuto === 0) S.tuto = 1; }
   if (g) for (let i = 0; i < 5; i++) pouf(c.p.clone().add(V(i * 2 - 4, .5, (i % 2) * 2 - 1)), sorte === 'recolte' ? 0xfff0a0 : 0xa8642f, 4); else fermierVa(c.p); c.coup = tps; sauve(); montre(); return true;
 }
@@ -890,7 +901,7 @@ cv.addEventListener('wheel', ev => { ev.preventDefault(); dernierGeste = tps; bu
 
 // ---- Petite étiquette : temps qui reste ----
 let etiq = null; const cache = () => { etiq = null; $('info').hidden = true; };
-function infos(u, c) { const vide = { arbre: 'Arracher', parcelle: 'Changer' }[u.type], p = u.p || { arbre: arbres, champ: champs, parcelle: parcelles }[u.type][u.i].p.clone().setY(1.2); etiq = { p, c, t: tps + (vide ? 4.5 : 2.2) }; $('info').innerHTML = '<span></span>' + (vide ? `<button>${vide}</button>` : ''); $('info').hidden = false; if (vide) $('info').lastChild.onclick = () => { (u.type === 'arbre' ? E.arrache : E.videP)(S, u.i); son.non(); pouf(p.clone().setY(1), 0x5ad24a, 9); cache(); sauve(); montre(); }; son.clic(); }
+function infos(u, c) { const vide = { arbre: 'Arracher', parcelle: 'Changer', champ: 'Changer' }[u.type], p = u.p || { arbre: arbres, champ: champs, parcelle: parcelles }[u.type][u.i].p.clone().setY(1.2); etiq = { p, c, t: tps + (vide ? 4.5 : 2.2) }; $('info').innerHTML = '<span></span>' + (vide ? `<button>${vide}</button>` : ''); $('info').hidden = false; if (vide) $('info').lastChild.onclick = () => { ({ arbre: E.arrache, parcelle: E.videP, champ: E.videC })[u.type](S, u.i); son.non(); pouf(p.clone().setY(1), 0x5ad24a, 9); cache(); sauve(); montre(); }; son.clic(); }
 const duree = s => s >= 60 ? Math.floor(s / 60) + ' min ' + String(Math.ceil(s) % 60).padStart(2, '0') : Math.max(1, Math.ceil(s)) + ' s';
 
 // ---- Graines ----
@@ -945,12 +956,12 @@ function remplit() {
       sigP = sig; mot($('titre'), 'Les ateliers'); C.replaceChildren(); const M = [];
       if (!ms.length) { const e = el(`<button class="act" style="min-height:90px"><img src="${ICO.moulin}" alt="" style="width:72px">Construis d'abord le moulin</button>`); e.onclick = () => ouvre('plus'); C.append(e); }
       for (const m of ms) {
-        const b = el(`<div class="mach" data-m="${m}"><div><img src="${ICO[m]}" alt=""><h3>${E.MACHINES[m]}</h3><div>${'<button class="file"></button>'.repeat(E.file(S, m))}</div></div><button class="act fini" hidden></button><div class="rec"></div></div>`), fs = [...b.querySelectorAll('.file')], rs = [];
+        const b = el(`<div class="mach" data-m="${m}"><div><img src="${ICO[m]}" alt=""><h3>${E.MACHINES[m]}</h3><div>${'<button class="file"></button>'.repeat(E.file(S, m))}</div></div><button class="act fini" hidden></button><button class="relance" hidden><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.500-5.800M20 3v4.500h-4.500"/></svg><img alt=""><span></span><em></em></button><div class="rec"></div></div>`), fs = [...b.querySelectorAll('.file')], rs = [];
         fs.forEach((f, i) => f.onclick = () => { if (E.annule(S, m, i, maintenant())) { son.non(); sauve(); montre(); } });
-        for (const k of E.recettes(S, m)) { const r = E.RECETTES[k], x = el(`<button><img src="${ICO[k]}" alt=""><strong>${r.nom}</strong><span class="l">${Object.keys(r.i).map(i => `<span><img src="${ICO[i]}" alt="${E.NOMS[i]}"><i></i></span>`).join('')}</span></button>`); x.onclick = () => { if (E.lance(S, k, maintenant())) { son.lance(); rebond(x); ateliers[m].coup = tps; sauve(); montre(); } else { son.non(); secoue(S.machines[m].length >= E.file(S, m) ? fs[0].parentNode : x.querySelector('.l')); } }; b.lastChild.append(x); rs.push([k, x]); }
-        const pr = b.querySelector('.fini'); pr.onclick = () => { const z = pr.getBoundingClientRect(); usine(m, [z.left + z.width / 2, z.top + 10]); }; C.append(b); M.push([m, fs, rs, pr]);
+        for (const k of E.recettes(S, m)) { const r = E.RECETTES[k], x = el(`<button><img src="${ICO[k]}" alt=""><strong>${r.nom}</strong><span class="l">${Object.keys(r.i).map(i => `<span><img src="${ICO[i]}" alt="${E.NOMS[i]}"><i></i></span>`).join('')}</span></button>`); x.onclick = () => { if (E.lance(S, k, maintenant())) { S.relance[m] = k; son.lance(); rebond(x); ateliers[m].coup = tps; sauve(); montre(); } else { son.non(); secoue(S.machines[m].length >= E.file(S, m) ? fs[0].parentNode : x.querySelector('.l')); } }; b.lastChild.append(x); rs.push([k, x]); }
+        const pr = b.querySelector('.fini'); pr.onclick = () => { const z = pr.getBoundingClientRect(); usine(m, [z.left + z.width / 2, z.top + 10]); }; const re = b.querySelector('.relance'); re.onclick = () => { S.arret[m] = !S.arret[m]; son.clic(); sauve(); remplit(); }; C.append(b); M.push([m, fs, rs, pr, re]);
       }
-      maj = () => { const w = voulu(), t = maintenant(); for (const [m, fs, rs, pr] of M) { const Q = S.machines[m], F = Object.entries(S.finis[m] || {}), j = F.join(); if (pr.k !== j) { pr.k = j; pr.hidden = !j; pr.innerHTML = F.map(([k, n]) => `<img src="${ICO[k]}" alt="${E.NOMS[k]}">${n}`).join(' ') + '<span>Ramasser</span>'; } fs.forEach((f, i) => { const c = Q[i], id = c ? c.k : ''; if (f.k !== id) { f.k = id; f.innerHTML = id ? `<img src="${ICO[id]}" alt="">` : ''; f.setAttribute('aria-label', id ? E.NOMS[id] + (i ? ', annuler' : '') : 'Place libre'); classe(f, 'v', !id); } f.style.setProperty('--p', c ? borne(100 - (c.fin - t) / c.d * 100, 0, 100) + '%' : '0%'); }); for (const [k, x] of rs) { const r = E.RECETTES[k].i; classe(x, 'peut', E.assez(S, r) && Q.length < E.file(S, m)); classe(x, 'voulu', w.has(k)); Object.entries(r).forEach(([i, n], j) => { const s = x.lastChild.children[j]; mot(s.lastChild, E.a(S, i) + '/' + n); classe(s, 'ok', E.a(S, i) >= n); }); } } };
+      maj = () => { const w = voulu(), t = maintenant(); for (const [m, fs, rs, pr, re] of M) { const k0 = S.relance[m]; re.hidden = !k0 || !ouvriers.some((_, i) => E.metier(S, i) === 'usine'); if (!re.hidden) { if (re.k !== k0) { re.k = k0; re.children[1].src = ICO[k0]; mot(re.children[2], `L'ouvrier relance : ${E.NOMS[k0]}`); } mot(re.lastChild, S.arret[m] ? 'Non' : 'Oui'); re.setAttribute('aria-pressed', !S.arret[m]); } const Q = S.machines[m], F = Object.entries(S.finis[m] || {}), j = F.join(); if (pr.k !== j) { pr.k = j; pr.hidden = !j; pr.innerHTML = F.map(([k, n]) => `<img src="${ICO[k]}" alt="${E.NOMS[k]}">${n}`).join(' ') + '<span>Ramasser</span>'; } fs.forEach((f, i) => { const c = Q[i], id = c ? c.k : ''; if (f.k !== id) { f.k = id; f.innerHTML = id ? `<img src="${ICO[id]}" alt="">` : ''; f.setAttribute('aria-label', id ? E.NOMS[id] + (i ? ', annuler' : '') : 'Place libre'); classe(f, 'v', !id); } f.style.setProperty('--p', c ? borne(100 - (c.fin - t) / c.d * 100, 0, 100) + '%' : '0%'); }); for (const [k, x] of rs) { const r = E.RECETTES[k].i; classe(x, 'peut', E.assez(S, r) && Q.length < E.file(S, m)); classe(x, 'voulu', w.has(k)); Object.entries(r).forEach(([i, n], j) => { const s = x.lastChild.children[j]; mot(s.lastChild, E.a(S, i) + '/' + n); classe(s, 'ok', E.a(S, i) >= n); }); } } };
     }
   } else if (q === 'marche') {
     const l = E.rayon(S), sig = 'h' + l + S.promo?.k + S.promo?.fin + lot;
@@ -1098,14 +1109,17 @@ function equipe2(dt, t) { // ouvriers : champs et arbres, ou animaux, ou usines,
   const pris = new Set([...ouvriers, ...tracteurs].map(a => a.but?.id));
   for (const [i, q] of ouvriers.entries()) {
     if (!q.but && tps > q.att) {
-      const l = [], mt = E.metier(S, i); if (mt === 'champ') champs.forEach((c, i) => { if (S.champs[i] && S.champs[i].fin + 1500 <= t) l.push({ id: 'c' + i, p: c.p, u: { type: 'champ', i } }); }); if (mt === 'champ') arbres.forEach((c, i) => { if (S.arbres[i] && S.arbres[i].fin + 1500 <= t) l.push({ id: 'a' + i, p: c.p, u: { type: 'arbre', i } }); });
+      const l = [], mt = E.metier(S, i); if (mt === 'champ') champs.forEach((c, i) => { if (S.champs[i] && S.champs[i].fin + 1500 <= t) l.push({ id: 'c' + i, p: c.p, u: { type: 'champ', i } }); }); if (mt === 'champ') champs.forEach((c, i) => { if (E.aRessemer(S, i) && t - (c.vide || 0) > 5000) l.push({ id: 's' + i, p: c.p, fait: () => { const g = E.aRessemer(S, i); if (!g || !E.plante(S, i, g, maintenant())) return; lame(hz(4), .03, 0, .25); pouf(c.p.clone().setY(.3), 0xa8642f, 4, .7); c.coup = tps; } }); }); // 5 s pour semer autre chose après avoir récolté soi-même
+      if (mt === 'champ') arbres.forEach((c, i) => { if (S.arbres[i] && S.arbres[i].fin + 1500 <= t) l.push({ id: 'a' + i, p: c.p, u: { type: 'arbre', i } }); });
       if (mt === 'usine') for (const m in ateliers) if (E.pretsA(S, m)) l.push({ id: 'u' + m, p: ateliers[m].p.clone().setZ(ateliers[m].p.z + 1.3), m });
       if (mt === 'animal') for (const e in enclos) if (E.prets(S, e, t)) l.push({ id: 'e' + e, p: enclos[e].p.clone().setZ(enclos[e].p.z + ENCLOS[e][3] / 2 - .3), e });
+      if (mt === 'usine') for (const m in ateliers) if (E.aRelancer(S, m)) l.push({ id: 'l' + m, p: ateliers[m].p.clone().setZ(ateliers[m].p.z + 1.3), fait: () => { let n = 0, k; while ((k = E.aRelancer(S, m)) && E.lance(S, k, maintenant())) n++; if (n) { lame(hz(4), .03, 0, .25); ateliers[m].coup = tps; } } });
+      if (mt === 'animal') for (const e in enclos) if (E.faim(S, e) && E.assez(S, E.ANIMAUX[e].mange)) l.push({ id: 'n' + e, p: enclos[e].p.clone().setZ(enclos[e].p.z + ENCLOS[e][3] / 2 - .3), fait: () => { const r = E.nourrit(S, e, maintenant()), c = enclos[e].p.clone().setY(1.3); if (r) { for (const k in r.mange) texte('-' + r.n * r.mange[k], c); lame(hz(4), .03, 0, .25); enclos[e].saut = tps; } } });
       const d = b => Math.hypot(b.p.x - q.o.position.x, b.p.z - q.o.position.z); q.but = l.filter(b => !pris.has(b.id)).sort((a, b) => d(a) - d(b))[0]; if (q.but) pris.add(q.but.id); else q.att = tps + .5;
     }
     const p = q.but ? q.but.p : q.chez, m = avance(q.o, p.x, p.z + (q.but ? .95 : 0), 5.5, dt); sautille(q.o, m, tps + q.chez.x, 12, .18);
     if (!m && !q.but) versNous(q.o, dt);
-    if (!m && q.but) { const b = q.but; q.but = null; q.att = tps + .35; if (b.m) { const l = E.ramasseA(S, b.m); if (l) { lame(hz(8), .035, 0, .4); l.forEach((x, j) => vole(x.k, b.p.clone().setY(2), $('bGrange'), j)); ateliers[b.m].coup = tps; sauve(); } continue; } const r = b.e ? E.ramasse(S, b.e, t) : S[b.u.type + 's'][b.u.i]?.fin <= t ? (b.u.type === 'champ' ? E.recolte : E.cueille)(S, b.u.i, t) : null; if (r) { lame(hz(8), .035, 0, .4); vole(r.k, b.p.clone().setY(1), $('bGrange')); if (!b.e) (b.u.type === 'champ' ? champs : arbres)[b.u.i].coup = tps; sauve(); } }
+    if (!m && q.but) { const b = q.but; q.but = null; q.att = tps + .35; if (b.fait) { b.fait(); sauve(); continue; } if (b.m) { const l = E.ramasseA(S, b.m); if (l) { lame(hz(8), .035, 0, .4); l.forEach((x, j) => vole(x.k, b.p.clone().setY(2), $('bGrange'), j)); ateliers[b.m].coup = tps; sauve(); } continue; } const r = b.e ? E.ramasse(S, b.e, t) : S[b.u.type + 's'][b.u.i]?.fin <= t ? (b.u.type === 'champ' ? E.recolte : E.cueille)(S, b.u.i, t) : null; if (r) { lame(hz(8), .035, 0, .4); vole(r.k, b.p.clone().setY(1), $('bGrange')); if (!b.e) { const c = (b.u.type === 'champ' ? champs : arbres)[b.u.i]; c.coup = tps; c.vide = 0; } sauve(); } }
   }
   for (const q of tracteurs) {
     if (!q.but && !S.repos.tracteur) { const i = S.parcelles.findIndex((c, i) => c && !pris.has('p' + i) && (c.fin ? c.fin + 1500 <= t : S.or >= E.graine(c.g) * E.GRAND)); if (i >= 0) { const p = parcelles[i].p; q.but = { id: 'p' + i, i, n: 0, l: [[5.4, 2.3], [-5.4, 2.3], [-5.4, 0], [5.4, 0], [5.4, -2.3], [-5.4, -2.3]].map(([x, z]) => [p.x + x, p.z + z]) }; pris.add('p' + i); } }
