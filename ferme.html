@@ -82,7 +82,7 @@ img{display:block;-webkit-user-drag:none;pointer-events:none}
 #lot{display:flex;gap:8px}#lot button{flex:1}#stock em{position:absolute;right:-3px;top:-4px;min-width:22px;height:22px;padding:0 5px;border-radius:11px;background:var(--ink);color:#fff;font:400 14px/22px "Lilita One",Fredoka,sans-serif;text-align:center}#stock .prix img{width:18px;height:18px}#stock .prix i{font-style:normal}
 .rec2{background:#ffd9e6!important}.rec2 .lig .prix{flex:none}
 .fete{position:fixed;left:50%;top:190px;z-index:6;display:flex;align-items:center;gap:10px;padding:6px 16px 6px 8px;border-radius:24px;background:#ffd9e6;border:3px solid var(--ink);box-shadow:0 5px 0 var(--ink);font:400 20px/1.1 "Lilita One",Fredoka,sans-serif;pointer-events:none;width:max-content;max-width:calc(100% - 20px)}.fete>img{width:50px;height:50px}.fete .prix{font-size:22px;color:#1f7a24}
-.metiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(70px,1fr));gap:6px}.metiers button{border-radius:16px;background:#fff9;border:3px solid transparent;padding:4px 2px 7px;display:grid;justify-items:center;align-content:end;gap:3px;font-size:14px;line-height:1.05}.metiers img{width:46px;height:46px}.metiers i{width:22px;height:24px;margin:11px 0;border:solid var(--ink);border-width:0 7px}.metiers [aria-pressed=true]{background:#a5ec6a;border-color:var(--ink)}
+.metiers{display:grid;grid-template-columns:repeat(auto-fit,minmax(54px,1fr));gap:5px}.metiers button{border-radius:16px;background:#fff9;border:3px solid transparent;padding:4px 2px 7px;display:grid;justify-items:center;align-content:end;gap:3px;font-size:14px;line-height:1.05}@media(max-width:400px){.metiers button{font-size:12.5px!important}}.metiers img{width:44px;height:44px}.metiers i{width:22px;height:24px;margin:11px 0;border:solid var(--ink);border-width:0 7px}.metiers [aria-pressed=true]{background:#a5ec6a;border-color:var(--ink)}
 .equipe{display:flex;align-items:center;gap:10px;padding:6px 10px;border-radius:20px;background:#d9ecff;font-size:18px;text-align:left}.equipe img{width:54px;height:54px}.equipe span{flex:1}.equipe em{font-style:normal;min-width:118px}
 #fin{grid-column:span 2;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 #info{position:fixed;left:0;top:0;padding:6px 12px;border-radius:16px;background:#fff;border:3px solid var(--ink);display:flex;gap:10px;align-items:center;font:400 18px/1.1 "Lilita One",Fredoka,sans-serif;white-space:nowrap}#info button{min-height:40px;padding:0 12px;border-radius:12px;background:var(--rose);color:#fff}
@@ -336,8 +336,8 @@ const Engine = (() => {
     for (const m in MISSIONS) if (!S.missions[m]?.veut && missionOuverte(S, m)) { const premiere = !S.missions[m]; S.missions[m] = mission(S, m, rnd); ev.push({ type: 'mission', m, premiere }); }
     return ev;
   }
-  // Chaque ouvrier a un seul travail, choisi par le joueur : plantations, animaux, usines ou pause
-  const METIERS = ['champ', 'animal', 'usine', 'pause'], metier = (S, i) => S.metiers[i] || METIERS[i % 3], embauche = (S, i, m) => { S.metiers[i] = m; };
+  // Chaque ouvrier a un seul travail, choisi par le joueur : champs, animaux, usines, verger ou pause
+  const METIERS = ['champ', 'animal', 'usine', 'verger', 'pause'], metier = (S, i) => S.metiers[i] || METIERS[i % 3], embauche = (S, i, m) => { S.metiers[i] = m; };
   function reprend(S, now) {
     S.metiers ||= S.repos.ouvrier ? ['pause', 'pause', 'pause'] : []; delete S.repos.ouvrier;
     S.finis ||= {}; S.slots ||= {}; S.mult ||= {}; S.arret ||= {}; S.memoire ||= {}; S.relance ||= {};
@@ -990,7 +990,7 @@ function remplit() {
     if (sig !== sigP) {
       sigP = sig; mot($('titre'), "L'équipe"); C.replaceChildren(); const M = [];
       const range1 = (img, nom, choix, lit, met) => { const b = el(`<div class="mach"><div><img src="${img}" alt=""><h3>${nom}</h3></div><div class="metiers"></div></div>`); for (const [k, ic, n] of choix) { const x = el(`<button>${ic ? `<img src="${ICO[ic]}" alt="">` : '<i></i>'}<span>${n}</span></button>`); x.onclick = () => { met(k); son.clic(); rebond(x); sauve(); remplit(); }; b.lastChild.append(x); M.push(() => x.setAttribute('aria-pressed', lit() === k)); } C.append(b); };
-      for (let i = 0; i < no; i++) range1(ICO['ouvrier' + i], ['Lucie', 'Karim', 'Nora'][i], [['champ', 'terre', 'Plantations'], ['animal', 'vache', 'Animaux'], ['usine', 'four', 'Usines'], ['pause', '', 'Pause']], () => E.metier(S, i), m => { E.embauche(S, i, m); ouvriers[i].but = null; });
+      for (let i = 0; i < no; i++) range1(ICO['ouvrier' + i], ['Lucie', 'Karim', 'Nora'][i], [['champ', 'terre', 'Champs'], ['verger', 'pomme', 'Verger'], ['animal', 'vache', 'Animaux'], ['usine', 'four', 'Usines'], ['pause', '', 'Pause']], () => E.metier(S, i), m => { E.embauche(S, i, m); ouvriers[i].but = null; });
       if (nt) range1(ICO.tracteur, nt > 1 ? 'Les tracteurs' : 'Le tracteur', [[false, 'parcelle', 'Grandes parcelles'], [true, '', 'Pause']], () => !!S.repos.tracteur, v => { S.repos.tracteur = v; });
       maj = () => M.forEach(f => f());
     }
@@ -1105,12 +1105,12 @@ function anime(dt) {
   nuages.forEach((o, i) => { o.position.x += dt * (.5 + i * .1); if (o.position.x > 55) o.position.x = -55; }); bateau.position.y = -1.45 + Math.sin(tps * 1.4) * .1; bateau.rotation.z = Math.sin(tps * 1.1) * .05;
   ecume.forEach((o, i) => { const s = 1 + Math.sin(tps * .9 - i * .9) * .008; o.scale.set(s, s, 1); o.material.opacity = [.95, .8, .7][i]; }); vagues.forEach(o => { o.material.opacity = Math.max(0, Math.sin(tps * .8 + o.userData.f)); });
 }
-function equipe2(dt, t) { // ouvriers : champs et arbres, ou animaux, ou usines, selon le travail choisi ; tracteurs : récoltent une grande parcelle et ressèment la même culture
+function equipe2(dt, t) { // ouvriers : champs, ou verger, ou animaux, ou usines, selon le travail choisi ; tracteurs : récoltent une grande parcelle et ressèment la même culture
   const pris = new Set([...ouvriers, ...tracteurs].map(a => a.but?.id));
   for (const [i, q] of ouvriers.entries()) {
     if (!q.but && tps > q.att) {
       const l = [], mt = E.metier(S, i); if (mt === 'champ') champs.forEach((c, i) => { if (S.champs[i] && S.champs[i].fin + 1500 <= t) l.push({ id: 'c' + i, p: c.p, u: { type: 'champ', i } }); }); if (mt === 'champ') champs.forEach((c, i) => { if (E.aRessemer(S, i) && t - (c.vide || 0) > 5000) l.push({ id: 's' + i, p: c.p, fait: () => { const g = E.aRessemer(S, i); if (!g || !E.plante(S, i, g, maintenant())) return; lame(hz(4), .03, 0, .25); pouf(c.p.clone().setY(.3), 0xa8642f, 4, .7); c.coup = tps; } }); }); // 5 s pour semer autre chose après avoir récolté soi-même
-      if (mt === 'champ') arbres.forEach((c, i) => { if (S.arbres[i] && S.arbres[i].fin + 1500 <= t) l.push({ id: 'a' + i, p: c.p, u: { type: 'arbre', i } }); });
+      if (mt === 'verger') arbres.forEach((c, i) => { if (S.arbres[i] && S.arbres[i].fin + 1500 <= t) l.push({ id: 'a' + i, p: c.p, u: { type: 'arbre', i } }); });
       if (mt === 'usine') for (const m in ateliers) if (E.pretsA(S, m)) l.push({ id: 'u' + m, p: ateliers[m].p.clone().setZ(ateliers[m].p.z + 1.3), m });
       if (mt === 'animal') for (const e in enclos) if (E.prets(S, e, t)) l.push({ id: 'e' + e, p: enclos[e].p.clone().setZ(enclos[e].p.z + ENCLOS[e][3] / 2 - .3), e });
       if (mt === 'usine') for (const m in ateliers) if (E.aRelancer(S, m)) l.push({ id: 'l' + m, p: ateliers[m].p.clone().setZ(ateliers[m].p.z + 1.3), fait: () => { let n = 0, k; while ((k = E.aRelancer(S, m)) && E.lance(S, k, maintenant())) n++; if (n) { lame(hz(4), .03, 0, .25); ateliers[m].coup = tps; } } });
