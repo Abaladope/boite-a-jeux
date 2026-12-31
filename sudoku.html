@@ -131,13 +131,15 @@ function jingle(win) {
      fini()           la grille est terminée et juste
      indice()         [case, action] à donner au joueur
      auto()           facultatif : [[case, action], ...] quand il ne reste plus rien à décider, sinon []
-     touches(e)       facultatif : clavier propre au jeu */
+     touches(e)       facultatif : clavier propre au jeu
+     mot()            facultatif : suite de la phrase de fin, après le temps
+   Une série a n colonnes et h lignes (h facultatif : grille carrée) ; dans le code, N et H. */
 const $ = id => document.getElementById(id);
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem(ID + '.' + k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { v == null ? localStorage.removeItem(ID + '.' + k) : localStorage.setItem(ID + '.' + k, JSON.stringify(v)); } catch {} };
 const opt = { sound: true, ...load('reglages', {}) };
 const icone = d => `<svg class="i" viewBox="0 0 24 24">${d}</svg>`, duree = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
-let E = null, N = 0, ici = null, serie = load('serie', 0), pile = [], occupe = false, sel = -1, horloge = 0, cases = [], tours = 0; // ici : [série, numéro] de la grille ouverte ; tours change à chaque grille ouverte
+let E = null, N = 0, H = 0, ici = null, serie = load('serie', 0), pile = [], occupe = false, sel = -1, horloge = 0, cases = [], tours = 0; // ici : [série, numéro] de la grille ouverte ; tours change à chaque grille ouverte
 const cle = (s, i) => s + '.' + i;
 
 /* ---------- liste ---------- */
@@ -157,7 +159,7 @@ function liste() {
 
 /* ---------- partie ---------- */
 function ouvre(s, i) {
-  const S = SERIES[s]; ici = [s, i]; serie = s; save('serie', s); save('ouverte', ici); N = S.n; pile = []; occupe = false; sel = -1; tours++;
+  const S = SERIES[s]; ici = [s, i]; serie = s; save('serie', s); save('ouverte', ici); N = S.n; H = S.h || N; pile = []; occupe = false; sel = -1; tours++;
   E = { ...JEU.neuf(S.l[i], N), t: 0, ...load('p.' + cle(s, i), {}) };
   $('liste').hidden = true; $('jeu').hidden = false; $('fin').hidden = true; $('bas').style.minHeight = ''; $('commandes').hidden = $('outils').hidden = false; $('titre').textContent = `${S.nom} n° ${i + 1}`; $('temps').textContent = duree(E.t);
   $('commandes').replaceChildren(); $('outils').replaceChildren(); $('plateau').className = '';
@@ -165,12 +167,12 @@ function ouvre(s, i) {
   outil('indice', 'Indice', '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.500 10.900V15h7v-1.100A6 6 0 0 0 12 3z"/>', indice);
   mesure(); montre(); demarre(); suite();
 }
-function plateau(n, classe = '') { // n lignes de n cases ; une page peut aussi remplir #plateau elle-même
+function plateau(n, classe = '') { // H lignes de n cases ; une page peut aussi remplir #plateau elle-même
   const p = $('plateau'); p.className = classe; p.style.gridTemplateColumns = `repeat(${n},var(--u))`; p.style.gridAutoRows = 'var(--u)';
-  p.replaceChildren(...Array.from({ length: n * n }, () => document.createElement('div'))); cases = [...p.children];
+  p.replaceChildren(...Array.from({ length: n * H }, () => document.createElement('div'))); cases = [...p.children];
 }
 function outil(id, nom, dessin, action) { const b = document.createElement('button'); b.id = 'o-' + id; b.innerHTML = icone(dessin) + nom; b.onclick = () => { if (!occupe) action(); }; $('outils').append(b); return b; }
-function mesure() { if (!E) return; const z = $('zone'); $('plateau').style.setProperty('--u', Math.max(16, Math.min(66, Math.floor(Math.min(z.clientWidth - 8, z.clientHeight - 8) / N))) + 'px'); }
+function mesure() { if (!E) return; const z = $('zone'); $('plateau').style.setProperty('--u', Math.max(16, Math.min(66, Math.floor(Math.min((z.clientWidth - 8) / N, (z.clientHeight - 8) / H)))) + 'px'); }
 function montre() { $('o-annule').disabled = !pile.length; cases.forEach((d, c) => d.classList.toggle('sel', c === sel)); JEU.peint(); }
 function garde() { if (ici) save('p.' + cle(...ici), E); }
 // Tout changement passe par ici : il devient annulable, il est sauvé, et la fin est vérifiée. memeGeste : s'ajoute au précédent.
@@ -193,7 +195,7 @@ function gagne() {
   let p = null; for (let q = 1; q < l.length && !p; q++) if (!(cle(s, (i + q) % l.length) in faits)) p = [s, (i + q) % l.length];
   for (let q = 1; q < SERIES.length && !p; q++) { const z = (s + q) % SERIES.length, j = SERIES[z].l.findIndex((_, j) => !(cle(z, j) in faits)); if (j >= 0) p = [z, j]; }
   $('bas').style.minHeight = $('bas').offsetHeight + 'px'; $('commandes').hidden = $('outils').hidden = true; $('fin').hidden = false;
-  $('fin').innerHTML = `<p>Grille réussie !<small>${duree(t)}${record ? ', ton meilleur temps' : ''}</small></p><div><button class="big b" id="bAutres">Grilles</button>${p ? '<button class="big" id="bSuite">Suivante</button>' : ''}</div>`;
+  $('fin').innerHTML = `<p>Grille réussie !<small>${duree(t)}${record ? ', ton meilleur temps' : ''}${JEU.mot?.() || ''}</small></p><div><button class="big b" id="bAutres">Grilles</button>${p ? '<button class="big" id="bSuite">Suivante</button>' : ''}</div>`;
   $('bAutres').onclick = liste; if (p) { $('bSuite').onclick = () => { beep(420, .08); ouvre(...p); }; $('bSuite').focus({ preventScroll: true }); }
 }
 
@@ -203,9 +205,12 @@ function compte() { if (!E) return; const n = performance.now(); E.t += (n - vu)
 function demarre() { arrete(); vu = performance.now(); horloge = setInterval(compte, 500); }
 function arrete() { if (horloge) { clearInterval(horloge); horloge = 0; compte(); } }
 let doigt = null;
-const sous = e => { const r = $('plateau').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * N); return x >= 0 && y >= 0 && x < N && y < N ? y * N + x : -1; };
+const sous = e => { const r = $('plateau').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * H); return x >= 0 && y >= 0 && x < N && y < H ? y * N + x : -1; };
 $('plateau').addEventListener('pointerdown', e => {
-  if (occupe || !cases.length || doigt) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return; doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
+  if (occupe || !cases.length || doigt && !e.isPrimary) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return;
+  // le plateau garde le doigt : sans cela, redessiner la case touchée perd le « pointerup » dans le cadre du menu, sur GSM, et tout reste figé
+  try { $('plateau').setPointerCapture(e.pointerId); } catch {}
+  doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
 });
 addEventListener('pointermove', e => {
   if (!doigt || e.pointerId !== doigt.id || occupe) return; const c = sous(e); if (c < 0 || c === doigt.c) return; // toutes les cases entre deux positions comptent, même si le doigt va vite
@@ -216,7 +221,7 @@ for (const n of ['pointerup', 'pointercancel']) addEventListener(n, e => { if (d
 addEventListener('keydown', e => {
   if (!E || occupe) return; if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); return annule(); } if (e.ctrlKey || e.metaKey || e.altKey) return;
   const d = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key];
-  if (d && cases.length) { e.preventDefault(); document.body.classList.add('clavier'); document.activeElement?.blur(); const x = sel < 0 ? 0 : (sel % N + d[0] + N) % N, y = sel < 0 ? 0 : (Math.floor(sel / N) + d[1] + N) % N; sel = y * N + x; montre(); return; }
+  if (d && cases.length) { e.preventDefault(); document.body.classList.add('clavier'); document.activeElement?.blur(); const x = sel < 0 ? 0 : (sel % N + d[0] + N) % N, y = sel < 0 ? 0 : (Math.floor(sel / N) + d[1] + H) % H; sel = y * N + x; montre(); return; }
   if (JEU.touches?.(e)) return e.preventDefault();
   if ((e.key === ' ' || e.key === 'Enter') && sel >= 0 && !e.target.closest?.('button')) { e.preventDefault(); JEU.touche(sel, 'clic'); }
 });
@@ -228,6 +233,7 @@ document.addEventListener('visibilitychange', () => { if (!E || $('fin').hidden 
 addEventListener('pagehide', () => { if (E && $('fin').hidden) { compte(); garde(); } });
 new ResizeObserver(mesure).observe($('zone'));
 function lance() { son(); const o = load('ouverte', null); if (o && SERIES[o[0]]?.l[o[1]]) ouvre(...o); else liste(); } // à appeler à la fin du jeu
+
 /* Sudoku 9 × 9 et mini sudoku 6 × 6 (blocs de 2 lignes sur 3 colonnes) */
 let SOL = [], DON = [], BH = 3, notes = load('notes', false); const BL = 3; // DON : chiffre donné au départ
 const ligne = c => Math.floor(c / N), colonne = c => c % N, bloc = c => Math.floor(ligne(c) / BH) * BH + Math.floor(colonne(c) / BL);

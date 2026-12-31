@@ -898,12 +898,15 @@ function sous(e) {
 }
 addEventListener('pointerdown', () => { appui = true; }, true);
 for (const t of ['pointerup', 'pointercancel']) addEventListener(t, () => setTimeout(() => { appui = false; }), true);
+// La page garde le doigt : sans cela, redessiner la caisse tenue perd le « pointerup » dans le cadre du menu, sur GSM, et tout reste figé
+const garde = e => { try { document.documentElement.setPointerCapture(e.pointerId); } catch {} };
 document.addEventListener('pointerdown', e => {
+  if (drag && e.isPrimary && e.pointerType !== 'mouse') lache(true); // un nouveau premier doigt : l'ancien est forcément levé
   if (drag) { e.preventDefault(); if (e.pointerId !== drag.ptr || e.button === 2) { if (!drag.bouge) commence(); tourne(); } return; }
   const el = sous(e); if (!e.target.closest('[data-info]')) bulle();
   if (!e.target.closest('#cadeau,#choix,#gCaisse')) $('choix').hidden = true;
-  if (el && e.button === 0) { e.preventDefault(); prends(e, el); }
-  if (!el && e.button === 0) { const b = e.target.closest(GESTES); if (b) e.pointerType === 'mouse' ? agit(b) : (tape = { id: e.pointerId, x: e.clientX, y: e.clientY, b, cle: cleDe(b) }); }
+  if (el && e.button === 0) { e.preventDefault(); prends(e, el); if (drag) garde(e); }
+  if (!el && e.button === 0) { const b = e.target.closest(GESTES); if (b) e.pointerType === 'mouse' ? agit(b) : (tape = { id: e.pointerId, x: e.clientX, y: e.clientY, b, cle: cleDe(b) }, garde(e)); }
   if (el && e.button === 2 && el.closest('#hangar')) surPlace(+el.dataset.id, el);
 });
 document.addEventListener('pointermove', e => {
