@@ -211,7 +211,10 @@ function arrete() { if (horloge) { clearInterval(horloge); horloge = 0; compte()
 let doigt = null;
 const sous = e => { const r = $('plateau').getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * N), y = Math.floor((e.clientY - r.top) / r.height * H); return x >= 0 && y >= 0 && x < N && y < H ? y * N + x : -1; };
 $('plateau').addEventListener('pointerdown', e => {
-  if (occupe || !cases.length || doigt) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return; doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
+  if (occupe || !cases.length || doigt && !e.isPrimary) return; e.preventDefault(); document.body.classList.remove('clavier'); const c = sous(e); if (c < 0) return;
+  // le plateau garde le doigt : sans cela, redessiner la case touchée perd le « pointerup » dans le cadre du menu, sur GSM, et tout reste figé
+  try { $('plateau').setPointerCapture(e.pointerId); } catch {}
+  doigt = { id: e.pointerId, c }; JEU.touche(c, 'clic');
 });
 addEventListener('pointermove', e => {
   if (!doigt || e.pointerId !== doigt.id || occupe) return; const c = sous(e); if (c < 0 || c === doigt.c) return; // toutes les cases entre deux positions comptent, même si le doigt va vite
