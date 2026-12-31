@@ -228,7 +228,9 @@ for (const p of Object.values(pads)) { // l'appui est suivi par le panneau entie
   p.el.addEventListener('pointermove', ev => { if (p.doigts.has(ev.pointerId)) { p.doigts.set(ev.pointerId, cote(p, ev)); presses(); } });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) p.el.addEventListener(t, ev => { if (p.doigts.delete(ev.pointerId)) presses(); });
   p.el.addEventListener('contextmenu', ev => ev.preventDefault());
-  p.el.addEventListener('click', ev => { if (ev.target.closest('.suite')) suivant(); else if (ev.target.closest('.rond')) pause(true); });
+  const bouton = ev => { if (ev.target.closest('.suite')) suivant(); else if (ev.target.closest('.rond')) pause(true); };
+  p.el.addEventListener('pointerup', ev => { if (ev.button <= 0) bouton(ev); }); // pas « click » : il n'arrive pas quand l'autre joueur a encore un doigt posé
+  p.el.addEventListener('click', ev => { if (ev.detail === 0) bouton(ev); }); // clavier
 }
 const touches = new Set();
 addEventListener('keydown', ev => { if (ev.key.startsWith('Arrow') && $('choix').hidden) { touches.add(ev.key); ev.preventDefault(); } else if (ev.key === 'Escape' && $('choix').hidden) pause($('pause').hidden); });
