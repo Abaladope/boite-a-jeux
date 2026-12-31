@@ -208,7 +208,7 @@ const PORTES = ['#00b7d8', '#ff4fae'];
 const image = s => { const i = new Image(); i.src = 'data:image/svg+xml,' + encodeURIComponent(s); return i; };
 const svg = (body, v = [0, 0, 32, 32]) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${v.join(' ')}" width="${v[2] * 24}" height="${v[3] * 24}" preserveAspectRatio="none">${body}</svg>`;
 const amis = AMIS.map(a => a.map(b => image(svg(b))));
-let dessin = null;
+let dessin = null, appui = -1e9;
 
 /* ---------- commandes : deux boutons par joueur, chacun de son côté ---------- */
 const pads = { haut: { el: $('haut'), sens: -1, doigts: new Map() }, bas: { el: $('bas'), sens: 1, doigts: new Map() } };
@@ -228,10 +228,12 @@ for (const p of Object.values(pads)) { // l'appui est suivi par le panneau entie
   p.el.addEventListener('pointermove', ev => { if (p.doigts.has(ev.pointerId)) { p.doigts.set(ev.pointerId, cote(p, ev)); presses(); } });
   for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) p.el.addEventListener(t, ev => { if (p.doigts.delete(ev.pointerId)) presses(); });
   p.el.addEventListener('contextmenu', ev => ev.preventDefault());
-  const bouton = ev => { if (ev.target.closest('.suite')) suivant(); else if (ev.target.closest('.rond')) pause(true); };
+  const bouton = ev => { appui = performance.now(); if (ev.target.closest('.suite')) suivant(); else if (ev.target.closest('.rond')) pause(true); };
   p.el.addEventListener('pointerup', ev => { if (ev.button <= 0) bouton(ev); }); // pas « click » : il n'arrive pas quand l'autre joueur a encore un doigt posé
   p.el.addEventListener('click', ev => { if (ev.detail === 0) bouton(ev); }); // clavier
 }
+// au doigt, le « click » qui suit le lever tombe sur l'écran qui vient de s'ouvrir : on l'ignore
+const fantome = () => performance.now() - appui < 350;
 const touches = new Set();
 addEventListener('keydown', ev => { if (ev.key.startsWith('Arrow') && $('choix').hidden) { touches.add(ev.key); ev.preventDefault(); } else if (ev.key === 'Escape' && $('choix').hidden) pause($('pause').hidden); });
 addEventListener('keyup', ev => touches.delete(ev.key));
@@ -255,6 +257,7 @@ const SON = () => '<path d="M4 9.500v5h4l5 4v-13l-5 4z"/>' + (opt.sound ? '<path
 function menuPause() { $('pause').firstElementChild.innerHTML = BOUTONS.map(([a, t, d]) => `<button data-a="${a}" aria-label="${a === 'son' ? opt.sound ? 'Couper le son' : 'Remettre le son' : t}" title="${t}"><svg viewBox="0 0 24 24">${a === 'son' ? SON() : d}</svg></button>`).join(''); }
 const accueil = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
 $('pause').onclick = ev => {
+  if (fantome()) return;
   const b = ev.target.closest('button'), a = b ? b.dataset.a : ev.target === $('pause') ? 'reprend' : ''; if (!a) return;
   if (a === 'reprend') pause(false); else if (a === 'recommence') ouvre(ni); else if (a === 'niveaux') choisir(); else if (a === 'menu') accueil();
   else if (a === 'son') { opt.sound = !opt.sound; save('reglages', opt); beep(600, .1); menuPause(); } else if (a === 'echange') { echange = !echange; habille(); pause(false); beep(620, .1, 'triangle', .05); }
@@ -265,7 +268,7 @@ function choisir() {
   [...$('niveaux').querySelectorAll('img')].forEach((im, i) => { im.src = 'data:image/svg+xml,' + encodeURIComponent(svg(NIVEAUX[i].s, NIVEAUX[i].v)); });
   $('niveaux').querySelector('.ici').scrollIntoView({ block: 'center' });
 }
-$('niveaux').onclick = ev => { const b = ev.target.closest('button'); if (b) { beep(620, .1, 'triangle', .05); ouvre(+b.dataset.i); } };
+$('niveaux').onclick = ev => { if (fantome()) return; const b = ev.target.closest('button'); if (b) { beep(620, .1, 'triangle', .05); ouvre(+b.dataset.i); } };
 $('bHome').onclick = accueil;
 
 /* ---------- image ---------- */
