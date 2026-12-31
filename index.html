@@ -41,7 +41,7 @@ const icon = (bg, inner) => `<svg viewBox="0 0 120 120" aria-hidden="true"><rect
 // Les boutons du haut : chaque jeu va dans un seul objectif (un jeu oublié ici ne se voit que dans « Tous »).
 const OBJECTIFS = {
   'Le bon ordre': ['fourmis', 'mailles', 'voitures', 'mine', 'billes'],
-  'Gestion': ['entrepot', 'ferme', 'foreuse', 'parc'],
+  'Gestion': ['entrepot', 'ferme', 'tirelire', 'foreuse', 'parc'],
   'Action': ['canons', 'snake', 'tetris'],
   'Logique': ['logimage', 'sudoku', 'minisudoku', 'queens', 'binero', 'demineur', 'relie', 'boucle', 'navale'],
   'Détente': ['coloriage', 'puzzle'],
@@ -90,6 +90,8 @@ const JEUX = [
     icone: icon('#2aa5ee', `<path d="M-4 30q11-9 22 0t22 0M80 24q11-9 22 0t22 0" fill="none" stroke="#8fdcff" stroke-width="5" stroke-linecap="round"/><g stroke="#0d2748" stroke-width="4" stroke-linejoin="round"><path d="M58 30V12h20l-6 6 6 6H58" fill="#e3172a"/><path d="M52 30h13v20H52z" fill="#ffd21f"/><path d="M34 50h50v20H34z" fill="#fff6e6"/><path d="M8 68h104l-13 30H22z" fill="#33405c"/></g><path d="M15 77h90l-3 8H19z" fill="#e3172a"/><g fill="#0d2748"><circle cx="46" cy="60" r="4"/><circle cx="59" cy="60" r="4"/><circle cx="72" cy="60" r="4"/></g><path d="M0 98q10-10 20 0t20 0 20 0 20 0 20 0 20 0v22H0z" fill="#1766c2"/>`) },
   { id: 'billes', page: 'billes.html', nom: 'Billes en tête !',
     icone: icon('#3ecb8b', `<path d="M13 30v64a13 13 0 0 0 26 0V30" fill="#eafaf3" stroke="#1b1636" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26" cy="94" r="10" fill="#e8202c"/><circle cx="22.5" cy="90" r="2.500" fill="#fff" opacity=".7"/><circle cx="26" cy="73" r="10" fill="#e8202c"/><circle cx="22.5" cy="69" r="2.500" fill="#fff" opacity=".7"/><circle cx="26" cy="52" r="10" fill="#e8202c"/><circle cx="22.5" cy="48" r="2.500" fill="#fff" opacity=".7"/><path d="M47 30v64a13 13 0 0 0 26 0V30" fill="#eafaf3" stroke="#1b1636" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="60" cy="94" r="10" fill="#ffd900"/><circle cx="56.5" cy="90" r="2.500" fill="#fff" opacity=".7"/><circle cx="60" cy="73" r="10" fill="#ffd900"/><circle cx="56.5" cy="69" r="2.500" fill="#fff" opacity=".7"/><circle cx="60" cy="52" r="10" fill="#1f55e0"/><circle cx="56.5" cy="48" r="2.500" fill="#fff" opacity=".7"/><path d="M81 30v64a13 13 0 0 0 26 0V30" fill="#eafaf3" stroke="#1b1636" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="94" cy="94" r="10" fill="#22cdf2"/><circle cx="90.5" cy="90" r="2.500" fill="#fff" opacity=".7"/><circle cx="94" cy="73" r="10" fill="#ff8a00"/><circle cx="90.5" cy="69" r="2.500" fill="#fff" opacity=".7"/><circle cx="94" cy="52" r="10" fill="#8b2be0"/><circle cx="90.5" cy="48" r="2.500" fill="#fff" opacity=".7"/><rect x="9" y="22" width="34" height="13" rx="5" fill="#e8202c" stroke="#1b1636" stroke-width="5"/><circle cx="77" cy="17" r="10" fill="#1f55e0"/><circle cx="73.500" cy="13" r="2.500" fill="#fff" opacity=".7"/>`) },
+  { id: 'tirelire', page: 'tirelire.html', nom: 'Casse-tirelire !',
+    icone: icon('#0b8f94', `<g stroke="#2a1030" stroke-width="5" stroke-linejoin="round"><rect x="28" y="88" width="17" height="24" rx="5" fill="#ff7fb0"/><rect x="70" y="88" width="17" height="24" rx="5" fill="#ff7fb0"/><path d="M80 52l22-16q8 20-8 32z" fill="#d9447f"/><rect x="14" y="44" width="88" height="56" rx="28" fill="#ff7fb0"/><ellipse cx="102" cy="76" rx="8" ry="13" fill="#ffb3d1"/><path d="M36 47h34" stroke-width="9" stroke-linecap="round"/><circle cx="53" cy="25" r="20" fill="#ffc928"/></g><circle cx="83" cy="66" r="5" fill="#2a1030"/><path d="M101 72v7" stroke="#2a1030" stroke-width="4" stroke-linecap="round"/><text x="53" y="35" font-size="28" font-weight="800" text-anchor="middle" fill="#2a1030">€</text>`) },
   { id: 'foreuse', page: 'foreuse.html', nom: 'Fore à fond !',
     icone: icon('#a8662f', `<path d="M0 0h120v20H0z" fill="#38b6f5"/><path d="M0 16h120v10H0z" fill="#4cb52f"/><path d="M39 22h44v52q0 12-12 12H51q-12 0-12-12z" fill="#2b1a10"/><g stroke="#1c1024" stroke-width="5" stroke-linejoin="round"><rect x="42" y="24" width="38" height="36" rx="7" fill="#ffc21a"/><path d="M49 47q0-16 12-16t12 16z" fill="#9fe6ff"/><path d="M40 72h42L61 108z" fill="#d5dbe6"/><rect x="36" y="58" width="50" height="14" rx="5" fill="#e3262e"/><path d="M18 46l12 14-12 16L6 60z" fill="#2f86ff"/><path d="M103 40l12 12-12 18-12-18z" fill="#1fd673"/><path d="M96 86l10-6 10 6v12l-10 6-10-6z" fill="#ffd21f"/><path d="M20 90l11 5 2 11-12 6-11-8z" fill="#ff2f4f"/></g><path d="M50 78l22 8M55 89l12 5" stroke="#8e9ab0" stroke-width="5" stroke-linecap="round"/>`) },
   { id: 'parc', page: 'parc.html', nom: 'Ça tourne !',
@@ -131,7 +133,7 @@ va();
   document.querySelector('main').append(pied);
   document.querySelector('h1').after(document.getElementById('installer')); // en haut, bien visible
   const bouton = document.getElementById('installer'), etat = document.getElementById('etat');
-  const dit = t => { etat.textContent = 'Version du 29/12/2026 17:13' + t; };
+  const dit = t => { etat.textContent = 'Version du 31/12/2026 13:07' + t; };
   dit('');
   let invite = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; bouton.hidden = false; });
