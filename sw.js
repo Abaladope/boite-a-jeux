@@ -1,5 +1,5 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = '00bffde4aa9e', FICHIERS = {
+const VERSION = '87c2930e2f67', FICHIERS = {
  "billes.html": "sha256-y28nxxxhtnTsJS+yib2J+rBFiPpcb1WYdsa71rb2xhc=",
  "binero.html": "sha256-HSPbZczjSG0svk3izVYw+t3VJA5a7T4u9QlgRy+c6SI=",
  "boucle.html": "sha256-hx6pPOhGt8pGJZ8QQrdmzwo/9cBP9L7DDNtT8JwxlkM=",
@@ -29,7 +29,7 @@ const VERSION = '00bffde4aa9e', FICHIERS = {
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-VyAyNW77B8TfifrHY5rkrwFf15iCQ7naNq5kn+exctc=",
+ "index.html": "sha256-Q3D9ks+Nd7iQjN12uWZXZXgMY3S9T7M2lHXNQYTOZww=",
  "logimage.html": "sha256-FCzJMAv2WaZCUqN8vQtCCb6tX31m2iq2mdOn2NUqmOE=",
  "mailles.html": "sha256-RZyPTk0OwgoJYsj4ePV5mCIYgHCczYjQ0S2z/+Kqkzs=",
  "manifest.webmanifest": "sha256-aYIcK1yoEjMUZKCMB2DnM0FRFKm8nXK06Lm6nIOu5V8=",
@@ -66,7 +66,7 @@ const VERSION = '00bffde4aa9e', FICHIERS = {
  "sudoku.html": "sha256-CDwWLCy7CgkRqG8Lu4NfdAqKrA/sWqR2ABn7jcJNnmw=",
  "tetris.html": "sha256-X3p+56aBT/U/9rqnenRpXDbgWTaclewkGzcs/ZJsPlg=",
  "three.min.js": "sha256-exxddbKNneFQQuKzdPg1ZtjHFGaXr4/etFWLD7UopYU=",
- "tirelire.html": "sha256-JdyKCMSRQpojZIAqjecXc2UUhBZSeyNkf883oLh8vDs=",
+ "tirelire.html": "sha256-D+l/1/t6zWpHuS0yMn6+zr5XMHGtCw41tzZVi7psRww=",
  "voitures.html": "sha256-GZbUZav5iGp1CH9qGaXRXWhnepLe+gcQfllm5K2oTys="
 };
 const CACHE = 'boite-' + VERSION;
