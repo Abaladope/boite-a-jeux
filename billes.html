@@ -20,6 +20,10 @@ header button:active,.outil:active{transform:translateY(2px);box-shadow:0 1px 0 
 .outil:disabled{opacity:.45}
 svg.i{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 h1{flex:1;margin:0;font-size:21px;line-height:1.05;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.forme{display:flex;height:44px;padding:4px;gap:2px;border-radius:14px;background:var(--ombre);flex:none}
+header .forme button{min-width:38px;height:36px;padding:0;border-radius:11px;background:none;box-shadow:none;color:var(--creme)}
+header .forme button:active{transform:none}header .forme .on{background:var(--creme);color:var(--ink)}
+.forme svg{width:23px;height:23px;fill:currentColor}
 #galerie{height:100%;overflow-y:auto}
 #series{max-width:980px;margin:auto;padding:4px 14px 40px}
 h2{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2px 10px;font-size:24px;line-height:1;font-weight:800}h2 small{font-size:16px;font-weight:700}
@@ -43,15 +47,15 @@ h2{display:flex;justify-content:space-between;align-items:baseline;margin:18px 2
 #fin div{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .big{min-height:52px;padding:0 24px;border-radius:16px;background:var(--ink);color:#fff;font-weight:800;font-size:19px;box-shadow:0 4px 0 #0006}.big:active{transform:translateY(3px);box-shadow:0 1px 0 #0006}
 .big.b{background:var(--creme);color:var(--ink);box-shadow:0 4px 0 var(--ombre)}
-@media(max-width:560px){header button span{display:none}}
+.court{display:none}@media(max-width:560px){header button span,.long{display:none}.court{display:inline}}
 @media(max-height:480px) and (orientation:landscape){#jeu{display:grid;grid-template:auto auto 1fr/1fr auto}#jeu header,#msg{grid-column:1/3}#zone{grid-row:3}#bas{grid-row:3;flex-direction:column;padding:8px}#bas .outil{height:44px;width:100%}#fin{grid-row:3;align-self:center;max-width:260px}}
 </style></head><body>
 <main id="galerie">
-<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Billes en tête !</h1></header>
+<header><button id="bHome" aria-label="Retour au menu des jeux"><svg class="i" viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button><h1>Billes en tête !</h1><div class="forme" role="group" aria-label="Boules ou liquides"><button data-f="0" aria-label="Boules"><svg viewBox="0 0 24 24"><circle cx="8" cy="16" r="5.500"/><circle cx="17" cy="16.500" r="4.500"/><circle cx="13" cy="7" r="5"/></svg></button><button data-f="1" aria-label="Liquides"><svg viewBox="0 0 24 24"><path d="M12 2.500c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-11.500z"/></svg></button></div></header>
 <div id="series"></div>
 </main>
 <main id="jeu" hidden>
-<header><button id="bRetour" aria-label="Retour aux niveaux"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Niveaux</span></button><h1 id="titre"></h1>
+<header><button id="bRetour" aria-label="Retour aux niveaux"><svg class="i" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg><span>Niveaux</span></button><h1 id="titre"></h1><div class="forme" role="group" aria-label="Boules ou liquides"><button data-f="0" aria-label="Boules"><svg viewBox="0 0 24 24"><circle cx="8" cy="16" r="5.500"/><circle cx="17" cy="16.500" r="4.500"/><circle cx="13" cy="7" r="5"/></svg></button><button data-f="1" aria-label="Liquides"><svg viewBox="0 0 24 24"><path d="M12 2.500c4 5 6.500 8 6.500 11.500a6.500 6.500 0 0 1-13 0c0-3.500 2.500-6.500 6.500-11.500z"/></svg></button></div>
 <button id="bVide" aria-label="Recommencer ce niveau"><svg class="i" viewBox="0 0 24 24"><path d="M5 5v5h5M5.500 10a7.500 7.500 0 1 1-1 5"/></svg></button><button id="bSound" aria-label="Son"></button></header>
 <div id="zone"><canvas id="cv"></canvas></div>
 <p id="msg" role="status" hidden>C'est bloqué !</p>
@@ -259,16 +263,90 @@ function jingle(win) {
     } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
   } catch {}
 }
+/* ---------- liquides : la fiole vient se pencher au-dessus de l'autre et son liquide coule (utilise les variables de ui.js) ---------- */
+const LEVE = 260, RETOUR = 260, borne01 = v => Math.min(1, Math.max(0, v));
+const part = q => q.direct ? borne01(q.t / q.dur) : borne01((q.t - LEVE) / q.dur); // part déjà versée
+function coule(a, b, n) { // après le coup ; rend le moment où la dernière goutte est tombée
+  anims = anims.filter(q => !q.direct && q.b !== a && q.a !== a && q.a !== b); // un nouveau coup sur les mêmes fioles termine tout de suite l'ancien
+  const attend = couv, leveA = leve[a], place = D * (E.caps[a] + .6), veut = P[b].x >= P[a].x ? 1 : -1, passe = d => (d > 0 ? P[b].x : W - P[b].x) > place; // d = 1 : la fiole est à gauche et se penche vers la droite
+  pose(); couv = couv.map((c, j) => c && attend[j] != null ? attend[j] : c); leve[a] = 0;
+  const q = { a, b, n, c: E.J[b].at(-1), t: 0, dur: 170 + 150 * n, leve: leveA, d: passe(veut) || !passe(-veut) ? veut : -veut }; anims.push(q);
+  glouglou(LEVE / 1000, q.dur / 1000, E.J[b].length - n, E.J[b].length, E.caps[b]); return LEVE + q.dur;
+}
+function contenu(j) { // couches du fond vers le haut : [couleur, hauteur en billes], coups en cours compris
+  const r = [], ajoute = (c, n) => { if (r.length && r.at(-1)[0] === c) r.at(-1)[1] += n; else r.push([c, n]); };
+  for (const c of E.J[j]) ajoute(c, 1);
+  for (const q of anims) { const m = (1 - part(q)) * q.n; if (q.b === j && r.length) r.at(-1)[1] = Math.max(0, r.at(-1)[1] - m); if (q.a === j && m > 0) ajoute(q.c, m); }
+  return r;
+}
+const total = c => c.reduce((s, x) => s + x[1], 0);
+function penche(v, l, h) { const u = Math.max(.03, v) * D; return Math.atan(u >= h / 2 ? 2 * (h - u) / l : h * h / (2 * l * u)); } // angle où le liquide arrive juste au bord
+function aireSous(p, y) { // aire du polygone p située plus bas que la hauteur y
+  let s = 0; const c = [];
+  for (let i = 0; i < p.length; i++) { const a = p[i], b = p[(i + 1) % p.length]; if (a[1] >= y) c.push(a); if ((a[1] >= y) !== (b[1] >= y)) { const k = (y - a[1]) / (b[1] - a[1]); c.push([a[0] + (b[0] - a[0]) * k, y]); } }
+  for (let i = 0; i < c.length; i++) { const a = c[i], b = c[(i + 1) % c.length]; s += a[0] * b[1] - b[0] * a[1]; } return Math.abs(s) / 2;
+}
+const REFLET = '#ffffff59';
+function dessineLiquides(l) {
+  E.J.forEach((_, j) => {
+    if (anims.some(q => q.a === j && !q.direct)) return;
+    const p = P[j], h = E.caps[j] * D + D * .3, x = p.x + (secoue[j] > 0 ? Math.sin(secoue[j] * 19) * D * .1 * secoue[j] : 0), y = p.y + D * .06 - leve[j] * D * .5;
+    const c = contenu(j), recoit = anims.some(q => q.b === j && !q.direct && part(q) > 0 && part(q) < 1); let bas = y;
+    cx.save(); verre(x, y, l, h); cx.fillStyle = choix === j ? '#fff' : '#eafaf3'; cx.fill(); cx.clip();
+    c.forEach(([k, n], i) => {
+      const haut = bas - n * D, bout = i === c.length - 1; cx.fillStyle = COUL[k]; cx.beginPath(); cx.moveTo(x - l / 2, bas + .5);
+      for (let s = 0; s <= 12; s++) cx.lineTo(x - l / 2 + l * s / 12, haut + (bout && recoit ? Math.sin(s * 1.1 + avant / 45) * D * .05 : 0));
+      cx.lineTo(x + l / 2, bas + .5); cx.fill(); if (bout && n > .1) { cx.fillStyle = REFLET; cx.fillRect(x - l / 2, haut, l, Math.max(1.5, D * .09)); } bas = haut;
+    });
+    cx.restore(); bord(x, y, l, h); couvercle(j, x, y, l, h);
+  });
+  for (const q of anims) if (!q.direct) fioleEnVol(q, l);
+}
+function fioleEnVol(q, l) {
+  const { a, b, d } = q, h = E.caps[a] * D + D * .3, hb = E.caps[b] * D + D * .3, c = contenu(a), fin = LEVE + q.dur;
+  const e = q.t < LEVE ? adoucit(q.t / LEVE) : q.t > fin ? 1 - adoucit(borne01((q.t - fin) / RETOUR)) : 1, ang = penche(total(c), l, h) * e * d;
+  const bx = P[b].x - d * D * .12, by = P[b].y - hb - D * .5, ax = P[a].x + d * l / 2, ay = P[a].y + D * .06 - h - (q.t < LEVE ? q.leve * D * .5 : 0);
+  const X = ax + (bx - ax) * e, Y = ay + (by - ay) * e - Math.sin(e * Math.PI) * D * .3; // le bec
+  if (q.t > LEVE && q.t < fin + 100) { // filet qui tombe jusqu'à la surface, puis se termine
+    const s = P[b].y + D * .06 - total(contenu(b)) * D, bout = by + (s - by) * borne01((q.t - LEVE) / 100), tete = by + (s - by) * borne01((q.t - fin) / 100), fx = bx + d * D * .12;
+    cx.strokeStyle = COUL[q.c]; cx.lineCap = 'round'; cx.lineWidth = D * .25; cx.beginPath();
+    if (q.t < fin) { cx.moveTo(bx - d * D * .08, by + D * .06); cx.quadraticCurveTo(fx, by, fx, by + D * .35); } else cx.moveTo(fx, tete);
+    cx.lineTo(fx, Math.max(bout, q.t < fin ? by + D * .35 : tete)); cx.stroke();
+  }
+  const co = Math.cos(ang), si = Math.sin(ang), monde = (x, y) => { x -= d * l / 2; y += h; return [X + x * co - y * si, Y + x * si + y * co]; };
+  const coins = [monde(-l / 2, 0), monde(l / 2, 0), monde(l / 2, -h), monde(-l / 2, -h)], ys = coins.map(p => p[1]), haut = Math.min(...ys), bas = Math.max(...ys);
+  const tourne = () => { cx.translate(X, Y); cx.rotate(ang); cx.translate(-d * l / 2, h); };
+  cx.save(); tourne(); verre(0, 0, l, h); cx.fillStyle = '#eafaf3'; cx.fill(); cx.clip(); cx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  let vol = 0, y0 = bas;
+  c.forEach(([k, n], i) => { // surface toujours horizontale, à la hauteur qui garde le bon volume
+    vol += n * D * l; let g = haut, f = y0; for (let s = 0; s < 18; s++) { const m = (g + f) / 2; if (aireSous(coins, m) > vol) g = m; else f = m; }
+    cx.fillStyle = COUL[k]; cx.fillRect(X - h * 2, f, h * 4, y0 - f + .5); if (i === c.length - 1 && n > .1) { cx.fillStyle = REFLET; cx.fillRect(X - h * 2, f, h * 4, Math.max(1.5, D * .09)); } y0 = f;
+  });
+  cx.restore(); cx.save(); tourne(); bord(0, 0, l, h); cx.restore();
+}
+let bruit;
+function glouglou(debut, dur, n0, n1, cap) { // bruit d'eau qui monte à mesure que la fiole se remplit
+  if (!opt.sound) return; beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+  try {
+    if (!bruit) { bruit = ac.createBuffer(1, ac.sampleRate, ac.sampleRate); const d = bruit.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(), t = ac.currentTime + debut, ton = n => 420 * 2 ** (n / cap * 1.5); s.buffer = bruit; s.loop = true;
+    f.type = 'bandpass'; f.Q.value = 5; f.frequency.setValueAtTime(ton(n0), t); f.frequency.exponentialRampToValueAtTime(ton(n1), t + dur);
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.13, t + .05); g.gain.setValueAtTime(.13, t + dur - .03); g.gain.linearRampToValueAtTime(0, t + dur + .1);
+    s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + dur + .15);
+    for (let k = 0; k * .085 < dur; k++) beep(ton(n0 + (n1 - n0) * k * .085 / dur) * (.75 + Math.random() * .3), .06, 'sine', .035, debut + k * .085, 1.5);
+  } catch {}
+}
+
 const $ = id => document.getElementById(id), INK = '#1b1636';
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('billes.' + k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { v === null ? localStorage.removeItem('billes.' + k) : localStorage.setItem('billes.' + k, JSON.stringify(v)); } catch {} };
-const opt = { sound: true, ...load('reglages', {}) }, faits = load('faits', {});
+const opt = { sound: true, liquide: false, ...load('reglages', {}) }, faits = load('faits', {});
 const COUL = { a: '#e8202c', b: '#ff8a00', c: '#ffd900', d: '#8edb1c', e: '#0c7a3d', f: '#22cdf2', g: '#1f55e0', h: '#8b2be0', i: '#ff6cc0', j: '#7d431d', k: '#24212f', l: '#b4bccb' };
 NIVEAUX.forEach((l, i) => l.i = i);
 const cv = $('cv'), cx = cv.getContext('2d'), zone = $('zone');
 let L = null, E = null, plus = 0, nb = 0, pile = [], choix = -1, fini = false, auto = null, tAuto = 0; // E : bocaux du moment ; plus : bocal ajouté ; pile : coups à annuler
 let W = 0, H = 0, dpr = 1, D = 30, P = [], rangs = [], sprites = {}; // D : taille d'une bille ; P : place de chaque bocal
-let V = [], leve = [], secoue = [], couv = [], eclats = [], sale = true, avant = 0, T = 0; // V : billes à l'écran, bocal par bocal
+let V = [], leve = [], secoue = [], couv = [], eclats = [], anims = [], duree = 0, sale = true, avant = 0, T = 0; // V : billes à l'écran, bocal par bocal
 
 /* ---------- liste des niveaux ---------- */
 function vignette(c, J, cap) {
@@ -276,7 +354,8 @@ function vignette(c, J, cap) {
   const d = Math.min(S / k / 1.22, S / r / (cap + .8));
   J.forEach((b, i) => { const y = i / k | 0, nk = Math.min(k, n - y * k), x = S / 2 + (i % k - (nk - 1) / 2) * d * 1.22, bas = S / 2 + (y + 1 - r / 2) * d * (cap + .8) - d * .4;
     g.fillStyle = '#1b163618'; g.beginPath(); g.roundRect(x - d * .54, bas - d * cap, d * 1.08, d * cap, d * .4); g.fill();
-    [...b].forEach((q, j) => { g.fillStyle = COUL[q]; g.beginPath(); g.arc(x, bas - (j + .5) * d, d * .49, 0, 7); g.fill(); }); });
+    if (opt.liquide) { g.save(); g.clip(); [...b].forEach((q, j) => { g.fillStyle = COUL[q]; g.fillRect(x - d, bas - (j + 1) * d, d * 2, d + .5); }); g.restore(); }
+    else [...b].forEach((q, j) => { g.fillStyle = COUL[q]; g.beginPath(); g.arc(x, bas - (j + .5) * d, d * .49, 0, 7); g.fill(); }); });
 }
 function range(l) { // les bocaux terminés d'un niveau réussi
   const m = {}; for (const q of l.d.replace(/ /g, '')) m[q] = (m[q] || 0) + 1;
@@ -298,9 +377,9 @@ function galerie() {
 function ouvre(l) {
   L = l; const p = load('c.' + l.i, null); depart(); pile = [];
   if (p) { if (p.plus) ajoute(); E = { ...E, J: p.J }; nb = p.nb; pile = p.pile; }
-  $('galerie').hidden = true; $('jeu').hidden = false; $('titre').textContent = `Niveau ${l.i + 1}`; ecran(); mesure(); pose();
+  $('galerie').hidden = true; $('jeu').hidden = false; $('titre').innerHTML = `<span class="long">Niveau</span><span class="court">N°</span> ${l.i + 1}`; ecran(); mesure(); pose();
 }
-function depart() { E = Engine.lit(L); plus = 0; nb = 0; choix = -1; fini = false; auto = null; eclats = []; }
+function depart() { E = Engine.lit(L); plus = 0; nb = 0; choix = -1; fini = false; auto = null; eclats = []; anims = []; }
 function ajoute() { plus = 1; E = { ...E, J: [...E.J, ''], caps: [...E.caps, E.cap] }; }
 function ecran() {
   const b = !fini && !auto && Engine.bloque(E); $('msg').hidden = !b;
@@ -315,7 +394,7 @@ const retiens = () => save('c.' + L.i, nb || pile.length || plus ? { J: E.J, plu
 function joue(a, b) {
   const n = Engine.nombre(E, a, b); if (!n) return false;
   if (!auto) { pile.push({ J: E.J, plus, nb }); if (pile.length > 300) pile.shift(); }
-  E = Engine.verse(E, a, b); nb++; choix = -1; const fin = vole(a, b, n);
+  E = Engine.verse(E, a, b); nb++; choix = -1; const fin = duree = opt.liquide ? coule(a, b, n) : vole(a, b, n);
   if (Engine.plein(E, b)) { couv[b] = -fin; [0, 4, 7].forEach((k, i) => beep(659 * 2 ** (k / 12), .18, 'sine', .035, fin / 1000 + i * .07, 1)); }
   if (Engine.gagne(E)) { auto = null; fini = true; faits[L.i] = 1 + plus; save('faits', faits); save('c.' + L.i, null); const l = L; setTimeout(() => { if (L === l && fini) { jingle(true); ecran(); fete(); } }, fin + 450); $('bAnnule').disabled = $('bPlus').disabled = true; return true; }
   if (!auto) { retiens(); const s = Engine.fin(E); if (s) { auto = s; tAuto = fin + 150; } } // plus rien à décider : la partie se finit seule
@@ -330,8 +409,10 @@ function touche(j, glisse) {
   sale = true;
 }
 function annule() {
-  if (fini || auto || !pile.length) return; const p = pile.pop(); if (p.plus && !plus) ajoute();
-  E = { ...E, J: [...p.J, ...Array(E.J.length - p.J.length).fill('')] }; nb = p.nb; choix = -1; beep(290, .06, 'sine', .04, 0, .9); retiens(); ecran(); mesure(); pose(true);
+  if (fini || auto || !pile.length) return; const p = pile.pop(), J0 = E.J; if (p.plus && !plus) ajoute();
+  E = { ...E, J: [...p.J, ...Array(E.J.length - p.J.length).fill('')] }; nb = p.nb; choix = -1; beep(290, .06, 'sine', .04, 0, .9); retiens(); ecran(); mesure(); pose(true); anims = [];
+  const a = E.J.findIndex((v, j) => v.length < (J0[j] || '').length), b = E.J.findIndex((v, j) => v.length > (J0[j] || '').length), n = b < 0 ? 0 : E.J[b].length - J0[b].length;
+  if (opt.liquide && a >= 0 && J0[a].length - E.J[a].length === n) anims.push({ a, b, n, c: E.J[b].at(-1), t: 0, dur: 260, direct: true }); // le liquide revient sans refaire le geste
 }
 
 /* ---------- vue ---------- */
@@ -367,23 +448,33 @@ function bille(c) {
   g.fillStyle = '#ffffffb0'; g.beginPath(); g.ellipse(r * .66, r * .52, r * .27, r * .16, -.6, 0, 7); g.fill(); g.restore(); return s;
 }
 const verre = (x, y, l, h) => { cx.beginPath(); cx.roundRect(x - l / 2, y - h, l, h, [D * .14, D * .14, D * .46, D * .46]); };
+function bord(x, y, l, h) { // verre ouvert en haut, puis reflet
+  const g = l / 2, q = D * .46; cx.lineWidth = Math.max(2, D * .08); cx.strokeStyle = INK; cx.lineCap = cx.lineJoin = 'round';
+  cx.beginPath(); cx.moveTo(x - g - D * .06, y - h); cx.lineTo(x - g, y - h); cx.lineTo(x - g, y - q); cx.arcTo(x - g, y, x - g + q, y, q); cx.lineTo(x + g - q, y); cx.arcTo(x + g, y, x + g, y - q, q); cx.lineTo(x + g, y - h); cx.lineTo(x + g + D * .06, y - h); cx.stroke();
+  cx.fillStyle = '#ffffff70'; cx.beginPath(); cx.roundRect(x - l * .4, y - h + D * .2, D * .1, h - D * .7, D * .05); cx.fill();
+}
+function couvercle(j, x, y, l, h) {
+  if (!(couv[j] > 0)) return; const t = couv[j], dy = (1 - t) * (1 - t) * D * 1.1; cx.globalAlpha = Math.min(1, t * 3); cx.strokeStyle = INK; cx.fillStyle = COUL[E.J[j][0]]; cx.lineWidth = Math.max(1.5, D * .07);
+  cx.beginPath(); cx.roundRect(x - l * .6, y - h - D * .3 - dy, l * 1.2, D * .42, D * .12); cx.fill(); cx.stroke(); cx.globalAlpha = 1;
+}
 function dessine() {
   cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); const l = D * 1.16;
   for (const y of rangs) { cx.fillStyle = '#8a4b22'; cx.fillRect(0, y + D * .06, W, D * .26); cx.fillStyle = '#c47a3d'; cx.fillRect(0, y + D * .06, W, D * .13); }
+  if (opt.liquide) dessineLiquides(l); else dessineBilles(l);
+  for (const e of eclats) { cx.globalAlpha = Math.min(1, e.v * 2); cx.fillStyle = e.c; cx.beginPath(); cx.arc(e.x, e.y, e.r, 0, 7); cx.fill(); } cx.globalAlpha = 1;
+}
+function dessineBilles(l) {
   const dessus = [];
   E.J.forEach((_, j) => {
     const p = P[j], h = E.caps[j] * D + D * .3, pris = choix === j, s = secoue[j] > 0 ? Math.sin(secoue[j] * 19) * D * .1 * secoue[j] : 0, x = p.x + s, y = p.y + D * .06;
     verre(x, y, l, h); cx.fillStyle = pris ? '#fff' : '#eafaf3'; cx.fill(); cx.lineWidth = Math.max(2, D * .08); cx.strokeStyle = INK; 
     const lev = leve[j], hautes = lev > 0 ? Engine.serie(E.J[j]) : 0;
     V[j].forEach((m, k) => { if (m.vol && !(m.vol.t > m.vol.dur * .75 && !m.vol.droit)) return dessus.push(m); rond(m, m.x + s, m.y - (k >= V[j].length - hautes ? lev * D * .5 : 0)); });
-    const g = l / 2, q = D * .46; cx.beginPath(); cx.moveTo(x - g - D * .06, y - h); cx.lineTo(x - g, y - h); cx.lineTo(x - g, y - q); cx.arcTo(x - g, y, x - g + q, y, q); cx.lineTo(x + g - q, y); cx.arcTo(x + g, y, x + g, y - q, q); cx.lineTo(x + g, y - h); cx.lineTo(x + g + D * .06, y - h); cx.lineCap = cx.lineJoin = 'round'; cx.stroke(); // ouvert en haut
-    cx.fillStyle = '#ffffff70'; cx.beginPath(); cx.roundRect(x - l * .4, y - h + D * .2, D * .1, h - D * .7, D * .05); cx.fill(); // reflet
-    if (couv[j] > 0) { const t = couv[j], dy = (1 - t) * (1 - t) * D * 1.1; cx.globalAlpha = Math.min(1, t * 3); cx.fillStyle = COUL[E.J[j][0]]; cx.lineWidth = Math.max(1.5, D * .07); cx.beginPath(); cx.roundRect(x - l * .6, y - h - D * .3 - dy, l * 1.2, D * .42, D * .12); cx.fill(); cx.stroke(); cx.globalAlpha = 1; }
+    bord(x, y, l, h); couvercle(j, x, y, l, h);
   });
   // une bille levée garde son bord visible même au-dessus du bocal
   if (choix >= 0 && leve[choix] > 0) { const j = choix, q = Engine.serie(E.J[j]); V[j].forEach((m, k) => { if (!m.vol && k >= V[j].length - q) rond(m, m.x, m.y - leve[j] * D * .5); }); }
   dessus.forEach(m => rond(m, m.x, m.y));
-  for (const e of eclats) { cx.globalAlpha = Math.min(1, e.v * 2); cx.fillStyle = e.c; cx.beginPath(); cx.arc(e.x, e.y, e.r, 0, 7); cx.fill(); } cx.globalAlpha = 1;
 }
 const rond = (m, x, y) => cx.drawImage(sprites[m.c], x - D / 2, y - D / 2, D, D);
 function eclate(x, y, c, n, f) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.3, v = f * (.4 + Math.random() * .6); eclats.push({ x, y, dx: Math.cos(a) * v, dy: Math.sin(a) * v - f * .6, r: D * (.07 + Math.random() * .1), v: 1, c }); } }
@@ -399,6 +490,7 @@ function bouge(m, dt) {
 }
 function frame(now) {
   const dt = Math.min(50, now - avant); avant = now; requestAnimationFrame(frame); if (!L || !P.length) return;
+  for (const q of anims) { q.t += dt; sale = true; } anims = anims.filter(q => q.t < (q.direct ? q.dur : LEVE + q.dur + RETOUR));
   for (const b of V) for (const m of b) if (m.vol) { bouge(m, dt); sale = true; }
   for (let j = 0; j < E.J.length; j++) {
     const but = j === choix ? 1 : 0; if (leve[j] !== but) { leve[j] = but > leve[j] ? Math.min(1, leve[j] + dt / 110) : Math.max(0, leve[j] - dt / 110); sale = true; }
@@ -407,7 +499,7 @@ function frame(now) {
     else if (couv[j] > 0 && couv[j] < 1) { couv[j] = Math.min(1, couv[j] + dt / 260); sale = true; }
   }
   for (const e of eclats) { e.x += e.dx * dt; e.y += e.dy * dt; e.dy += D * .00003 * dt; e.v -= dt / 700; sale = true; } eclats = eclats.filter(e => e.v > 0);
-  if (auto && (tAuto -= dt) <= 0) { const m = auto.shift(); if (m) joue(...m); tAuto = 430; }
+  if (auto && (tAuto -= dt) <= 0) { const m = auto.shift(); if (m) joue(...m); tAuto = opt.liquide ? duree + 100 : 430; }
   if (sale) { sale = false; dessine(); }
 }
 
@@ -421,15 +513,20 @@ cv.addEventListener('contextmenu', e => e.preventDefault());
 
 /* ---------- boutons ---------- */
 $('bAnnule').onclick = annule;
-$('bPlus').onclick = () => { if (fini || auto || plus) return; ajoute(); choix = -1; retiens(); mesure(); pose(); ecran(); beep(520, .1, 'triangle', .06, 0, 1.4); };
+$('bPlus').onclick = () => { if (fini || auto || plus) return; ajoute(); choix = -1; anims = []; retiens(); mesure(); pose(); ecran(); beep(520, .1, 'triangle', .06, 0, 1.4); };
 $('bVide').onclick = () => { if (fini || auto || !nb) return; const p = { J: E.J, plus, nb }; depart(); pile.push(p); retiens(); mesure(); pose(); ecran(); beep(200, .12, 'sine', .05, 0, .8); }; // annulable
 $('bRetour').onclick = $('bToutes').onclick = () => { const i = L.i; galerie(); document.querySelector(`[data-i="${i}"]`)?.scrollIntoView({ block: 'center' }); };
 $('bSuite').onclick = () => { const s = suivant(); s ? ouvre(s) : galerie(); };
 $('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
 addEventListener('keydown', e => { if (!L) return; if (e.key === 'Escape') choix >= 0 ? touche(-1) : $('bRetour').click(); else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); annule(); } });
+function forme() { document.querySelectorAll('.forme button').forEach(b => { const on = !!+b.dataset.f === opt.liquide; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+document.querySelectorAll('.forme button').forEach(b => b.onclick = () => {
+  const v = !!+b.dataset.f; if (v === opt.liquide) return; opt.liquide = v; save('reglages', opt); forme(); anims = [];
+  if (L) { pose(); beep(440, .08); } else { const g = $('galerie'), y = g.scrollTop; galerie(); g.scrollTop = y; }
+});
 const son = () => { $('bSound').innerHTML = `<svg class="i" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/>${opt.sound ? '<path d="M16 9a4 4 0 0 1 0 6M18.500 6.500a8 8 0 0 1 0 11"/>' : '<path d="M17 10l4 4M21 10l-4 4"/>'}</svg>`; $('bSound').setAttribute('aria-pressed', opt.sound); };
 $('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(440, .1); };
-new ResizeObserver(mesure).observe(zone); son(); galerie(); requestAnimationFrame(frame);
+new ResizeObserver(mesure).observe(zone); son(); forme(); galerie(); requestAnimationFrame(frame);
 
 }
 </script></body></html>
