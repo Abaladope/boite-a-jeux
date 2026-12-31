@@ -14,43 +14,48 @@ html,body{height:100%}
 body{margin:0;background:var(--fond) radial-gradient(circle at 50% 38%,#2cc3bd 0,#0b8f94 62%);color:var(--creme);font:500 16px/1.2 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
 :focus-visible{outline:3px solid #fff;outline-offset:2px}
-#stage{height:100%;max-width:980px;margin:auto;padding:0 8px 8px;display:grid;grid-template:"h" auto "z" minmax(0,1fr) "r" auto "b" auto/minmax(0,1fr);gap:7px}
-header{grid-area:h;display:flex;align-items:center;gap:7px;padding-top:8px}
+#stage{height:100%;padding:0 8px;display:flex;flex-direction:column;gap:5px}
+#stage>:not(h1){width:100%}header,#pieces,#boutique{max-width:1100px;margin:0 auto;flex:none}
+header{display:flex;align-items:center;gap:7px;padding-top:8px}
 header button{min-width:44px;height:44px;padding:0 10px;border-radius:14px;background:var(--creme);color:var(--ink);font-weight:700;box-shadow:0 3px 0 var(--ombre);display:flex;align-items:center;justify-content:center;gap:7px;flex:none}
 header button:active{transform:translateY(2px);box-shadow:0 1px 0 var(--ombre)}
 header svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 #or{flex:1;text-align:center;font-weight:800;font-size:30px;line-height:1;white-space:nowrap;color:#fff;text-shadow:0 3px 0 var(--ombre)}
-#zone{grid-area:z;position:relative;display:grid;place-items:center;overflow:hidden}canvas{display:block}#cv{touch-action:none;cursor:pointer}
-#rang{grid-area:r;display:flex;align-items:center;gap:8px}
-#pieces{flex:1;display:grid;grid-template-columns:repeat(11,1fr);gap:3px;padding:5px;border-radius:14px;background:#05585c}
-#pieces canvas{width:100%;max-width:30px;aspect-ratio:1;margin:auto}#pieces i{display:block;width:100%;max-width:30px;aspect-ratio:1;margin:auto;border-radius:50%;background:#0b8f94}
-#secoue{position:relative;flex:none;width:98px;height:56px;border-radius:16px;overflow:hidden;background:#05585c;font-weight:800;font-size:18px;color:#fff}
-#secoue i{position:absolute;inset:0;background:var(--rouge);transform-origin:0 0;transform:scaleX(0);opacity:.65}#secoue span{position:relative}
-#secoue.pret i{opacity:1}#secoue.pret{box-shadow:0 4px 0 #921a15}#secoue.pret:active{transform:translateY(3px);box-shadow:none}#secoue:not(.pret){cursor:default}
-#boutique{grid-area:b;display:grid;grid-template-columns:1fr 1fr;gap:7px 6px}
-#boutique button{display:grid;grid-template:"i n p" auto "i v v" auto/34px 1fr auto;gap:0 6px;align-items:center;text-align:left;padding:3px 6px;min-height:46px;border-radius:13px;background:var(--creme);color:var(--ink);box-shadow:0 3px 0 #d3b98b}
-#boutique svg{grid-area:i;width:34px;height:34px}#boutique strong{grid-area:n;font-size:15px;font-weight:800;line-height:1.1;white-space:nowrap}
-#boutique b{grid-area:v;font-size:14px;font-weight:700;line-height:1.15;white-space:nowrap}#boutique b i{font-style:normal;opacity:.5}
-#boutique em{grid-area:p;font-style:normal;font-weight:800;font-size:14px;line-height:1.2;padding:1px 6px;border-radius:7px;background:#0f8a3c;color:#fff;white-space:nowrap}
+#zone{flex:1;min-height:0;position:relative;display:grid;place-items:center;overflow:hidden}canvas{display:block}#cv{touch-action:none;cursor:pointer}
+#pieces{display:grid;grid-template-columns:repeat(22,minmax(0,1fr));gap:2px;padding:3px 5px;border-radius:9px;background:#05585c}
+#pieces canvas,#pieces i{display:block;width:100%;max-width:26px;aspect-ratio:1;margin:auto}#pieces i{border-radius:50%;background:#0b8f94}
+header #secoue{padding:0;box-shadow:none;position:relative;flex:none;width:92px;height:44px;border-radius:14px;overflow:hidden;background:#05585c;font-weight:800;font-size:17px;color:#fff}
+#secoue i{position:absolute;inset:0;background:var(--rouge);transform-origin:0 0;transform:scaleX(0);opacity:.65}header #secoue span{position:relative;display:inline}
+#secoue.pret i{opacity:1}header #secoue.pret{box-shadow:0 4px 0 #921a15}header #secoue.pret:active{transform:translateY(3px);box-shadow:none}header #secoue:not(.pret){cursor:default;transform:none}
+#boutique{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px 5px}
+#boutique button{display:grid;grid-template:"i n" auto "p p" auto/20px minmax(0,1fr);gap:1px 3px;align-items:center;padding:3px 4px 4px;border-radius:11px;background:var(--creme);color:var(--ink);box-shadow:0 3px 0 #d3b98b}
+#boutique svg{grid-area:i;width:20px;height:20px}#boutique strong{grid-area:n;font-size:13px;font-weight:800;line-height:1.15;white-space:nowrap;text-align:left}
+#boutique em{grid-area:p;font-style:normal;font-weight:800;font-size:14px;line-height:1.2;border-radius:6px;background:#0f8a3c;color:#fff;white-space:nowrap;text-align:center}
 #boutique .cher{background:#cfe0d6;box-shadow:0 3px 0 #7fa79f;cursor:default}#boutique .cher em{background:#5d6b69}#boutique .max em{background:none;color:inherit}
 #boutique button:not(.cher):active{transform:translateY(2px);box-shadow:none}
-@media(min-width:760px) and (min-aspect-ratio:1/1){#stage{grid-template:"h h" auto "z r" auto "z b" minmax(0,1fr)/minmax(0,1.35fr) minmax(330px,1fr);gap:10px 16px}#boutique{align-content:start;gap:12px 10px}#boutique button{min-height:62px}#boutique strong{font-size:17px}#boutique b,#boutique em{font-size:15px}}
-@media(max-width:560px){header button span{display:none}}
-@media(max-height:700px) and (max-width:759px){#boutique{gap:5px 6px}#boutique button{min-height:42px;padding:1px 6px}#pieces i,#pieces canvas{max-width:20px}#secoue{height:48px}}
+@media(min-width:760px){#boutique{grid-template-columns:repeat(8,minmax(0,1fr))}#boutique button{grid-template-columns:26px minmax(0,1fr)}#boutique svg{width:26px;height:26px}#boutique strong{font-size:15px}}
+@media(max-width:560px){header button span{display:none}#or{font-size:26px}#boutique button{grid-template-columns:17px minmax(0,1fr);padding:3px 3px 4px}#boutique svg{width:17px;height:17px}}
+@media(max-width:375px){#boutique strong{letter-spacing:-.4px}}
 </style></head><body>
 <main id="stage"><h1>Casse-tirelire !</h1>
 <header><button id="bHome" aria-label="Retour au menu des jeux"><svg viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg><span>Menu</span></button>
-<div id="or"></div><button id="bSound" aria-label="Son"></button></header>
-<div id="zone"><canvas id="cv" tabindex="0" aria-label="Tirelire. Viser avec les flèches, lâcher une pièce avec espace."></canvas></div>
-<div id="rang"><div id="pieces" role="img"></div><button id="secoue"><i></i><span>Secouer !</span></button></div>
+<div id="or"></div><button id="secoue"><i></i><span>Secouer !</span></button><button id="bSound" aria-label="Son"></button></header>
+<div id="pieces" role="img"></div>
 <section id="boutique" aria-label="Améliorations"></section>
+<div id="zone"><canvas id="cv" tabindex="0" aria-label="Tirelire. Viser avec les flèches, lâcher une pièce avec espace."></canvas></div>
 </main>
 <script>
 // Casse-tirelire : règles et physique, sans dessin. Repère : centre de la tirelire en (0, 0), y vers le bas.
 // Les pièces sont des disques ; la tirelire secouée est simulée dans son propre repère (forces d'inertie).
 const Engine = {
   W: 155, H: 165, R: 100, FENTE: 100, LEVRE: -154, HAUT: -205, // demi-largeur, demi-hauteur, arrondi, demi-fente, hauteur de la fente, main
+  // La tirelire prend la forme qui remplit le mieux l'écran (r : largeur / hauteur), toujours avec la même surface : les règles ne changent pas.
+  forme(r, G) {
+    const E = Engine, w = E.W, h = E.H; E.W = Math.sqrt(102300 * r) / 2; E.H = E.W / r; E.R = Math.min(E.W, E.H) * .645; E.FENTE = E.W * .645;
+    const q = E.FENTE - E.W + E.R; E.LEVRE = E.R - E.H - Math.sqrt(E.R * E.R - Math.max(0, q) ** 2); E.HAUT = E.LEVRE - 51;
+    if (G) for (const p of G.p) { p.x *= E.W / w; p.y *= E.H / h; }
+  },
   PLEIN: 2.2, CHARGE: 30, // secondes au-dessus de la fente avant de casser ; fusions pour une grosse secousse
   // valeurs en centimes
   P: [['1 c', 1], ['2 c', 2], ['5 c', 5], ['10 c', 10], ['20 c', 20], ['50 c', 50], ['1 €', 100], ['2 €', 200],
@@ -74,7 +79,7 @@ const Engine = {
   },
   partie(S, rnd = Math.random) {
     const G = { S, rnd, t: 0, p: [], ev: [], combo: 0, comboT: 0, auto: 0, fort: 0, bond: 1.5, dx: 0, dy: 0, pente: 0, attente: 0, plein: 0, cassee: false, id: 0 };
-    for (const [l, x, y] of S.pieces) Engine.ajoute(G, l, x, y);
+    const [w, h] = S.forme || [155, 165]; for (const [l, x, y] of S.pieces) Engine.ajoute(G, l, x * Engine.W / w, y * Engine.H / h);
     return G;
   },
   ajoute(G, l, x, y) { const r = Engine.rayon(G.S, l), p = { id: G.id++, l, x, y, vx: 0, vy: 0, r, age: 0, haut: 0, dedans: y > Engine.LEVRE }; G.p.push(p); return p; },
@@ -143,7 +148,7 @@ const Engine = {
     const E = Engine, S = G.S, m = E.gains(S.niv.gains); G.cassee = true; G.butin = G.p.map(p => ({ ...p, v: E.paie(G, E.P[p.l][1] * m) })); G.bilan = { n: S.n, gagne: S.gagne, record: S.gagne > S.record && S.n > 1 };
     S.record = Math.max(S.record, S.gagne); S.gagne = 0; S.n++; S.pieces = []; G.ev.push(['casse']);
   },
-  range(G) { G.S.pieces = G.cassee ? [] : G.p.map(p => [p.l, Math.round(p.x), Math.round(p.y)]); return G.S; },
+  range(G) { G.S.forme = [Engine.W, Engine.H]; G.S.pieces = G.cassee ? [] : G.p.map(p => [p.l, Math.round(p.x), Math.round(p.y)]); return G.S; },
 };
 
 </script>
@@ -237,21 +242,21 @@ function contour(c, k = 8) { // la paroi, d'un bord de la fente à l'autre
   c.arc(x, -y, r, a, 0); c.arc(x, y, r, 0, Math.PI / 2); c.arc(-x, y, r, Math.PI / 2, Math.PI); c.arc(-x, -y, r, Math.PI, Math.PI - a);
 }
 function cochonDos(c, n) {
-  const [a, b] = robe(n);
-  for (const x of [-92, 78]) bloc(c, () => c.roundRect(x - 24, 150, 48, 55, 12), a);
-  const q = () => { c.moveTo(-160, 20); c.bezierCurveTo(-190, 25, -196, -8, -178, -6); c.bezierCurveTo(-166, -4, -172, 18, -190, 6); }; trait(c, q, 14); trait(c, q, 6, a);
-  bloc(c, () => { c.moveTo(108, -142); c.quadraticCurveTo(150, -190, 172, -172); c.quadraticCurveTo(178, -128, 150, -100); c.closePath(); }, b);
-  c.beginPath(); contour(c, 6); c.closePath(); c.fillStyle = '#5a2547'; c.fill(); c.fillStyle = '#ffffff12'; c.beginPath(); c.ellipse(-40, -60, 90, 80, -.5, 0, TAU); c.fill();
+  const [a, b] = robe(n), { W, H, R } = Engine, X = W - R * .3, Y = R * .29 - H;
+  for (const x of [-.56, .5]) bloc(c, () => c.roundRect(x * W - 24, H - 15, 48, 50, 12), a);
+  const q = () => { c.moveTo(-W - 3, 20); c.bezierCurveTo(-W - 28, 25, -W - 32, -8, -W - 18, -6); c.bezierCurveTo(-W - 8, -4, -W - 13, 16, -W - 26, 6); }; trait(c, q, 12); trait(c, q, 5, a);
+  bloc(c, () => { c.moveTo(X - 17, Y - 6); c.quadraticCurveTo(X + 22, Y - 52, X + 44, Y - 34); c.quadraticCurveTo(X + 50, Y + 6, X + 25, Y + 32); c.closePath(); }, b);
+  c.beginPath(); contour(c, 6); c.closePath(); c.fillStyle = '#5a2547'; c.fill(); c.fillStyle = '#ffffff12'; c.beginPath(); c.ellipse(-W * .26, -H * .36, W * .58, H * .48, -.5, 0, TAU); c.fill();
 }
 function cochonDevant(c, n, peur, clin) {
-  const [a, b, cl] = robe(n);
+  const [a, b, cl] = robe(n), { W, H, R } = Engine;
   trait(c, () => contour(c), 21); trait(c, () => contour(c), 13, a);
-  trait(c, () => c.arc(-Engine.W + Engine.R, -65, Engine.R + 10, Math.PI * 1.03, Math.PI * 1.27), 4, cl);
-  bloc(c, () => c.ellipse(177, 22, 18, 33, 0, 0, TAU), cl); c.fillStyle = INK; for (const y of [10, 32]) { c.beginPath(); c.ellipse(180, y, 4, 7, 0, 0, TAU); c.fill(); }
-  c.fillStyle = '#ff2f6a66'; c.beginPath(); c.ellipse(138, 62, 16, 10, 0, 0, TAU); c.fill();
-  if (clin) trait(c, () => { c.moveTo(122, -32); c.quadraticCurveTo(135, -24, 148, -32); }, 5);
-  else { bloc(c, () => c.arc(135, -32, 14 + peur * 5, 0, TAU), '#fff'); c.fillStyle = INK; c.beginPath(); c.arc(138, -33 - peur * 3, 7.5 - peur * 3, 0, TAU); c.fill(); }
-  if (peur > .15) trait(c, () => { c.moveTo(118, -58 - peur * 6); c.lineTo(146, -64); }, 5);
+  trait(c, () => c.arc(R - W, R - H, R + 10, Math.PI * 1.03, Math.PI * 1.27), 4, cl);
+  bloc(c, () => c.ellipse(W + 15, 22, 13, 31, 0, 0, TAU), cl); c.fillStyle = INK; for (const y of [10, 32]) { c.beginPath(); c.ellipse(W + 17, y, 3.5, 7, 0, 0, TAU); c.fill(); }
+  c.fillStyle = '#ff2f6a66'; c.beginPath(); c.ellipse(W - 17, 62, 16, 10, 0, 0, TAU); c.fill();
+  if (clin) trait(c, () => { c.moveTo(W - 33, -32); c.quadraticCurveTo(W - 20, -24, W - 7, -32); }, 5);
+  else { bloc(c, () => c.arc(W - 20, -32, 14 + peur * 5, 0, TAU), '#fff'); c.fillStyle = INK; c.beginPath(); c.arc(W - 17, -33 - peur * 3, 7.5 - peur * 3, 0, TAU); c.fill(); }
+  if (peur > .15) trait(c, () => { c.moveTo(W - 37, -58 - peur * 6); c.lineTo(W - 9, -64); }, 5);
 }
 
 /* ---------- état ---------- */
@@ -259,7 +264,7 @@ const $ = id => document.getElementById(id), E = Engine;
 const load = (k, d) => { try { return JSON.parse(localStorage.getItem('tirelire.' + k)) ?? d; } catch { return d; } };
 const save = (k, v) => { try { localStorage.setItem('tirelire.' + k, JSON.stringify(v)); } catch {} };
 const opt = { sound: true, ...load('reglages', {}) }, S = E.charge(load('partie', null)), calme = matchMedia('(prefers-reduced-motion: reduce)');
-const cv = $('cv'), cx = cv.getContext('2d'), LARG = 408, HAUTEUR = 478;
+const cv = $('cv'), cx = cv.getContext('2d');
 let G = E.partie(S), e = 1, dpr = 1, avant = 0, reste = 0, horloge = 0, visee = 0, tient = 0, effets = [], eclats = [], vol = [], bandeau = null, orVu = -1, finCasse = 0, sauve = 0;
 const range = () => save('partie', E.range(G));
 const chiffres = (n, d = 0) => n.toLocaleString('fr-BE', { minimumFractionDigits: d, maximumFractionDigits: d });
@@ -269,33 +274,35 @@ function argent(c) { // de centimes à un texte court
 }
 
 /* ---------- image ---------- */
-const zoom = () => .87 + .008 * S.niv.taille; let zv = zoom(); // la tirelire grandit à l'écran
+const DESSUS = 101, DESSOUS = 42, COTE = 36; // place autour de la tirelire : pièce en main, pattes, groin et queue
 function mesure() {
-  const z = $('zone'); e = Math.min(z.clientWidth / LARG, z.clientHeight / HAUTEUR); dpr = Math.min(2.5, devicePixelRatio || 1);
+  const z = $('zone'); w = z.clientWidth, h = z.clientHeight; let m = [0, 1];
+  for (let q = .6; q < 1.75; q += .02) { E.forme(q, G); const k = Math.min(w / (E.W + COTE) / 2, h / (E.H - E.LEVRE + DESSUS + DESSOUS)); if (k > m[0]) m = [k, q]; } // la forme qui donne le plus grand cochon
+  E.forme(m[1], G); e = m[0]; dpr = Math.min(2.5, devicePixelRatio || 1);
   cv.width = Math.round(z.clientWidth * dpr); cv.height = Math.round(z.clientHeight * dpr); cv.style.width = z.clientWidth + 'px'; cv.style.height = z.clientHeight + 'px'; dessine();
 }
-const centre = () => [cv.width / dpr / 2, cv.height / dpr - 212 * e * zv - 6]; // bas de la tirelire posé en bas de la zone
+const centre = () => [cv.width / dpr / 2, cv.height / dpr - (E.H + DESSOUS) * e]; // bas de la tirelire posé en bas de la zone
 function texte(t, x, y, s, f = '#fff') { cx.save(); cx.translate(x, y); ecrit(cx, t, 0, s, f, INK); cx.restore(); }
 function dessine() {
-  const k = e * zv * dpr, [X, Y] = centre(), W = cv.width / dpr / 2 / e / zv, peur = Math.min(1, G.plein); cx.setTransform(k, 0, 0, k, X * dpr, Y * dpr); cx.clearRect(-W, -Y / e / zv, W * 2, 1500);
-  cx.fillStyle = '#04484c70'; cx.beginPath(); cx.ellipse(0, 208, 150 - G.dy, 11, 0, 0, TAU); cx.fill();
+  const k = e * dpr, [X, Y] = centre(), W = cv.width / dpr / 2 / e, peur = Math.min(1, G.plein); cx.setTransform(k, 0, 0, k, X * dpr, Y * dpr); cx.clearRect(-W, -Y / e, W * 2, 1500);
+  cx.fillStyle = '#04484c70'; cx.beginPath(); cx.ellipse(0, E.H + 35, E.W * .95 - G.dy, 11, 0, 0, TAU); cx.fill();
   if (!G.cassee) {
-    const m = calme.matches ? .25 : 1; cx.save(); cx.translate(G.dx * m, -G.dy * m); cx.translate(0, 190); cx.rotate(G.pente * m); cx.translate(0, -190);
+    const m = calme.matches ? .2 : .65; cx.save(); cx.translate(G.dx * m, -G.dy * m); const pied = E.H + 25; cx.translate(0, pied); cx.rotate(G.pente * m); cx.translate(0, -pied);
     cochonDos(cx, S.n);
-    if (tient > 0) { const l = S.file[0], x = E.borne(G, l, visee), r = E.rayon(S, l); cx.setLineDash([3, 9]); trait(cx, () => { cx.moveTo(x, E.HAUT + r + 6); cx.lineTo(x, 150); }, 3, '#ffffff70'); cx.setLineDash([]); }
+    if (tient > 0) { const l = S.file[0], x = E.borne(G, l, visee), r = E.rayon(S, l); cx.setLineDash([3, 9]); trait(cx, () => { cx.moveTo(x, E.HAUT + r + 6); cx.lineTo(x, E.H - 15); }, 3, '#ffffff70'); cx.setLineDash([]); }
     for (const p of G.p) dessinePiece(cx, p.l, p.x, p.y, p.r * (p.age < .16 && p.dedans ? 1 + .25 * Math.sin(p.age / .16 * Math.PI) : 1), k, Math.max(-.3, Math.min(.3, p.x * .0025 + (p.vx || 0) * .0008)));
     cochonDevant(cx, S.n, peur, horloge % 4.3 < .12);
     cx.restore();
-    if (G.plein > .2) texte('Pleine !', 0, -185 - Math.sin(horloge * 14) * 3, 30, '#ffd21f');
+    if (G.plein > .2) texte('Pleine !', 0, E.LEVRE - 30 - Math.sin(horloge * 14) * 3, 30, '#ffd21f');
     if (tient > 0) { const l = S.file[0], r = E.rayon(S, l); dessinePiece(cx, l, E.borne(G, l, visee), E.HAUT + Math.sin(horloge * 5) * 2, r * Math.min(1, tient * 6), k); }
-    const r = 14, x = Math.min(W - 24, 172); dessinePiece(cx, S.file[1], x, -224, r, k); cx.save(); cx.translate(x, -200); ecrit(cx, 'Après', 0, 15, '#fff'); cx.restore();
+    const r = 14, x = Math.min(W - 24, E.W + 12); dessinePiece(cx, S.file[1], x, E.HAUT - 20, r, k); cx.save(); cx.translate(x, E.HAUT + 5); ecrit(cx, 'Après', 0, 15, '#fff'); cx.restore();
   }
   for (const q of eclats) { cx.save(); cx.translate(q.x, q.y); cx.rotate(q.a); cx.globalAlpha = Math.min(1, q.v * 2); cx.beginPath(); q.pts.forEach(([x, y], i) => i ? cx.lineTo(x, y) : cx.moveTo(x, y)); cx.closePath(); cx.fillStyle = q.c; cx.fill(); cx.strokeStyle = INK; cx.lineWidth = 4; cx.stroke(); cx.restore(); }
   for (const p of vol) if (!p.pris) dessinePiece(cx, p.l, p.x, p.y, p.r, k, p.a);
   for (const f of effets) { const q = 1 - f.v / f.d; cx.globalAlpha = Math.max(0, 1 - q * q);
     if (f.t) texte(f.t, f.x, f.y - q * 30, f.s, f.c); else if (f.k) { cx.strokeStyle = f.c; cx.lineWidth = 7 * (1 - q); cx.beginPath(); cx.arc(f.x, f.y, f.r * (.6 + .8 * Math.sqrt(q)), 0, TAU); cx.stroke(); }
     else { cx.save(); cx.translate(f.x + f.vx * q, f.y + f.vy * q + 60 * q * q); disque(cx, 3.5 * (1 - q * .6), f.c); cx.restore(); } cx.globalAlpha = 1; }
-  if (!G.cassee && G.combo > 2 && G.comboT > 0) texte('Série × ' + G.combo, Math.max(-W + 66, -140), -252, 21 + Math.min(10, G.combo * .5), '#ffd21f');
+  if (!G.cassee && G.combo > 2 && G.comboT > 0) texte('Série × ' + G.combo, Math.max(-W + 66, -E.W + 20), E.HAUT - 32, 21 + Math.min(10, G.combo * .5), '#ffd21f');
   if (bandeau) { cx.globalAlpha = Math.min(1, bandeau.v * 3); const g = 1 + Math.max(0, bandeau.v - bandeau.d + .2) * 2; if (bandeau.l == null) { cx.fillStyle = '#05585ce0'; cx.beginPath(); cx.roundRect(-160, bandeau.y - 32, 320, bandeau.t.length * 42 + 20, 22); cx.fill(); } bandeau.t.forEach((t, i) => texte(t, 0, bandeau.y + i * 42, Math.min((i ? 32 : 38) * g, 660 / t.length), i ? '#fff' : '#ffd21f')); if (bandeau.l != null) dessinePiece(cx, bandeau.l, 0, bandeau.y - 74, 42 * g, k); cx.globalAlpha = 1; }
 }
 const pose = (d, o) => { if (effets.length < 140) effets.push({ d, v: d, ...o }); };
@@ -308,7 +315,7 @@ const note = i => 330 * 2 ** ((GAMME[i % 5] + 12 * Math.floor(i / 5)) / 12);
 function evenements() {
   for (const v of G.ev) switch (v[0]) {
     case 'tombe': { const t = performance.now(); if (t - tinte < 70) break; tinte = t; beep(1500 - v[1] * 30, .05, 'sine', .022, 0, 1.02); beep(2350 - v[1] * 40, .09, 'sine', .012, .012, 1.01); break; }
-    case 'combine': { const [, x, y, l, val, n] = v, r = E.rayon(S, l), t = performance.now(); pose(.4, { k: 1, x, y, r, c: '#fff6c0' }); etincelles(x, y, 6, 50 + r, '#ffd21f'); pose(.9, { t: '+' + argent(val), x: Math.max(-125, Math.min(125, x)), y: y - r * .4, s: Math.min(30, 16 + (l - S.niv.depart) * 1.6), c: '#fff' });
+    case 'combine': { const [, x, y, l, val, n] = v, r = E.rayon(S, l), t = performance.now(); pose(.4, { k: 1, x, y, r, c: '#fff6c0' }); etincelles(x, y, 6, 50 + r, '#ffd21f'); pose(.9, { t: '+' + argent(val), x: Math.max(30 - E.W, Math.min(E.W - 30, x)), y: y - r * .4, s: Math.min(30, 16 + (l - S.niv.depart) * 1.6), c: '#fff' });
       if (t - fusion > 45) { fusion = t; const f = note(Math.min(n - 1, 11)); beep(f, .16, 'triangle', .055, 0, 1.01); beep(f * 2, .22, 'sine', .018, .03, 1.01); } break; }
     case 'neuve': collection(); annonce([E.P[v[3]][0] + ' !', '+' + argent(v[4])], 1.5, -20, v[3]); [523, 659, 784, 1047].forEach((f, i) => beep(f, .18, 'triangle', .045, .05 + i * .08, 1.01)); break;
     case 'secoue': beep(90, .5, 'triangle', .11, 0, 1.6); break;
@@ -326,9 +333,9 @@ function casse() {
 function anime(dt) {
   for (const f of effets) f.v -= dt; effets = effets.filter(f => f.v > 0); if (bandeau && (bandeau.v -= dt) <= 0) bandeau = null;
   for (const q of eclats) { q.v -= dt; q.vy += 900 * dt; q.x += q.vx * dt; q.y += q.vy * dt; q.a += q.w * dt; } eclats = eclats.filter(q => q.v > 0);
-  if (!G.cassee) return; finCasse -= dt; const T = 3 - finCasse, haut = -centre()[1] / e / zv;
+  if (!G.cassee) return; finCasse -= dt; const T = 3 - finCasse, haut = -centre()[1] / e;
   vol.forEach((p, i) => { if (p.pris) return;
-    if (T < p.quand) { p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; if (p.y > 190 - p.r) { p.y = 190 - p.r; p.vy *= -.45; p.vx *= .7; } if (Math.abs(p.x) > 185 - p.r) { p.x = Math.sign(p.x) * (185 - p.r); p.vx *= -.6; } }
+    if (T < p.quand) { p.vy += 700 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.a += p.w * dt; if (p.y > E.H + 25 - p.r) { p.y = E.H + 25 - p.r; p.vy *= -.45; p.vx *= .7; } if (Math.abs(p.x) > E.W + 25 - p.r) { p.x = Math.sign(p.x) * (E.W + 25 - p.r); p.vx *= -.6; } }
     else { p.g ??= [p.x, p.y]; const q = Math.min(1, (T - p.quand) / .38), u = q * q; p.x = p.g[0] * (1 - u); p.y = p.g[1] + (haut - p.g[1]) * u; if (q === 1) { p.pris = 1; beep(note(Math.min(i, 13)), .12, 'triangle', .045, 0, 1.01); } } });
   if (finCasse <= 0) { vol = []; G = E.partie(S); reste = 0; range(); }
 }
@@ -336,7 +343,7 @@ function frame(n) {
   const dt = Math.min(.05, (n - avant) / 1000); avant = n; horloge += dt; reste += dt;
   while (reste >= 1 / 120) { E.pas(G, 1 / 120); reste -= 1 / 120; }
   if (doigt !== null && (appui += dt) > .3) { coule = true; E.lache(G, visee); } // doigt laissé appuyé : une pièce après l'autre
-  evenements(); anime(dt); tient = G.cassee || G.attente > 0 ? 0 : tient + dt; zv += (zoom() - zv) * Math.min(1, dt * 6);
+  evenements(); anime(dt); tient = G.cassee || G.attente > 0 ? 0 : tient + dt;
   if (orVu !== S.or) { const d = S.or - Math.max(0, orVu); orVu = orVu < 0 || Math.abs(d) < 2 ? S.or : Math.round(orVu + d * Math.min(1, dt * 14 + .02)); $('or').textContent = argent(orVu); }
   const c = S.charge / E.CHARGE; if (jauge !== c) { jauge = c; $('secoue').firstElementChild.style.transform = `scaleX(${c})`; $('secoue').classList.toggle('pret', c >= 1); }
   prixVus(); if ((sauve += dt) > 2) { sauve = 0; if (!G.cassee) range(); } dessine(); requestAnimationFrame(frame);
@@ -351,18 +358,19 @@ const RAYON = [ // clé, nom, valeur à un niveau, unité, dessin
   ['chance', 'Chance', n => pc(E.chance(n)), ' %', '<path d="M20 20q-14-1-12-9 6-7 12 3 6-10 12-3 2 8-12 9zM20 20q-14 0-12 9 6 7 12-3 6 10 12 3 2-9-12-9z" fill="#2fc14b"/>'],
   ['series', 'Séries', n => '+' + pc(E.serie(n)), ' %', '<circle cx="11" cy="28" r="8" fill="#e8864a"/><circle cx="20" cy="19" r="8" fill="#ffc928"/><circle cx="29" cy="10" r="8" fill="#dfe6ee"/>'],
   ['aimant', 'Aimant', n => n, '', '<path d="M7 7h9v14q0 4 4 4t4-4V7h9v14q0 13-13 13T7 21z" fill="#e3262e"/><path d="M7 7h9v7H7zM24 7h9v7h-9z" fill="#fff"/>'],
-  ['secousse', 'Secousses', n => n, '', '<circle cx="20" cy="20" r="10" fill="#ff7fb0"/><path d="M6 12q-4 8 0 16M34 12q4 8 0 16M17 17v6M23 17v6"/>'],
+  ['secousse', 'Secousse', n => n, '', '<circle cx="20" cy="20" r="10" fill="#ff7fb0"/><path d="M6 12q-4 8 0 16M34 12q4 8 0 16M17 17v6M23 17v6"/>'],
   ['taille', 'Taille', n => '+' + pc(E.place(n) - 1), ' %', '<rect x="11" y="11" width="18" height="18" rx="7" fill="#ff7fb0"/><path d="M4 12V4h8M28 4h8v8M36 28v8h-8M12 36H4v-8"/>'],
   ['auto', 'Auto', n => n ? sec(n) : 'non', '', '<circle cx="20" cy="22" r="13" fill="#fff"/><path d="M20 14v8l6 3M16 4h8M20 4v5"/>'],
 ];
 const classe = p => p == null ? 'cher max' : S.or < p ? 'cher' : ''; let etatPrix = '';
 function boutique() {
-  $('boutique').innerHTML = RAYON.map(([k, t, f, u, d]) => { const p = E.prix(S, k), n = S.niv[k]; return `<button data-k="${k}" class="${classe(p)}"><svg viewBox="0 0 40 40" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</svg><strong>${t}</strong><b>${f(n)}${p == null ? u : ` <i>→</i> ${f(n + 1)}${u}`}</b><em>${p == null ? 'max' : argent(p)}</em></button>`; }).join('');
+  $('boutique').innerHTML = RAYON.map(([k, t, f, u, d]) => { const p = E.prix(S, k), n = S.niv[k]; const effet = p == null ? f(n) + u : `${f(n)} → ${f(n + 1)}${u}`; return `<button data-k="${k}" class="${classe(p)}" title="${effet}" aria-label="${t}, ${effet}, ${p == null ? 'maximum' : argent(p)}"><svg viewBox="0 0 40 40" fill="none" stroke="${INK}" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${d}</svg><strong>${t}</strong><em>${p == null ? 'max' : argent(p)}</em></button>`; }).join('');
 }
 function prixVus() { const c = RAYON.map(([k]) => classe(E.prix(S, k))), t = c.join(); if (t === etatPrix) return; etatPrix = t; [...$('boutique').children].forEach((b, i) => { b.className = c[i]; }); }
 $('boutique').onclick = ev => {
   const b = ev.target.closest('button'); if (!b) return; const k = b.dataset.k;
   if (!E.achete(G, k)) return beep(180, .08, 'sine', .04, 0, .8);
+  const [, t, f, u] = RAYON.find(q => q[0] === k), n = S.niv[k]; for (const q of effets) if (q.achat) q.v = 0; pose(1.6, { achat: 1, t: `${t} : ${f(n - 1)} → ${f(n)}${u}`, x: 0, y: E.LEVRE + 40, s: 25, c: '#ffd21f' }); // ce que l'achat a changé
   beep(520, .1, 'triangle', .06); beep(780, .16, 'triangle', .06, .08); if (k === 'depart') S.best = Math.max(S.best, S.niv.depart); boutique(); collection(); $('boutique').querySelector(`[data-k=${k}]`).focus({ preventScroll: true }); range();
 };
 function collection() {
@@ -371,7 +379,7 @@ function collection() {
 }
 
 /* ---------- commandes ---------- */
-const vise = ev => { visee = Math.max(-E.FENTE, Math.min(E.FENTE, (ev.clientX - cv.getBoundingClientRect().left - centre()[0]) / e / zv)); };
+const vise = ev => { visee = Math.max(-E.FENTE, Math.min(E.FENTE, (ev.clientX - cv.getBoundingClientRect().left - centre()[0]) / e)); };
 let doigt = null, appui = 0, coule = false; // appui : depuis quand le doigt est posé ; coule : les pièces tombent en continu
 cv.addEventListener('pointerdown', ev => { if (ev.button > 0 || doigt !== null) return; ev.preventDefault(); cv.focus({ preventScroll: true }); doigt = ev.pointerId; appui = 0; coule = false; vise(ev); try { cv.setPointerCapture(doigt); } catch {} });
 cv.addEventListener('pointermove', ev => { if (ev.pointerId === doigt || (doigt === null && ev.pointerType === 'mouse')) vise(ev); });
@@ -389,7 +397,7 @@ function son() { $('bSound').innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9
 $('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(600, .1); };
 $('bHome').onclick = () => { range(); if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
 addEventListener('pagehide', range); document.addEventListener('visibilitychange', () => { if (document.hidden) range(); });
-son(); boutique(); collection(); new ResizeObserver(mesure).observe($('zone')); document.fonts?.ready.then(() => { lutins.clear(); collection(); }); requestAnimationFrame(n => { avant = n; frame(n); });
+son(); boutique(); collection(); mesure(); new ResizeObserver(mesure).observe($('zone')); document.fonts?.ready.then(() => { lutins.clear(); collection(); }); requestAnimationFrame(n => { avant = n; frame(n); });
 
 }
 </script></body></html>
