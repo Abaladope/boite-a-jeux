@@ -131,7 +131,7 @@ va();
   document.querySelector('main').append(pied);
   document.querySelector('h1').after(document.getElementById('installer')); // en haut, bien visible
   const bouton = document.getElementById('installer'), etat = document.getElementById('etat');
-  const dit = t => { etat.textContent = 'Version du 31/12/2026 13:09' + t; };
+  const dit = t => { etat.textContent = 'Version du 31/12/2026 13:14' + t; };
   dit('');
   let invite = null;
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); invite = e; bouton.hidden = false; });
