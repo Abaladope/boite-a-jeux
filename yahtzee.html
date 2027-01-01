@@ -225,7 +225,7 @@ function plateau() {
   clearTimeout(minuteur); occupe = false; vu = P.tour; veille(true); document.body.className = P.v;
   const n = P.noms.length, montres = n === 2 ? [0, 1] : [0];
   const ligne = k => { const c = V().cases[k], b = k === 'bonus', h = E.haut.includes(k); return `<div class="ligne${b ? ' bonus' : ''}" data-k="${k}"><div class="nom">${b ? `Bonus ${V().bonus}<small>dès ${V().seuil}</small>` : h ? petitDe(+k) : `${c.nom}<small>${c.sous}</small>`}</div>${montres.map(() => b ? '<div class="case"></div>' : '<button class="case"></button>').join('')}</div>`; };
-  app.innerHTML = `<div id="jeu" class="${P.reel ? 'reel' : ''}" style="--w:${n === 2 ? 'clamp(36px,11.5vw,62px)' : 'clamp(52px,17vw,90px)'}"><div class="barre"><button class="rond" data-a="quitte" aria-label="Quitter la partie">${IC.retour}</button><div id="joueurs">${noms().map((x, j) => `<button data-a="voir" data-x="${j}" style="--c:var(--j${j})"><span>${esc(x)}</span><b>0</b></button>`).join('')}</div>${boutonSon}</div>
+  app.innerHTML = `<div id="jeu" class="${P.reel ? 'reel' : ''}" style="--w:${n === 2 ? 'clamp(36px,11.5vw,62px)' : 'clamp(52px,17vw,90px)'}"><div class="barre"><button class="rond" data-a="menu" aria-label="Retour au menu des jeux">${IC.maison}</button><div id="joueurs">${noms().map((x, j) => `<button data-a="voir" data-x="${j}" style="--c:var(--j${j})"><span>${esc(x)}</span><b>0</b></button>`).join('')}</div>${boutonSon}</div>
   <div id="feuille">${V().colonnes.map(l => `<div class="col" style="${P.v === 'extreme' ? '--r:12;--m:64px' : '--r:7;--m:82px'}">${l.map(ligne).join('')}</div>`).join('')}</div>
   ${P.reel ? '' : `<div id="des">${Array.from({ length: V().des }, (_, i) => `<button class="de" data-a="de" data-x="${i}"><span class="cube">${[1, 2, 3, 4, 5, 6].map(f => `<svg viewBox="0 0 100 100" data-f="${f}">${pips(f)}</svg>`).join('')}</span></button>`).join('')}</div>`}
   <div class="barre action"><button class="rond" data-a="annule" aria-label="Annuler la dernière note">${IC.annule}</button>${P.reel ? '<div class="qui"></div>' : '<button id="lancer" class="gros" data-a="lance"></button>'}${n === 2 ? `<button class="rond" data-a="flip" aria-label="Retourner l'écran à chaque tour">${IC.tourne}</button>` : ''}</div></div>`;
@@ -325,7 +325,7 @@ function scores(v = P ? P.v : opt.v) {
   clearTimeout(minuteur); P = null; document.body.className = v; const l = load('scores', []).filter(s => s.v === v), G = {};
   for (const s of l) { const m = Math.max(...s.j.map(q => q.t)); for (const q of s.j) { const g = G[q.n.toLowerCase()] ||= { n: q.n, v: 0, m: 0, p: 0 }; g.p++; g.m = Math.max(g.m, q.t); if (q.t === m) g.v++; } }
   const jour = t => new Date(t).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
-  app.innerHTML = `<div class="page"><div class="tete"><button class="rond" data-a="accueil" aria-label="Retour">${IC.retour}</button><h1>Scores</h1></div>
+  app.innerHTML = `<div class="page"><div class="tete"><button class="rond" data-a="accueil" aria-label="Retour">${IC.retour}</button><h1>Scores</h1><button class="rond" data-a="menu" aria-label="Retour au menu des jeux">${IC.maison}</button></div>
   <div class="duo">${Object.keys(E.VERSIONS).map(x => `<button data-a="scores" data-x="${x}" aria-pressed="${x === v}">${E.VERSIONS[x].nom}</button>`).join('')}</div>
   ${l.length ? `<div class="victoires">${Object.values(G).sort((a, b) => b.v - a.v || b.m - a.m).map(g => `<div><b>${esc(g.n)}</b><em>${g.v} victoire${g.v > 1 ? 's' : ''} sur ${g.p}</em><em>record ${g.m}</em></div>`).join('')}</div>
   <div class="parties">${l.map(s => { const m = Math.max(...s.j.map(q => q.t)); return `<div><p>${s.j.map(q => `<span class="${q.t === m ? 'g' : ''}">${esc(q.n)} ${q.t}</span>`).join(' · ')}<small>${jour(s.id)}${s.reel ? ', vrais dés' : ''}</small></p><button class="rond" data-a="efface" data-x="${s.id}" data-v="${v}" aria-label="Effacer cette partie">${IC.croix}</button></div>`; }).join('')}</div>` : '<p class="rien">Pas encore de partie finie</p>'}</div>`;
@@ -340,7 +340,7 @@ const A = {
   n(b) { opt.n = +b.dataset.x; garde(); accueil(); beep(520, .09, 'triangle', .05); },
   joue(b) { if (b.classList.contains('second') && !b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Effacer la partie en cours ?'; return; } commence(); },
   reprend() { P = load(cle(), null); P ? plateau() : accueil(); },
-  quitte() { accueil(); }, accueil() { accueil(); },
+  accueil() { accueil(); },
   scores(b) { scores(b.dataset.x); },
   efface(b) { if (!b.dataset.sur) { b.dataset.sur = 1; b.classList.add('sur'); b.textContent = 'Effacer'; return; } save('scores', load('scores', []).filter(s => s.id !== +b.dataset.x)); scores(b.dataset.v); },
   voir(b) { if (P.noms.length > 2 && !occupe) { vu = +b.dataset.x; montre(); } },
