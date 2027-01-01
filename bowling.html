@@ -23,9 +23,9 @@ header{display:flex;align-items:center;gap:8px;flex:none;height:50px}
 .rond:active{transform:translateY(2px);box-shadow:none}
 svg.t{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
 body.menu header,body.menu #score{visibility:hidden}
-#etapes{flex:1;display:flex;justify-content:flex-end;gap:6px}
-#etapes i{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:#ffffff70;color:#14213d80;transition:transform .25s,background-color .25s}
-#etapes i.fait{background:#fff;color:var(--vif)}#etapes i.ici{background:var(--vif);color:#fff;transform:scale(1.12)}
+#etapes{flex:1;display:flex;justify-content:flex-end;gap:4px}
+#etapes button{width:40px;height:44px;border-radius:14px;display:grid;place-items:center;background:#ffffff70;color:#14213d80;transition:transform .25s,background-color .25s}
+#etapes .fait{background:#fff;color:var(--vif)}#etapes .ici{background:var(--vif);color:#fff;transform:scale(1.08)}
 #etapes svg{stroke-width:2.8}
 #score{flex:none;display:grid;gap:4px;margin:6px 0 8px}
 .ligne{display:grid;grid-template-columns:1.35fr repeat(9,1fr) 1.5fr;background:#fff;border-radius:10px;overflow:hidden;height:42px;border:2px solid #fff}
@@ -61,7 +61,7 @@ body.menu header,body.menu #score{visibility:hidden}
   <button class="rond" id="bHome" aria-label="Retour au menu des jeux"><svg class="t" viewBox="0 0 24 24"><path d="M3 11.500L12 4l9 7.500M5.500 10v10h13V10"/></svg></button>
   <button class="rond" id="bNeuf" aria-label="Nouvelle partie"><svg class="t" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.600-5.900M20 3v5h-5"/></svg></button>
   <button class="rond" id="bSound"></button>
-  <div id="etapes" aria-hidden="true"><i><svg class="t" viewBox="0 0 24 24"><path d="M12 21V4M6 10l6-6 6 6"/></svg></i><i><svg class="t" viewBox="0 0 24 24"><path d="M8 21Q20 12 10 4M9.500 10L9 3.500l6.500.5"/></svg></i><i><svg class="t" viewBox="0 0 24 24"><path d="M6 21v-5M12 21V10M18 21V3"/></svg></i></div>
+  <div id="etapes"><button aria-label="Point de départ"><svg class="t" viewBox="0 0 24 24"><path d="M7 8l-4 4 4 4M17 8l4 4-4 4"/><circle cx="12" cy="12" r="2.500"/></svg></button><button aria-label="Direction"><svg class="t" viewBox="0 0 24 24"><path d="M12 21V4M6 10l6-6 6 6"/></svg></button><button aria-label="Courbe"><svg class="t" viewBox="0 0 24 24"><path d="M8 21Q20 12 10 4M9.500 10L9 3.500l6.500.5"/></svg></button><button aria-label="Puissance"><svg class="t" viewBox="0 0 24 24"><path d="M6 21v-5M12 21V10M18 21V3"/></svg></button></div>
  </header>
  <div id="score"></div>
  <div id="zone"><canvas id="cv" aria-label="Piste de bowling"></canvas><canvas id="dessus"></canvas><div id="cri" aria-live="polite" hidden></div></div>
@@ -82,8 +82,8 @@ const Engine = (() => {
   const PLACES = []; for (let r = 0; r < 4; r++) for (let i = 0; i <= r; i++) PLACES.push([(i - r / 2) * .3048, -L - r * .264]);
 
   /* ---------- trajectoire ---------- */
-  // vise : où la boule arriverait tout droit (x à la 1re quille) ; courbe : de combien le trait est bombé au milieu
-  const trait = (t, s) => t.vise * s + 4 * t.courbe * s * (1 - s);
+  // depart : x de la boule à la ligne de faute ; vise : où elle arriverait tout droit (x à la 1re quille) ; courbe : de combien le trait est bombé au milieu
+  const trait = (t, s) => t.depart * (1 - s) + t.vise * s + 4 * t.courbe * s * (1 - s);
   const borne = (v, a, b) => Math.max(a, Math.min(b, v));
 
   /* ---------- objets ---------- */
@@ -92,8 +92,8 @@ const Engine = (() => {
   const monde = (quilles, barrieres) => ({ quilles, barrieres, boule: null, t: 0, choc: 0, ev: [], fini: false });
   function lance(M, tir, v) {
     v = borne(v, VMIN, VMAX); const plie = Math.pow(VN / v, .35); // plus vite = trait moins courbé, plus lent = plus courbé
-    const pente = (tir.vise + 4 * tir.courbe) / L; // part dans la direction du trait, l'effet la ramène ensuite
-    M.boule = { p: [0, RB, 0], v: [v * pente, 0, -v], acc: -8 * tir.courbe * v * v / (L * L) * plie, roule: 0, gout: 0, sol: true };
+    const pente = (tir.vise - tir.depart + 4 * tir.courbe) / L; // part dans la direction du trait, l'effet la ramène ensuite
+    M.boule = { p: [tir.depart, RB, 0], v: [v * pente, 0, -v], acc: -8 * tir.courbe * v * v / (L * L) * plie, roule: 0, gout: 0, sol: true };
     M.t = 0; M.choc = 0; M.fini = false; M.ev.push(['part', v]);
   }
 
@@ -320,7 +320,7 @@ const load = (k, d) => { try { return JSON.parse(localStorage.getItem('bowling.'
 const save = (k, v) => { try { localStorage.setItem('bowling.' + k, JSON.stringify(v)); } catch {} };
 const opt = { sound: true, barrieres: [false, false], ...load('reglages', {}) }, calme = matchMedia('(prefers-reduced-motion: reduce)');
 const NOMS = ['Bleu', 'Orange'], cv = $('cv'), dz = $('dessus'), cx = dz.getContext('2d');
-let P = null, M = E.monde(E.rack(), false), tir = { vise: 0, courbe: 0 }, etat = 'menu', phase = 1, temps = 0, reste = 0, avant = 0, zoom = 0, premier = 0, apres = null, vitesse = 0, jauge = 0, confettis = [], inactif = 0, arrivee = 1, dpr = 1;
+let P = null, M = E.monde(E.rack(), false), tir = { depart: 0, vise: 0, courbe: 0 }, etat = 'menu', phase = 1, temps = 0, reste = 0, avant = 0, zoom = 0, premier = 0, apres = null, vitesse = 0, jauge = 0, confettis = [], inactif = 0, arrivee = 1, dpr = 1;
 const monte = Array(10).fill(0);
 
 /* ---------- partie ---------- */
@@ -332,7 +332,7 @@ function nouveau(debout) { // pose les quilles et rend la main
   M = E.monde(E.rack(.004), opt.barrieres[P.j]); if (debout) for (const k of M.quilles) { const d = debout.find(a => a[0] === k.i); if (d) { k.p[0] = d[1]; k.p[2] = d[2]; } else k.bas = true; }
   monte.fill(0); pret();
 }
-function pret() { tir = { vise: 0, courbe: 0 }; etat = 'vise'; phase = 1; inactif = 0; doigt = null; M.barrieres = opt.barrieres[P.j]; traceTrait(tir, P.j); etapes(); P.q = M.quilles.filter(k => !k.bas).map(k => [k.i, k.p[0], k.p[2]]); save('partie', P); }
+function pret() { tir = { depart: 0, vise: 0, courbe: 0 }; etat = 'vise'; phase = 1; inactif = 0; doigt = null; M.barrieres = opt.barrieres[P.j]; traceTrait(tir, P.j); etapes(); P.q = M.quilles.filter(k => !k.bas).map(k => [k.i, k.p[0], k.p[2]]); save('partie', P); }
 function oriente() { $('tourne').style.transform = P.j ? 'rotate(180deg)' : ''; document.body.classList.toggle('j1', !!P.j); }
 const etapes = () => [...$('etapes').children].forEach((e, i) => { e.className = etat === 'vise' ? i + 1 < phase ? 'fait' : i + 1 === phase ? 'ici' : '' : ''; });
 function tableau() {
@@ -372,17 +372,18 @@ $('cartes').onclick = ev => { const b = ev.target.closest('button'); if (!b) ret
 /* ---------- les trois gestes ---------- */
 let doigt = null;
 const ici = ev => { const r = $('zone').getBoundingClientRect(); let x = ev.clientX - r.left, y = ev.clientY - r.top; if (P.j && etat !== 'menu') { x = r.width - x; y = r.height - y; } return [x, y]; }; // l'écran est peut-être à l'envers
-const boulePos = () => ecran(0, E.RB, 0), LARGE = .74; // de combien le trait peut sortir de la piste
+const boulePos = () => ecran(tir.depart, E.RB, 0), LARGE = .74, COTE = E.DEMI - E.RB, FORT = .8, GAIN = 1.9; // de combien le trait peut sortir de la piste
 cv.addEventListener('pointerdown', ev => {
   if (ev.button > 0 || doigt || etat !== 'vise' || arrivee < 1) return; ev.preventDefault(); try { cv.setPointerCapture(ev.pointerId); } catch {}
-  const [x, y] = ici(ev), [bx, by] = boulePos(), d = doigt = { id: ev.pointerId, x0: x, y0: y, x, y, bouge: 0, pts: [[ev.timeStamp, y]], v0: tir.vise, c0: tir.courbe, mode: null }; inactif = 0;
-  if (phase === 1) d.mode = 'vise'; else if (Math.hypot(x - bx, y - by) < 46) d.mode = '?'; else if (y > by - 20) d.mode = 'force'; else { d.mode = 'courbe'; const s = auSol(x, y); d.s = E.borne(s ? -s[1] / E.L : .5, .2, .8); d.g0 = s ? s[0] : 0; }
+  const [x, y] = ici(ev), [bx, by] = boulePos(), d = doigt = { id: ev.pointerId, x0: x, y0: y, x, y, bouge: 0, pts: [[ev.timeStamp, y]], p0: tir.depart, v0: tir.vise, c0: tir.courbe, mode: null }; inactif = 0;
+  if (phase < 3) d.mode = phase === 1 ? 'place' : 'vise'; else if (Math.hypot(x - bx, y - by) < 46) d.mode = '?'; else if (y > by - 20) d.mode = 'force'; else { d.mode = 'courbe'; const s = auSol(x, y); d.s = E.borne(s ? -s[1] / E.L : .5, .2, .8); d.g0 = s ? s[0] : 0; }
 });
 cv.addEventListener('pointermove', ev => {
   const d = doigt; if (!d || ev.pointerId !== d.id) return; [d.x, d.y] = ici(ev); d.bouge = Math.max(d.bouge, Math.hypot(d.x - d.x0, d.y - d.y0)); inactif = 0;
-  if (d.mode === '?' && d.bouge > 12) { d.mode = d.y0 - d.y > Math.abs(d.x - d.x0) ? 'force' : 'vise'; if (d.mode === 'vise') { phase = 1; etapes(); } }
+  if (d.mode === '?' && d.bouge > 12) { d.mode = d.y0 - d.y > Math.abs(d.x - d.x0) ? 'force' : 'vise'; if (d.mode === 'vise') { phase = 2; etapes(); } }
+  if (d.mode === 'place') { const a = auSol(d.x0, boulePos()[1]), b = auSol(d.x, boulePos()[1]); if (a && b) { const e = tir.vise - tir.depart; tir.depart = E.borne(d.p0 + b[0] - a[0], -COTE, COTE); tir.vise = E.borne(tir.depart + e, -LARGE, LARGE); traceTrait(tir, P.j); } } // la boule suit le doigt, le trait se déplace avec elle
   if (d.mode === 'vise') { tir.vise = E.borne(d.v0 - (d.x - d.x0) / W * 1.6, -LARGE, LARGE); traceTrait(tir, P.j); } // le doigt va à gauche, la boule va à droite
-  else if (d.mode === 'courbe') { const s = auSol(d.x, d.y0); if (s) { tir.courbe = E.borne(d.c0 + (s[0] - d.g0) / (4 * d.s * (1 - d.s)), -.6, .6); traceTrait(tir, P.j); } }
+  else if (d.mode === 'courbe') { const s = auSol(d.x, d.y0); if (s) { tir.courbe = E.borne(d.c0 + GAIN * (s[0] - d.g0) / (4 * d.s * (1 - d.s)), -FORT, FORT); traceTrait(tir, P.j); } }
   else if (d.mode === 'force') { d.pts.push([ev.timeStamp, d.y]); if (d.y < boulePos()[1] - H * .1) lance(d); }
 });
 function force(d) { // vitesse du doigt vers le haut, la plus forte tenue pendant 40 ms, en hauteurs d'écran par seconde
@@ -390,12 +391,12 @@ function force(d) { // vitesse du doigt vers le haut, la plus forte tenue pendan
   if (!m && p.length > 1) m = (p[0][1] - p[p.length - 1][1]) / Math.max(25, t - p[0][0]) * 1000 / H; return m;
 }
 function lance(d) { const u = force(d); doigt = null; if (d.y0 - d.y < 34 || u < .3) { inactif = 9; return; } envoie(E.VMIN + (E.VMAX - E.VMIN) * Math.pow(E.borne((u - .5) / 4, 0, 1), .8)); }
-function envoie(v) { vitesse = v; jauge = 2.2; etat = 'roule'; reste = 0; E.lance(M, tir, v); opt.vu = Math.min(9, (opt.vu || 0) + 1); save('reglages', opt); etapes(); }
-cv.addEventListener('pointerup', ev => { const d = doigt; if (!d || ev.pointerId !== d.id) return; doigt = null; if (d.mode === 'force') { d.y = ici(ev)[1]; d.pts.push([ev.timeStamp, d.y]); return lance(d); } if (d.mode === 'vise') etape(2); else if (d.mode === 'courbe' && d.bouge > 6) etape(3); });
+function envoie(v) { vitesse = v; jauge = 2.2; etat = 'roule'; reste = 0; E.lance(M, tir, v); opt.vus = Math.min(9, (opt.vus || 0) + 1); save('reglages', opt); etapes(); }
+cv.addEventListener('pointerup', ev => { const d = doigt; if (!d || ev.pointerId !== d.id) return; doigt = null; if (d.mode === 'force') { d.y = ici(ev)[1]; d.pts.push([ev.timeStamp, d.y]); return lance(d); } if (d.mode === 'place') etape(2); else if (d.mode === 'vise') etape(3); else if (d.mode === 'courbe' && d.bouge > 6) etape(4); });
 function etape(n) { phase = n; inactif = 0; beep(440 + n * 110, .09, 'triangle', .045); etapes(); }
 cv.addEventListener('pointercancel', ev => { if (doigt?.id === ev.pointerId) doigt = null; }); addEventListener('blur', () => { doigt = null; }); addEventListener('contextmenu', ev => ev.preventDefault());
 addEventListener('keydown', ev => { if (ev.ctrlKey || ev.metaKey || ev.altKey || etat !== 'vise' || ev.target.closest?.('button')) return; const s = { ArrowLeft: -1, ArrowRight: 1 }[ev.key];
-  if (s) { if (phase === 1) tir.vise = E.borne(tir.vise + s * .01, -LARGE, LARGE); else tir.courbe = E.borne(tir.courbe + s * .02, -.6, .6); traceTrait(tir, P.j); ev.preventDefault(); } else if (ev.key === 'Enter' && phase < 3) etape(phase + 1); else if (ev.key >= '1' && ev.key <= '9') envoie(E.VMIN + (E.VMAX - E.VMIN) * (ev.key - 1) / 8); });
+  if (s) { if (phase === 1) { tir.depart = E.borne(tir.depart + s * .02, -COTE, COTE); tir.vise = tir.depart; } else if (phase === 2) tir.vise = E.borne(tir.vise + s * .01, -LARGE, LARGE); else tir.courbe = E.borne(tir.courbe + s * .04, -FORT, FORT); traceTrait(tir, P.j); ev.preventDefault(); } else if (ev.key === 'Enter' && phase < 4) etape(phase + 1); else if (ev.key >= '1' && ev.key <= '9') envoie(E.VMIN + (E.VMAX - E.VMIN) * (ev.key - 1) / 8); });
 
 /* ---------- sons de la piste ---------- */
 let roule = null, bruit = null, dernier = 0;
@@ -413,11 +414,12 @@ function dessus(n) {
   if (etat === 'vise' && arrivee >= 1) {
     const [bx, by] = boulePos(), d = doigt, t = n / 1000;
     if (d?.mode === 'vise' && d.bouge > 6) { cx.setLineDash([2, 11]); cx.lineWidth = 6; cx.strokeStyle = '#14213d'; cx.beginPath(); cx.moveTo(bx, by); cx.lineTo(d.x, d.y); cx.stroke(); cx.setLineDash([]); cx.beginPath(); cx.arc(d.x, d.y, 25, 0, 7); cx.lineWidth = 5; cx.stroke(); }
-    if (phase === 1 && !d) { const p = (t * .9) % 1; cx.globalAlpha = 1 - p; cx.lineWidth = 5; cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(bx, by, 34 + p * 20, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
-    if (phase >= 2 && d?.mode !== 'vise') { const s = d?.mode === 'courbe' ? d.s : .42, [x, y] = ecran(E.trait(tir, s), 0, -s * E.L), r = phase === 2 ? 19 + Math.sin(t * 5) * 1.5 : 15; cx.globalAlpha = phase === 2 || d?.mode === 'courbe' ? 1 : .55; cx.fillStyle = '#fff'; cx.strokeStyle = COUL[P.j]; cx.lineWidth = 5; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.stroke(); cx.lineWidth = 4; cx.beginPath(); for (const q of [-1, 1]) { cx.moveTo(x + q * 4, y - 5); cx.lineTo(x + q * 9, y); cx.lineTo(x + q * 4, y + 5); } cx.stroke(); cx.globalAlpha = 1; }
-    if (phase === 3 || d?.mode === 'force') for (let i = 0; i < 3; i++) { const p = (t * 1.1 + i / 3) % 1, y = H - 14 - p * (H - by - 62); cx.globalAlpha = Math.sin(p * Math.PI); cx.strokeStyle = COUL[P.j]; cx.lineWidth = 9; cx.beginPath(); cx.moveTo(bx - 24, y + 14); cx.lineTo(bx, y - 6); cx.lineTo(bx + 24, y + 14); cx.stroke(); cx.globalAlpha = 1; }
-    if (!d && inactif > ((opt.vu || 0) < 4 ? .5 : 6)) { // une main montre le geste
-      const p = (t * .55) % 1, a = Math.min(1, p * 6, (1 - p) * 6), m = doux((p - .2) / .55); let x, y; if (phase === 1) { const k = Math.sin(m * Math.PI * 2); x = bx - k * W * .2; y = by + doux(p * 4) * (H - by) * .42; } else if (phase === 2) { [x, y] = ecran(E.trait(tir, .42), 0, -.42 * E.L); x += Math.sin(m * Math.PI * 2) * W * .16; } else { const q = Math.pow(E.borne((p - .25) / .35, 0, 1), 1.6); x = bx; y = H - 26 - q * (H - by + 20); }
+    if (phase === 1) { cx.lineWidth = 7; for (const [c, l] of [['#14213d', 11], ['#fff', 6]]) { cx.strokeStyle = c; cx.lineWidth = l; cx.beginPath(); for (const q of [-1, 1]) { const x = bx + q * (42 + Math.sin(t * 5) * 3); cx.moveTo(x, by - 11); cx.lineTo(x + q * 11, by); cx.lineTo(x, by + 11); } cx.stroke(); } }
+    if (phase === 2 && !d) { const p = (t * .9) % 1; cx.globalAlpha = 1 - p; cx.lineWidth = 5; cx.strokeStyle = '#fff'; cx.beginPath(); cx.arc(bx, by, 34 + p * 20, 0, 7); cx.stroke(); cx.globalAlpha = 1; }
+    if (phase >= 3 && d?.mode !== 'vise') { const s = d?.mode === 'courbe' ? d.s : .42, [x, y] = ecran(E.trait(tir, s), 0, -s * E.L), r = phase === 3 ? 19 + Math.sin(t * 5) * 1.5 : 15; cx.globalAlpha = phase === 3 || d?.mode === 'courbe' ? 1 : .55; cx.fillStyle = '#fff'; cx.strokeStyle = COUL[P.j]; cx.lineWidth = 5; cx.beginPath(); cx.arc(x, y, r, 0, 7); cx.fill(); cx.stroke(); cx.lineWidth = 4; cx.beginPath(); for (const q of [-1, 1]) { cx.moveTo(x + q * 4, y - 5); cx.lineTo(x + q * 9, y); cx.lineTo(x + q * 4, y + 5); } cx.stroke(); cx.globalAlpha = 1; }
+    if (phase === 4 || d?.mode === 'force') for (let i = 0; i < 3; i++) { const p = (t * 1.1 + i / 3) % 1, y = H - 14 - p * (H - by - 62); cx.globalAlpha = Math.sin(p * Math.PI); cx.strokeStyle = COUL[P.j]; cx.lineWidth = 9; cx.beginPath(); cx.moveTo(bx - 24, y + 14); cx.lineTo(bx, y - 6); cx.lineTo(bx + 24, y + 14); cx.stroke(); cx.globalAlpha = 1; }
+    if (!d && inactif > ((opt.vus || 0) < 4 ? .5 : 6)) { // une main montre le geste
+      const p = (t * .55) % 1, a = Math.min(1, p * 6, (1 - p) * 6), m = doux((p - .2) / .55); let x, y; if (phase === 1) { x = bx + Math.sin(m * Math.PI * 2) * W * .16; y = by + 8; } else if (phase === 2) { const k = Math.sin(m * Math.PI * 2); x = bx - k * W * .2; y = by + doux(p * 4) * (H - by) * .42; } else if (phase === 3) { [x, y] = ecran(E.trait(tir, .42), 0, -.42 * E.L); x += Math.sin(m * Math.PI * 2) * W * .16; } else { const q = Math.pow(E.borne((p - .25) / .35, 0, 1), 1.6); x = bx; y = H - 26 - q * (H - by + 20); }
       cx.globalAlpha = a; cx.drawImage(MAIN, x - 23, y - 6, 56, 70); cx.globalAlpha = 1; }
   }
   if (jauge > 0 && etat === 'roule') { const q = (vitesse - E.VMIN) / (E.VMAX - E.VMIN), h = H * .3, x = 16, y = H - 46 - h, a = Math.min(1, jauge * 3), m = Math.min(1, (2.2 - jauge) * 5); cx.globalAlpha = a; cx.fillStyle = '#fff'; cx.beginPath(); cx.roundRect(x, y, 26, h, 13); cx.fill(); cx.save(); cx.beginPath(); cx.roundRect(x + 4, y + 4, 18, h - 8, 9); cx.clip(); const g = cx.createLinearGradient(0, y + h, 0, y); g.addColorStop(0, '#19c26a'); g.addColorStop(.5, '#ffd21f'); g.addColorStop(1, '#f0283c'); cx.fillStyle = g; const k = (h - 8) * (.06 + .94 * q) * m; cx.fillRect(x + 4, y + h - 4 - k, 18, k); cx.restore(); cx.font = '800 22px "Baloo 2",sans-serif'; cx.textAlign = 'left'; cx.lineWidth = 6; cx.strokeStyle = '#14213d'; cx.fillStyle = '#fff'; const s = Math.round(vitesse * 3.6) + ' km/h'; cx.strokeText(s, x, H - 18); cx.fillText(s, x, H - 18); cx.globalAlpha = 1; }
@@ -425,7 +427,7 @@ function dessus(n) {
 }
 function dessine(n, dt) {
   camera(zoom); M.quilles.forEach((k, i) => { const g = quilles3D[i]; g.visible = !k.bas; g.position.set(k.p[0], k.p[1] + monte[i], k.p[2]); g.quaternion.set(...k.q); });
-  boules3D.forEach((o, j) => { const b = M.boule; o.visible = P && j === P.j && (b ? b.p[2] > E.FOND - .2 && etat !== 'range' : etat === 'vise' || etat === 'menu'); if (b) { o.position.set(...b.p); o.rotation.set(-b.roule, tir.courbe * -b.roule * .5, 0); } else { o.position.set(0, E.RB + (arrivee < 1 ? (1 - doux(arrivee)) * .5 : 0), 0); o.rotation.set(.5, 0, 0); } });
+  boules3D.forEach((o, j) => { const b = M.boule; o.visible = P && j === P.j && (b ? b.p[2] > E.FOND - .2 && etat !== 'range' : etat === 'vise' || etat === 'menu'); if (b) { o.position.set(...b.p); o.rotation.set(-b.roule, tir.courbe * -b.roule * .5, 0); } else { o.position.set(etat === 'vise' ? tir.depart : 0, E.RB + (arrivee < 1 ? (1 - doux(arrivee)) * .5 : 0), 0); o.rotation.set(.5, 0, 0); } });
   trait3D.visible = etat === 'vise' && arrivee >= 1; if (!calme.matches) chevrons.offset.y = -(n / 1400) % 1;
   const leve = P && etat !== 'menu' && opt.barrieres[P.j]; for (const r of rails) { r.position.y += ((leve ? .055 : -.2) - r.position.y) * Math.min(1, dt * 7); r.visible = r.position.y > -.14; }
   R.render(scene, cam); dessus(n);
@@ -449,6 +451,7 @@ function son() { $('bSound').innerHTML = `<svg class="t" viewBox="0 0 24 24"><pa
 $('bSound').onclick = () => { opt.sound = !opt.sound; save('reglages', opt); son(); beep(600, .1); };
 $('bHome').onclick = $('bHome2').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
 $('bNeuf').onclick = menu;
+[...$('etapes').children].forEach((b, i) => { b.onclick = b.onpointerdown = () => { if (etat === 'vise' && !doigt && i + 1 < phase) etape(i + 1); }; }); // toucher une étape faite y revient
 window.bowling = { get etat() { return { etat, phase, tir, P, arrivee, vitesse, fini: M.fini }; } };
 son(); new ResizeObserver(mesure).observe($('zone'));
 { const g = load('partie', null); if (g && Array.isArray(g.l) && (g.l[0].length || g.l[1].length)) commence(g); else menu(); }
