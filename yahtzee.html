@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>Yahtzee</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<style>
+:root{color-scheme:light;--fond:#d3152f;--fonce:#8f0a1d;--ink:#240d18;--creme:#fff8ea;--or:#ffcf1f;--j0:#0b5be0;--j1:#c2410c;--j2:#0b7a3b;--j3:#8a1fc4}
+body.extreme{--fond:#4a17b0;--fonce:#2c0a72}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--fond);color:var(--ink);font:700 16px/1.1 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;transition:background .3s;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;touch-action:manipulation}
+button,input{font:inherit;color:inherit;border:0;padding:0;background:none}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.rond{width:44px;height:44px;border-radius:14px;background:#fff3;color:#fff;display:grid;place-items:center;flex:none}
+.rond:disabled{opacity:.3}
+.rond svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.400;stroke-linecap:round;stroke-linejoin:round}
+.gros{min-height:60px;border-radius:20px;background:var(--or);font-weight:800;font-size:25px;box-shadow:0 5px 0 var(--ink);padding:4px 20px 0;display:flex;align-items:center;justify-content:center;gap:14px}
+.gros:active{transform:translateY(4px);box-shadow:0 1px 0 var(--ink)}
+/* ---- choix ---- */
+.page{height:100%;max-width:520px;margin:auto;padding:10px 12px 22px;overflow-y:auto;display:flex;flex-direction:column;gap:14px}
+.tete{display:flex;align-items:center;gap:8px;color:#fff}.tete h1{flex:1;margin:0;font-size:32px;font-weight:800;line-height:1;padding-top:5px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.duo button,.nb button{border-radius:20px;background:#fff3;color:#fff;padding:12px 6px 10px;font-weight:800;font-size:22px;display:grid;justify-items:center;gap:5px;align-content:center}
+.duo small{font-size:15px;font-weight:700}.duo svg{height:38px;width:auto}
+[aria-pressed=true]{background:var(--creme)!important;color:var(--ink)!important;box-shadow:0 0 0 4px var(--ink)}
+.nb{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.nb button{min-height:50px;padding:5px 0 0}
+.noms{display:grid;gap:8px}.noms label{display:flex;align-items:center;gap:10px;background:var(--creme);border-radius:16px;padding:0 12px;height:50px}
+.noms i{width:20px;height:20px;border-radius:50%;flex:none}.noms input{flex:1;height:100%;font-size:20px;outline:0;padding-top:3px;user-select:text;-webkit-user-select:text}.noms label:focus-within{box-shadow:0 0 0 4px var(--or)}
+.bas{display:grid;gap:14px;margin-top:auto;padding-top:6px}.bas .second{background:#fff3;color:#fff;box-shadow:none;font-size:20px;min-height:52px}
+.reprise{display:grid;justify-items:center;gap:3px;min-height:74px;align-content:center}.reprise small{font-size:16px;font-weight:700}
+/* ---- partie ---- */
+#jeu{height:100%;max-width:640px;margin:auto;padding:6px;display:flex;flex-direction:column;gap:6px;transition:transform .7s ease-in-out;position:relative}
+#jeu.retourne{transform:rotate(180deg)}
+.barre{display:flex;gap:6px;align-items:stretch}.barre .rond{height:48px;width:42px}
+#joueurs{flex:1;display:flex;gap:5px}
+#joueurs button{flex:1 1 0;border-radius:14px;background:#fff3;color:#fff;padding:5px 7px 2px;display:grid;justify-items:center;align-content:center;transition:background .25s}
+#joueurs span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:14px}#joueurs b{font-size:23px;line-height:.95;font-weight:800}
+#joueurs .actif{background:var(--c);box-shadow:0 0 0 3px var(--or)}
+#joueurs .vu:not(.actif){background:#fff6}
+#feuille{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:minmax(0,1fr);gap:6px}
+.col{display:grid;grid-template-rows:repeat(var(--r),minmax(0,var(--m)));align-content:center;gap:3px}
+.ligne{display:flex;align-items:center;gap:3px;background:var(--creme);border-radius:9px;padding:2px 3px 2px 7px;cursor:pointer;container-type:size}
+.ligne.bonus{cursor:default;background:#fff8ea99}.extreme .ligne.bonus{grid-row:span 2}
+.nom{flex:1;font-size:14px;line-height:.98;font-weight:800;padding-top:2px}.nom small{display:block;font-size:11.500px;font-weight:700;color:#6d4a56}
+.nom svg{height:min(30px,100cqh - 6px);width:auto;display:block}
+.case{width:var(--w);height:100%;border-radius:7px;background:#0000000d;font-size:19px;font-weight:800;display:grid;place-items:center;padding-top:2px;flex:none;color:var(--c)}
+.case.actif{background:#fff;box-shadow:inset 0 0 0 2px var(--c)}
+.case.pris{background:var(--c);color:#fff;box-shadow:none}.case.barre0{background:#a8959c}
+.case.peut{opacity:.7}.case.nul{opacity:.3}
+.case.pop{animation:pop .6s}@keyframes pop{35%{transform:scale(1.35)}}
+.bonus .case{font-size:13px;box-shadow:none;background:none;color:var(--ink);line-height:1}.bonus .case.pris.barre0{background:#a8959c!important}.bonus .case.pris{background:var(--c);color:#fff;font-size:19px}
+@container (max-height:31px){.nom small{display:inline;margin-left:.25em}.nom{font-size:12.500px}}
+#des{display:flex;align-items:center;justify-content:center;gap:2.2%;padding:9px 2px 3px}
+.de{flex:0 1 62px;aspect-ratio:1;perspective:420px;transition:transform .2s;border-radius:22%}
+.de.garde{transform:translateY(-6px)}
+.cube{display:block;pointer-events:none;width:100%;height:100%;position:relative;transform-style:preserve-3d;transition:transform 1s cubic-bezier(.2,.7,.25,1)}
+.cube svg{position:absolute;inset:0;width:100%;height:100%;border-radius:20%;background:#fff;box-shadow:inset 0 0 0 2px #0002;transition:background .2s;backface-visibility:hidden}
+.de.garde .cube svg{background:var(--or);box-shadow:inset 0 0 0 3px var(--ink)}
+.de.garde::after{content:"";position:absolute;left:25%;right:25%;bottom:-8px;height:4px;border-radius:4px;background:var(--or)}
+.repos .de{opacity:.35}.repos circle{opacity:0}
+.lance .de:not(.garde){animation:saut 1s}@keyframes saut{0%{transform:none}35%{transform:translateY(-16px) scale(.74)}70%{transform:none}82%{transform:translateY(-6px)}}
+#lancer{flex:1}#lancer:disabled{background:#fff3;color:#fff;box-shadow:none;transform:none;font-size:21px}
+#lancer i{display:inline-flex;gap:6px}#lancer i b{width:13px;height:13px;border-radius:50%;background:var(--ink)}#lancer i b.vide{background:none;box-shadow:inset 0 0 0 2.500px #240d1888}
+.action{padding-bottom:5px}.action .rond{height:60px;width:50px}
+.qui{flex:1;display:grid;place-items:center;color:#fff;font-size:24px;font-weight:800;text-align:center;overflow:hidden}
+.reel .action .rond,.reel .qui{height:48px}
+#fin{color:#fff;display:grid;gap:10px;padding:2px 2px 6px}#fin h2{margin:0;text-align:center;font-size:30px;line-height:1;font-weight:800}#fin h2 small{display:block;font-size:17px;margin-top:3px;color:var(--or)}
+#fin div{display:flex;gap:8px}#fin .gros{color:var(--ink);flex:1;min-height:54px;font-size:22px}
+/* ---- noter avec de vrais dés ---- */
+#pave{position:absolute;inset:0;background:#1a0610a8;display:flex;align-items:flex-end;z-index:5}
+#pave>div{width:100%;background:var(--creme);border-radius:24px 24px 0 0;padding:14px 12px 18px;display:grid;gap:12px;max-height:100%;overflow-y:auto}
+#pave h2{margin:0;display:flex;align-items:center;gap:10px;font-size:25px;font-weight:800;line-height:1}#pave h2 span{flex:1}#pave h2 small{font-size:18px;color:var(--c);display:block;margin-top:2px}#pave h2 svg{height:36px;width:auto}#pave h2 .rond{background:#0001;color:inherit}
+.valeurs{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.valeurs.peu{grid-template-columns:1fr 1fr}
+.valeurs button{height:50px;border-radius:12px;background:#fff;box-shadow:inset 0 0 0 2px var(--c);color:var(--c);font-size:22px;font-weight:800;padding-top:3px}.valeurs.peu button{height:76px;font-size:34px}
+.valeurs button.zero{color:#6d4a56;box-shadow:inset 0 0 0 2px #a8959c}.valeurs button[aria-pressed=true]{background:var(--c)!important;color:#fff!important;box-shadow:none}
+.corrige{height:46px;border-radius:12px;background:#0001;font-size:18px;padding-top:3px}
+/* ---- scores ---- */
+.victoires{display:grid;gap:6px}.victoires div{display:flex;align-items:baseline;gap:10px;background:var(--creme);border-radius:14px;padding:9px 14px 6px;font-size:18px}.victoires b{flex:1;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.victoires em{font-style:normal}
+.parties{display:grid;gap:6px;color:#fff}.parties>div{display:flex;align-items:center;gap:8px;background:#0003;border-radius:14px;padding:6px 6px 6px 14px}
+.parties p{flex:1;margin:0;font-size:18px;line-height:1.2}.parties small{display:block;font-size:14px}.parties .g{color:var(--or);font-weight:800}
+.parties .rond{background:none}.parties .rond.sur{background:var(--or);color:var(--ink);width:auto;padding:3px 10px 0}
+.rien{color:#fff;text-align:center;font-size:20px;margin:30px 0}
+@media(max-width:370px){.nom{font-size:12.500px}.case{font-size:17px}}
+@media(max-height:620px){.page{gap:10px}.duo svg{height:28px}.noms label{height:44px}.gros{min-height:50px}.reprise{min-height:62px}.action .rond{height:50px}}
+@media(prefers-reduced-motion:reduce){#jeu,.cube{transition:none}.lance .de,.case.pop{animation:none!important}}
+</style></head><body>
+<main id="app" style="height:100%"></main>
+<script>
+// Règles du Yahtzee, sans affichage. Standard : règles habituelles. Extrême : les règles de Louis (6 dés, 4 lancers).
+const Engine = (() => {
+  const haut = ['1', '2', '3', '4', '5', '6'];
+  const somme = d => d.reduce((a, b) => a + b, 0);
+  const comptes = d => { const c = [0, 0, 0, 0, 0, 0, 0]; for (const x of d) c[x]++; return c; };
+  const groupes = d => comptes(d).filter(n => n).sort((a, b) => b - a); // ex. 4 2 : quatre pareils et deux pareils
+  const suite = d => { const c = comptes(d); let l = 0, m = 0; for (let i = 1; i < 7; i++) { l = c[i] ? l + 1 : 0; m = Math.max(m, l); } return m; };
+  const auMoins = n => d => groupes(d)[0] >= n;
+  const nb = (n, k) => d => groupes(d).filter(x => x >= n).length >= k; // k valeurs différentes, chacune au moins n fois
+  const T = (nom, test) => ({ nom, sous: 'total', pts: d => test(d) ? somme(d) : 0 }), F = (nom, p, test) => ({ nom, sous: String(p), fixe: p, pts: d => test(d) ? p : 0 }), toujours = () => true;
+  const full = d => { const g = groupes(d); return g[0] >= 3 && g[1] >= 2; };
+  const H = Object.fromEntries(haut.map(h => [h, { nom: h, pts: d => +h * comptes(d)[h] }]));
+  const commun = { brelan: T('Brelan', auMoins(3)), carre: T('Carré', auMoins(4)), full: F('Full', 25, full), petite: F('Petite suite', 30, d => suite(d) >= 4), grande: F('Grande suite', 40, d => suite(d) >= 5), yahtzee: F('Yahtzee', 50, auMoins(5)), chance: T('Chance', toujours) };
+  const VERSIONS = {
+    standard: { nom: 'Standard', des: 5, lancers: 3, seuil: 63, bonus: 35, cases: { ...H, ...commun },
+      colonnes: [[...haut, 'bonus'], ['brelan', 'carre', 'full', 'petite', 'grande', 'yahtzee', 'chance']] },
+    extreme: { nom: 'Extrême', des: 6, lancers: 4, seuil: 73, bonus: 45, cases: { ...H, ...commun,
+      double: T('Double paire', nb(2, 2)), paires: F('3 paires', 35, nb(2, 3)), trios: F('2 trios', 45, nb(3, 2)),
+      big: F('Big full', 45, d => groupes(d).join() === '4,2'), autoroute: F('Autoroute', 50, d => suite(d) >= 6),
+      superchance: { nom: 'Super chance', sous: '× 2', pts: d => 2 * somme(d) }, dix: F('10 ou moins', 40, d => somme(d) <= 10), trois: F('33 ou plus', 40, d => somme(d) >= 33),
+      extreme: F('Yahtzee extrême', 75, auMoins(6)) },
+      colonnes: [[...haut, 'bonus', 'chance', 'superchance', 'dix', 'trois'], ['brelan', 'carre', 'double', 'paires', 'trios', 'full', 'big', 'petite', 'grande', 'autoroute', 'yahtzee', 'extreme']] },
+  };
+  const encore = (v, f, d) => v === 'standard' && d && auMoins(5)(d) && f.yahtzee >= 50; // un Yahtzee de plus : +100
+  // Points des dés d dans la case k de la feuille f. Standard : un Yahtzee de plus sert de joker pour le full et les suites quand sa case du haut est prise.
+  function points(v, k, d, f = {}) {
+    if (v === 'standard' && auMoins(5)(d) && f.yahtzee != null && f[d[0]] != null && ['full', 'petite', 'grande'].includes(k)) return VERSIONS[v].cases[k].fixe;
+    return VERSIONS[v].cases[k].pts(d);
+  }
+  const sousTotal = f => haut.reduce((s, h) => s + (f[h] || 0), 0);
+  const bonus = (v, f) => sousTotal(f) >= VERSIONS[v].seuil ? VERSIONS[v].bonus : 0;
+  const total = (v, f) => Object.values(f).reduce((a, b) => a + b, 0) + bonus(v, f);
+  const libres = (v, f) => Object.keys(VERSIONS[v].cases).filter(k => f[k] == null);
+  const memo = {};
+  function valeurs(v, k, actuelle) { // tous les points possibles dans une case, pour noter avec de vrais dés
+    if (k === 'yahtzee' && v === 'standard' && actuelle >= 50) return [0, 50, 150, 250, 350, 450];
+    return memo[v + k] ||= (() => { const s = new Set([0]), n = VERSIONS[v].des; (function r(d, min) { if (d.length === n) return s.add(VERSIONS[v].cases[k].pts(d)); for (let i = min; i < 7; i++) r([...d, i], i); })([], 1); return [...s].sort((a, b) => a - b); })();
+  }
+  const lance = () => 1 + Math.floor(Math.random() * 6);
+  return { VERSIONS, haut, points, encore, sousTotal, bonus, total, libres, valeurs, lance };
+})();
+
+</script>
+<script>
+{
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+/* ---------- état ---------- */
+const E = Engine, app = document.getElementById('app');
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('yahtzee.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('yahtzee.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, v: 'standard', reel: false, n: 2, noms: ['', '', '', ''], flipGsm: true, flipReel: false, ...load('reglages', {}) };
+const garde = () => save('reglages', opt), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+let P = null; // partie : { v, reel, noms, feuilles: [{case: points}], premier, tour, des, gardes, lancers, hist, fini }
+const V = () => E.VERSIONS[P.v], cle = () => 'partie.' + (P ? P.v + P.reel : opt.v + opt.reel), sauve = () => save(cle(), P.fini ? null : P);
+const nomDe = (l, j) => l[j].trim() || 'Joueur ' + (j + 1), noms = () => P.noms.map((_, j) => nomDe(P.noms, j));
+const svg = d => `<svg viewBox="0 0 24 24" aria-hidden="true">${d}</svg>`;
+const IC = { maison: svg('<path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/>'), retour: svg('<path d="M15 5l-7 7 7 7"/>'), coupe: svg('<path d="M7 4h10v6a5 5 0 0 1-10 0zM7 6H3.500q0 5 4 5M17 6h3.500q0 5-4 5M12 15v5M8 20h8"/>'), annule: svg('<path d="M8 5L4 9l4 4M4 9h10a5.500 5.500 0 0 1 0 11H9"/>'), tourne: svg('<path d="M7 20V5M3 9l4-4 4 4M17 4v15M13 15l4 4 4-4"/>'), croix: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  son: () => svg(`<path d="M4 9.500v5h4l5 4v-13l-5 4z"/>${opt.sound ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9.500l5 5M22 9.500l-5 5"/>'}`) };
+const POINTS = [[], [[50, 50]], [[28, 28], [72, 72]], [[26, 26], [50, 50], [74, 74]], [[28, 28], [72, 28], [28, 72], [72, 72]], [[27, 27], [73, 27], [50, 50], [27, 73], [73, 73]], [[28, 25], [72, 25], [28, 50], [72, 50], [28, 75], [72, 75]]];
+const pips = n => POINTS[n].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="${n === 1 ? 13 : 9.5}" fill="${n === 1 ? '#d3152f' : '#240d18'}"/>`).join('');
+const petitDe = n => `<svg viewBox="0 0 100 100" aria-hidden="true"><rect x="4" y="4" width="92" height="92" rx="22" fill="#fff" stroke="#240d18" stroke-width="7"/>${pips(n)}</svg>`;
+const boutonSon = '<button class="rond" data-a="son"></button>';
+function majSon() { for (const b of document.querySelectorAll('[data-a=son]')) { b.innerHTML = IC.son(); b.setAttribute('aria-label', opt.sound ? 'Couper le son' : 'Remettre le son'); } }
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+let occupe = false, minuteur = 0, vu = 0, verrou = null;
+const plusTard = (f, ms) => { occupe = true; clearTimeout(minuteur); minuteur = setTimeout(() => { occupe = false; f(); }, ms); };
+// avec de vrais dés le téléphone reste longtemps sans être touché : il ne doit pas s'éteindre
+async function veille(oui) { try { if (oui && !verrou) { verrou = await navigator.wakeLock.request('screen'); verrou.addEventListener('release', () => { verrou = null; }); } else if (!oui) verrou?.release(); } catch {} }
+document.addEventListener('visibilitychange', () => { if (!document.hidden && P && !P.fini) veille(true); });
+
+/* ---------- choix de la partie ---------- */
+function accueil() {
+  clearTimeout(minuteur); occupe = false; P = null; veille(false); document.body.className = opt.v;
+  const c = load(cle(), null), en = E.VERSIONS, b = (a, x, oui, t) => `<button data-a="${a}" data-x="${x}" aria-pressed="${oui}">${t}</button>`;
+  const haut = app.querySelector('.page')?.scrollTop || 0;
+  app.innerHTML = `<div class="page"><div class="tete"><button class="rond" data-a="menu" aria-label="Retour au menu des jeux">${IC.maison}</button><h1>Yahtzee</h1><button class="rond" data-a="scores" aria-label="Scores enregistrés">${IC.coupe}</button>${boutonSon}</div>
+  <div class="duo">${Object.keys(en).map(v => b('version', v, opt.v === v, `${en[v].nom}<small>${en[v].des} dés, ${en[v].lancers} lancers</small>`)).join('')}</div>
+  <div class="duo">${b('reel', '', !opt.reel, `<svg viewBox="0 0 60 60" aria-hidden="true"><rect x="13" y="2" width="34" height="56" rx="7" fill="#240d18"/><rect x="17" y="8" width="26" height="42" rx="2" fill="#7fd4ff"/><svg x="20" y="19" width="20" height="20">${petitDe(5)}</svg></svg>Dés du GSM`)}${b('reel', 1, opt.reel, `<svg viewBox="0 0 84 60" aria-hidden="true"><g transform="rotate(-9 24 32)"><svg x="4" y="14" width="36" height="36">${petitDe(6)}</svg></g><g transform="rotate(11 60 28)"><svg x="43" y="10" width="36" height="36">${petitDe(3)}</svg></g></svg>Vrais dés`)}</div>
+  <div class="nb" role="group" aria-label="Nombre de joueurs">${[2, 3, 4].map(n => b('n', n, opt.n === n, n + ' joueurs')).join('')}</div>
+  <div class="noms">${Array.from({ length: opt.n }, (_, j) => `<label><i style="background:var(--j${j})"></i><input maxlength="12" data-j="${j}" aria-label="Nom du joueur ${j + 1}" placeholder="Joueur ${j + 1}" value="${esc(opt.noms[j])}" autocomplete="off" enterkeyhint="done"></label>`).join('')}</div>
+  <div class="bas">${c ? `<button class="gros reprise" data-a="reprend">Reprendre<small>${c.noms.map((_, j) => esc(nomDe(c.noms, j)) + ' ' + E.total(c.v, c.feuilles[j])).join(' · ')}</small></button><button class="gros second" data-a="joue">Nouvelle partie</button>` : '<button class="gros" data-a="joue">Jouer</button>'}</div></div>`;
+  app.querySelector('.page').scrollTop = haut; majSon();
+}
+app.addEventListener('input', ev => { const j = ev.target.dataset.j; if (j != null) { opt.noms[j] = ev.target.value; garde(); } });
+app.addEventListener('keydown', ev => { if (ev.key === 'Enter' && ev.target.matches('input')) ev.target.blur(); });
+function commence(premier = 0, anciens) {
+  const l = anciens || opt.noms.slice(0, opt.n);
+  P = { v: opt.v, reel: opt.reel, noms: l, feuilles: l.map(() => ({})), premier, tour: premier, des: [], gardes: [], lancers: 0, hist: [], fini: false }; sauve(); plateau();
+}
+
+/* ---------- feuille de score ---------- */
+function plateau() {
+  clearTimeout(minuteur); occupe = false; vu = P.tour; veille(true); document.body.className = P.v;
+  const n = P.noms.length, montres = n === 2 ? [0, 1] : [0];
+  const ligne = k => { const c = V().cases[k], b = k === 'bonus', h = E.haut.includes(k); return `<div class="ligne${b ? ' bonus' : ''}" data-k="${k}"><div class="nom">${b ? `Bonus ${V().bonus}<small>dès ${V().seuil}</small>` : h ? petitDe(+k) : `${c.nom}<small>${c.sous}</small>`}</div>${montres.map(() => b ? '<div class="case"></div>' : '<button class="case"></button>').join('')}</div>`; };
+  app.innerHTML = `<div id="jeu" class="${P.reel ? 'reel' : ''}" style="--w:${n === 2 ? 'clamp(36px,11.5vw,62px)' : 'clamp(52px,17vw,90px)'}"><div class="barre"><button class="rond" data-a="menu" aria-label="Retour au menu des jeux">${IC.maison}</button><div id="joueurs">${noms().map((x, j) => `<button data-a="voir" data-x="${j}" style="--c:var(--j${j})"><span>${esc(x)}</span><b>0</b></button>`).join('')}</div>${boutonSon}</div>
+  <div id="feuille">${V().colonnes.map(l => `<div class="col" style="${P.v === 'extreme' ? '--r:12;--m:64px' : '--r:7;--m:82px'}">${l.map(ligne).join('')}</div>`).join('')}</div>
+  ${P.reel ? '' : `<div id="des">${Array.from({ length: V().des }, (_, i) => `<button class="de" data-a="de" data-x="${i}"><span class="cube">${[1, 2, 3, 4, 5, 6].map(f => `<svg viewBox="0 0 100 100" data-f="${f}">${pips(f)}</svg>`).join('')}</span></button>`).join('')}</div>`}
+  <div class="barre action"><button class="rond" data-a="annule" aria-label="Annuler la dernière note">${IC.annule}</button>${P.reel ? '<div class="qui"></div>' : '<button id="lancer" class="gros" data-a="lance"></button>'}${n === 2 ? `<button class="rond" data-a="flip" aria-label="Retourner l'écran à chaque tour">${IC.tourne}</button>` : ''}</div></div>`;
+  tours = P.des.map(() => [0, 0]); taille(); majSon(); montre(); poseDes(false);
+}
+const active = j => j === P.tour && !P.fini;
+function montre() {
+  const jeu = document.getElementById('jeu'); if (!jeu) return;
+  const n = P.noms.length, flip = P.reel ? opt.flipReel : opt.flipGsm;
+  jeu.classList.toggle('retourne', n === 2 && flip && !P.fini && P.tour === 1);
+  [...document.getElementById('joueurs').children].forEach((b, j) => { b.classList.toggle('actif', active(j)); b.classList.toggle('vu', n > 2 && j === vu); b.lastChild.textContent = E.total(P.v, P.feuilles[j]); });
+  for (const l of jeu.querySelectorAll('.ligne')) [...l.querySelectorAll('.case')].forEach((c, q) => {
+    const j = n === 2 ? q : vu, k = l.dataset.k, f = P.feuilles[j], a = active(j); c.style.setProperty('--c', `var(--j${j})`); c.dataset.j = j;
+    if (k === 'bonus') { const s = E.sousTotal(f), b = E.bonus(P.v, f), plein = E.haut.every(h => f[h] != null); c.className = 'case' + (b ? ' pris' : plein ? ' pris barre0' : ''); c.textContent = b || (plein ? 0 : s + '/' + V().seuil); return; }
+    const pris = f[k] != null, possible = a && !pris && !P.reel && P.lancers > 0 && !roule, p = pris ? f[k] : possible ? E.points(P.v, k, P.des, f) : '';
+    c.className = 'case' + (pris ? f[k] ? ' pris' : ' pris barre0' : (a ? ' actif' : '') + (possible ? p ? ' peut' : ' nul' : '')) + (c.classList.contains('pop') ? ' pop' : '');
+    c.textContent = p; c.setAttribute('aria-label', `${V().cases[k].nom}, ${noms()[j]}${p === '' ? '' : ', ' + p + (pris ? '' : ' possibles')}`);
+  });
+  const ann = jeu.querySelector('[data-a=annule]'); ann.disabled = !peutAnnuler();
+  const fl = jeu.querySelector('[data-a=flip]'); if (fl) fl.setAttribute('aria-pressed', flip);
+  const q = jeu.querySelector('.qui'); if (q) q.textContent = 'À ' + noms()[P.tour];
+  const r = document.getElementById('lancer');
+  if (r) { const reste = V().lancers - P.lancers, bloque = !reste || P.lancers && P.gardes.every(Boolean); r.disabled = bloque; r.innerHTML = bloque ? 'Choisis une case' : `Lancer<i>${Array.from({ length: V().lancers }, (_, i) => `<b class="${i < reste ? '' : 'vide'}"></b>`).join('')}</i>`; r.setAttribute('aria-label', bloque ? 'Choisis une case' : `Lancer, encore ${reste}`);
+    document.getElementById('des').classList.toggle('repos', !P.lancers);
+    [...document.querySelectorAll('.de')].forEach((d, i) => { d.classList.toggle('garde', !!P.lancers && !!P.gardes[i]); d.setAttribute('aria-pressed', !!P.gardes[i]); d.disabled = !P.lancers; d.setAttribute('aria-label', P.lancers ? `Dé ${P.des[i]}${P.gardes[i] ? ', gardé' : ''}` : 'Dé pas encore lancé'); }); }
+}
+
+/* ---------- dés ---------- */
+let roule = false, tours = [];
+const FACE = { 1: [0, 0], 2: [0, 90], 3: [90, 0], 4: [-90, 0], 5: [0, -90], 6: [0, 180] }; // rotation qui place chaque face sur le cube
+function taille() { const d = document.querySelector('.de'); if (!d) return; const z = d.offsetWidth / 2; for (const s of document.querySelectorAll('.cube svg')) { const [x, y] = FACE[s.dataset.f]; s.style.transform = `rotateX(${x}deg) rotateY(${y}deg) translateZ(${z}px)`; } document.querySelectorAll('.cube').forEach((c, i) => place(c, i)); }
+function place(c, i) { const [x, y] = FACE[P.des[i] || 1], [a, b] = tours[i] || [0, 0]; c.style.transform = `translateZ(${-c.offsetWidth / 2}px) rotateY(${b * 360 - y}deg) rotateX(${a * 360 - x}deg)`; }
+function poseDes(anime) { document.querySelectorAll('.cube').forEach((c, i) => { c.style.transition = anime ? '' : 'none'; if (anime) c.style.transitionDuration = (.85 + i * .05) + 's'; place(c, i); }); }
+addEventListener('resize', () => { if (P) taille(); });
+function lance() {
+  if (occupe || P.fini || P.reel || P.lancers >= V().lancers || P.lancers && P.gardes.every(Boolean)) return;
+  if (!P.lancers) { P.des = Array.from({ length: V().des }, () => 1); P.gardes = P.des.map(() => false); }
+  P.des = P.des.map((d, i) => P.gardes[i] ? d : E.lance()); P.lancers++; sauve();
+  P.des.forEach((_, i) => { tours[i] ||= [0, 0]; if (!P.gardes[i]) { tours[i][0] += 1 + Math.floor(Math.random() * 2); tours[i][1] += Math.random() < .5 ? 1 : -1; } });
+  const t = document.getElementById('des'); roule = true; montre(); t.classList.remove('lance'); void t.offsetWidth; t.classList.add('lance'); poseDes(true);
+  P.des.forEach((_, i) => { if (!P.gardes[i]) for (const s of [.05, .66, .84]) beep(170 + Math.random() * 130, .05, 'triangle', .07, s + i * .035, .6); });
+  plusTard(() => {
+    roule = false; t.classList.remove('lance'); montre();
+    if (P.des.every(d => d === P.des[0]) || P.v === 'extreme' && E.points(P.v, 'yahtzee', P.des)) [523, 659, 784, 1047].forEach((f, i) => beep(f, .25, 'triangle', .07, i * .09, 1.01));
+    const l = E.libres(P.v, P.feuilles[P.tour]); if (P.lancers === V().lancers && l.length === 1) plusTard(() => note(l[0]), 1100); // une seule case et plus de lancer : rien à décider
+  }, calme.matches ? 150 : 1150);
+}
+
+/* ---------- noter ---------- */
+const peutAnnuler = () => P.hist.length > 0 && (P.reel || P.lancers === 0 || P.fini);
+function note(k, valeur) { // écrit la case du joueur dont c'est le tour, puis passe au suivant
+  const j = P.tour, f = P.feuilles[j]; if (occupe || P.fini || f[k] != null) return;
+  const p = valeur ?? E.points(P.v, k, P.des, f), plus = !P.reel && E.encore(P.v, f, P.des);
+  P.hist.push({ j, f: { ...f }, des: P.des, gardes: P.gardes, lancers: P.lancers });
+  f[k] = p; if (plus) f.yahtzee += 100;
+  P.gardes = []; P.lancers = 0; const n = P.noms.length;
+  P.fini = P.feuilles.every(q => !E.libres(P.v, q).length);
+  const suivant = (j + 1) % n;
+  if (P.fini) enregistre(); else P.tour = suivant; sauve();
+  P.tour = j; vu = j; montre(); P.tour = P.fini ? j : suivant; // on montre d'abord la note, puis le tour change
+  const r = document.getElementById('lancer'); if (r) r.disabled = true; document.querySelector('[data-a=annule]').disabled = true;
+  for (const c of document.querySelectorAll(`[data-k="${k}"] .case[data-j="${j}"]${plus ? `,[data-k=yahtzee] .case[data-j="${j}"]` : ''}`)) { c.classList.add('pop'); setTimeout(() => c.classList.remove('pop'), 650); }
+  if (p) [523, 784].forEach((h, i) => beep(h, .18, 'triangle', .06, i * .08, 1.01)); else beep(230, .2, 'sine', .07, 0, .75);
+  plusTard(() => { vu = P.tour; if (P.fini) fin(); else montre(); }, P.reel ? 650 : 950);
+}
+function annule() {
+  if (occupe || !peutAnnuler()) return;
+  const h = P.hist.pop(), etaitFini = P.fini; if (P.idScore) { save('scores', load('scores', []).filter(s => s.id !== P.idScore)); delete P.idScore; }
+  P.fini = false; P.tour = vu = h.j; P.feuilles[h.j] = h.f; P.des = h.des; P.gardes = h.gardes; P.lancers = h.lancers; sauve(); beep(420, .1, 'triangle', .05);
+  if (etaitFini) plateau(); else { montre(); poseDes(false); }
+}
+function pave(k, j) {
+  const c = V().cases[k], act = P.feuilles[j][k], l = E.valeurs(P.v, k, act), d = document.createElement('div'); d.id = 'pave'; d.style.setProperty('--c', `var(--j${j})`);
+  d.innerHTML = `<div role="dialog" aria-label="${c.nom}"><h2>${E.haut.includes(k) ? petitDe(+k) : ''}<span>${E.haut.includes(k) ? '' : c.nom}<small>${esc(noms()[j])}</small></span><button class="rond" data-a="ferme" aria-label="Fermer">${IC.croix}</button></h2><div class="valeurs${l.length < 3 ? ' peu' : ''}">${l.map(x => `<button data-a="valeur" data-x="${x}" data-k="${k}" data-j="${j}" class="${x ? '' : 'zero'}" aria-pressed="${x === act}">${x}</button>`).join('')}</div>${act == null && P.noms.length === 2 && P.feuilles[1 - j][k] != null ? `<button class="corrige" data-a="corrige" data-k="${k}" data-j="${1 - j}">Corriger ${esc(noms()[1 - j])} : ${P.feuilles[1 - j][k]}</button>` : ''}</div>`;
+  document.getElementById('jeu').append(d);
+}
+function valeur(k, j, x) {
+  document.getElementById('pave').remove();
+  if (P.feuilles[j][k] == null) return note(k, x);
+  const avant = P.feuilles[j][k]; if (avant === x) return;
+  for (const h of P.hist) if (h.j === j && h.f[k] != null) h.f[k] = x; // corriger une ancienne note la corrige aussi dans ce qu'on peut annuler
+  P.feuilles[j][k] = x; beep(520, .1, 'triangle', .05); if (P.fini) { save('scores', load('scores', []).filter(s => s.id !== P.idScore)); enregistre(); fin(true); } else { vu = P.tour; sauve(); montre(); }
+}
+
+/* ---------- fin et scores ---------- */
+function enregistre() {
+  const l = load('scores', []), t = P.feuilles.map(f => E.total(P.v, f)), best = Math.max(0, ...l.filter(s => s.v === P.v).flatMap(s => s.j.map(q => q.t)));
+  P.record = best && Math.max(...t) > best; P.idScore = Date.now(); l.unshift({ id: P.idScore, v: P.v, reel: P.reel, j: noms().map((n, j) => ({ n, t: t[j] })) }); save('scores', l.slice(0, 300));
+}
+function fin(muet) {
+  veille(false); montre(); const t = P.feuilles.map(f => E.total(P.v, f)), m = Math.max(...t), g = noms().filter((_, j) => t[j] === m);
+  document.getElementById('des')?.remove(); const ou = document.querySelector('.action') || document.getElementById('fin'), d = document.createElement('div'); d.id = 'fin';
+  d.innerHTML = `<h2>${g.length > 1 ? 'Égalité !' : esc(g[0]) + ' gagne !'}${P.record ? '<small>Nouveau record : ' + m + '</small>' : ''}</h2><div><button class="rond" style="height:54px" data-a="annule" aria-label="Annuler la dernière note">${IC.annule}</button><button class="gros" data-a="revanche">Revanche</button><button class="rond" style="height:54px" data-a="scores" aria-label="Scores enregistrés">${IC.coupe}</button></div>`;
+  ou.replaceWith(d); if (!muet) jingle(true);
+}
+function scores(v = P ? P.v : opt.v) {
+  clearTimeout(minuteur); P = null; document.body.className = v; const l = load('scores', []).filter(s => s.v === v), G = {};
+  for (const s of l) { const m = Math.max(...s.j.map(q => q.t)); for (const q of s.j) { const g = G[q.n.toLowerCase()] ||= { n: q.n, v: 0, m: 0, p: 0 }; g.p++; g.m = Math.max(g.m, q.t); if (q.t === m) g.v++; } }
+  const jour = t => new Date(t).toLocaleDateString('fr-BE', { day: 'numeric', month: 'long', year: 'numeric' });
+  app.innerHTML = `<div class="page"><div class="tete"><button class="rond" data-a="accueil" aria-label="Retour">${IC.retour}</button><h1>Scores</h1><button class="rond" data-a="menu" aria-label="Retour au menu des jeux">${IC.maison}</button></div>
+  <div class="duo">${Object.keys(E.VERSIONS).map(x => `<button data-a="scores" data-x="${x}" aria-pressed="${x === v}">${E.VERSIONS[x].nom}</button>`).join('')}</div>
+  ${l.length ? `<div class="victoires">${Object.values(G).sort((a, b) => b.v - a.v || b.m - a.m).map(g => `<div><b>${esc(g.n)}</b><em>${g.v} victoire${g.v > 1 ? 's' : ''} sur ${g.p}</em><em>record ${g.m}</em></div>`).join('')}</div>
+  <div class="parties">${l.map(s => { const m = Math.max(...s.j.map(q => q.t)); return `<div><p>${s.j.map(q => `<span class="${q.t === m ? 'g' : ''}">${esc(q.n)} ${q.t}</span>`).join(' · ')}<small>${jour(s.id)}${s.reel ? ', vrais dés' : ''}</small></p><button class="rond" data-a="efface" data-x="${s.id}" data-v="${v}" aria-label="Effacer cette partie">${IC.croix}</button></div>`; }).join('')}</div>` : '<p class="rien">Pas encore de partie finie</p>'}</div>`;
+}
+
+/* ---------- touches ---------- */
+const A = {
+  menu() { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; },
+  son() { opt.sound = !opt.sound; garde(); majSon(); beep(600, .1); },
+  version(b) { opt.v = b.dataset.x; garde(); accueil(); beep(520, .09, 'triangle', .05); },
+  reel(b) { opt.reel = !!b.dataset.x; garde(); accueil(); beep(520, .09, 'triangle', .05); },
+  n(b) { opt.n = +b.dataset.x; garde(); accueil(); beep(520, .09, 'triangle', .05); },
+  joue(b) { if (b.classList.contains('second') && !b.dataset.sur) { b.dataset.sur = 1; b.textContent = 'Effacer la partie en cours ?'; return; } commence(); },
+  reprend() { P = load(cle(), null); P ? plateau() : accueil(); },
+  accueil() { accueil(); },
+  scores(b) { scores(b.dataset.x); },
+  efface(b) { if (!b.dataset.sur) { b.dataset.sur = 1; b.classList.add('sur'); b.textContent = 'Effacer'; return; } save('scores', load('scores', []).filter(s => s.id !== +b.dataset.x)); scores(b.dataset.v); },
+  voir(b) { if (P.noms.length > 2 && !occupe) { vu = +b.dataset.x; montre(); } },
+  de(b) { if (occupe || !P.lancers) return; const i = +b.dataset.x; P.gardes[i] = !P.gardes[i]; sauve(); beep(P.gardes[i] ? 560 : 400, .08, 'triangle', .05); montre(); },
+  lance, annule,
+  flip() { if (occupe) return; const k = P.reel ? 'flipReel' : 'flipGsm'; opt[k] = !opt[k]; garde(); montre(); },
+  ferme() { document.getElementById('pave').remove(); },
+  corrige(b) { document.getElementById('pave').remove(); pave(b.dataset.k, +b.dataset.j); },
+  valeur(b) { valeur(b.dataset.k, +b.dataset.j, +b.dataset.x); },
+  revanche() { opt.v = P.v; opt.reel = P.reel; commence((P.premier + 1) % P.noms.length, P.noms); },
+};
+app.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); if (b) { if (!b.disabled) A[b.dataset.a](b); return; }
+  if (ev.target.id === 'pave') return ev.target.remove();
+  const l = ev.target.closest('.ligne'); if (!l || l.dataset.k === 'bonus' || occupe) return;
+  const k = l.dataset.k, c = ev.target.closest('.case'), j = c ? +c.dataset.j : P.noms.length > 2 ? vu : P.tour;
+  if (P.reel && P.feuilles[j][k] != null && !(P.noms.length === 2 && !P.fini && P.feuilles[P.tour][k] == null)) return pave(k, j); // la case vide de celui qui joue passe d'abord
+  if (P.fini || P.noms.length > 2 && vu !== P.tour) return;
+  if (P.feuilles[P.tour][k] != null) return P.reel ? pave(k, P.tour) : undefined;
+  if (P.reel) pave(k, P.tour); else if (P.lancers) note(k);
+});
+addEventListener('pointerup', () => { if (ac?.state === 'suspended') ac.resume(); });
+addEventListener('contextmenu', ev => ev.preventDefault());
+accueil();
+
+}
+</script></body></html>
