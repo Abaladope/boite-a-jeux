@@ -1,5 +1,5 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = '9db1a8d91aac', FICHIERS = {
+const VERSION = '6a5f032c6dca', FICHIERS = {
  "billes.html": "sha256-y28nxxxhtnTsJS+yib2J+rBFiPpcb1WYdsa71rb2xhc=",
  "binero.html": "sha256-HSPbZczjSG0svk3izVYw+t3VJA5a7T4u9QlgRy+c6SI=",
  "boucle.html": "sha256-hx6pPOhGt8pGJZ8QQrdmzwo/9cBP9L7DDNtT8JwxlkM=",
@@ -39,8 +39,9 @@ const VERSION = '9db1a8d91aac', FICHIERS = {
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-KU3vaDo0XyKLni/aA+WwU8sif7dnQFCSsGE3L4ndWP0=",
+ "index.html": "sha256-sdUBCBbRkbLgl7V7cPOr0oaB1K/SAN5grupBoc0j/Bg=",
  "jumeaux.html": "sha256-8wvd9lP2e2TjX321e7udn9onPGAmKxMeacwlI+jIT6M=",
+ "labyrinthe.html": "sha256-0EtHBonVm34SpwzYhAXsSAmP40Kx2MrgzW72ii1oZwo=",
  "logimage.html": "sha256-FCzJMAv2WaZCUqN8vQtCCb6tX31m2iq2mdOn2NUqmOE=",
  "mailles.html": "sha256-VlbwVXetomtRI1P73kO+wN+Dt7MS+0IcZditYrJWQn8=",
  "manifest.webmanifest": "sha256-aYIcK1yoEjMUZKCMB2DnM0FRFKm8nXK06Lm6nIOu5V8=",
