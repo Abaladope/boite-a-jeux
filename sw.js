@@ -1,8 +1,9 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = 'e7eafe760edc', FICHIERS = {
+const VERSION = 'e138f4c9c5b3', FICHIERS = {
  "billes.html": "sha256-y28nxxxhtnTsJS+yib2J+rBFiPpcb1WYdsa71rb2xhc=",
  "binero.html": "sha256-HSPbZczjSG0svk3izVYw+t3VJA5a7T4u9QlgRy+c6SI=",
  "boucle.html": "sha256-hx6pPOhGt8pGJZ8QQrdmzwo/9cBP9L7DDNtT8JwxlkM=",
+ "bowling.html": "sha256-EYwZfr59+YmC6UGucv1mLoe1in4yOaZRd/Z+w3USpkQ=",
  "canons.html": "sha256-Nk3hwcFbKeIAXxW/TTrwgjfr31fW8+sx41MmHl4Y0WU=",
  "coloriage-anniversaire.js": "sha256-y+BifMDk6LU+QiUaklNZ/ITKlMVSZNlhm3Yhe3FcOtU=",
  "coloriage-barque.js": "sha256-hU/P524rC6Yzv+1ocgGEFcdQwJ2dtwWl/s/B5loAWcU=",
@@ -40,7 +41,7 @@ const VERSION = 'e7eafe760edc', FICHIERS = {
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-LYK7bAbsmAZf8vXAk1kESvvWvrW1yQsDN5ftTtmxg+c=",
+ "index.html": "sha256-llcERN9+o0bYB9KS9TvDCNaldAM78EFW4m8jGBp+2io=",
  "jumeaux.html": "sha256-8wvd9lP2e2TjX321e7udn9onPGAmKxMeacwlI+jIT6M=",
  "labyrinthe.html": "sha256-0EtHBonVm34SpwzYhAXsSAmP40Kx2MrgzW72ii1oZwo=",
  "logimage.html": "sha256-FCzJMAv2WaZCUqN8vQtCCb6tX31m2iq2mdOn2NUqmOE=",
