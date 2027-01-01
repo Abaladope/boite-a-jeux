@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; media-src 'self' data: blob:; connect-src 'self'; frame-src 'self'; worker-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd21f">
+<link href="polices.css" rel="stylesheet">
+<style>html,body{overscroll-behavior:none;touch-action:manipulation}</style>
+<title>La pizzeria à deux</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{color-scheme:light;--ink:#2b1420;--creme:#fff4e0;--rouge:#e8323c;--sombre:#a3121f;--or:#ffd21f;--vert:#14a04a}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--rouge);color:var(--ink);font:500 18px/1.2 "Baloo 2","Trebuchet MS",sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0;touch-action:manipulation}
+:focus-visible{outline:3px solid #fff;outline-offset:2px}
+svg{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;display:block}
+canvas{display:block}#cv{position:fixed;inset:0;margin:auto;touch-action:none}
+#carte{position:fixed;inset:0;overflow-y:auto;touch-action:pan-y;padding:10px 12px 20px;background:repeating-conic-gradient(#f2434c 0 25%,var(--rouge) 0 50%) 50% 0/56px 56px}
+#carte>div{max-width:560px;margin:0 auto}
+header{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.rond{width:48px;height:48px;border-radius:50%;background:var(--creme);display:grid;place-items:center;box-shadow:0 3px 0 var(--ink);flex:none}.rond svg{width:25px;height:25px}.rond:active,.gros:active{transform:translateY(3px);box-shadow:none}
+h1{margin:0;font-size:clamp(25px,8vw,38px);line-height:1;font-weight:800;color:#fff;text-align:center;text-shadow:0 3px 0 var(--sombre)}
+#modes{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:18px 0 14px;padding:6px;border-radius:20px;background:var(--sombre)}
+#modes button{min-height:52px;border-radius:15px;color:#fff;font-weight:800;font-size:clamp(16px,4.600vw,20px)}#modes [aria-pressed=true]{background:var(--or);color:var(--ink)}
+#services{display:grid;grid-template-columns:repeat(4,1fr);gap:12px 10px}
+#services button{aspect-ratio:1;position:relative;display:grid;place-items:center;border-radius:50%}#services canvas{width:100%;height:100%;grid-area:1/1}
+#services b{grid-area:1/1;font-size:clamp(20px,6vw,28px);font-weight:800;line-height:1;background:var(--creme);border-radius:50%;width:50%;aspect-ratio:1;display:grid;place-items:center;box-shadow:0 0 0 3px var(--ink)}
+#services .suivant b{background:var(--or)}#services :disabled{opacity:.38;cursor:default}#services button:not(:disabled):active{transform:scale(.94)}
+#duo{position:fixed;inset:0;margin:auto;display:grid;grid-template-rows:1fr auto 1fr;background:#2b1420cc}
+.moitie{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:8px;text-align:center;color:#fff}.moitie.haut{transform:rotate(180deg)}
+.moitie canvas{width:190px;height:115px}.moitie strong{font-size:34px;font-weight:800;line-height:1}
+.moitie .neuf{display:flex;gap:4px;align-items:center;font-weight:800;color:var(--or);min-height:46px}.moitie .neuf canvas{width:46px;height:46px}
+.bilan{display:flex;gap:20px;font-size:26px;font-weight:800;align-items:center}.bilan span{display:flex;gap:6px;align-items:center}.bilan canvas{width:44px;height:44px}
+.gros{min-width:180px;min-height:64px;padding:0 26px;border-radius:22px;background:var(--vert);color:#fff;font-size:29px;font-weight:800;box-shadow:0 5px 0 #075c27}.gros.ok{background:var(--or);color:var(--ink);box-shadow:none;transform:translateY(5px)}
+#barre{display:flex;justify-content:center;gap:16px;padding:10px;background:var(--creme)}#barre .rond{width:56px;height:56px;background:var(--or)}#barre .rond.fort{background:var(--vert);color:#fff}
+@media(max-height:620px){.moitie canvas{width:130px;height:78px}.moitie strong{font-size:27px}.gros{min-height:54px}}
+@media(min-height:950px) and (min-width:650px){.moitie,#barre{zoom:1.45}}
+</style></head><body>
+<canvas id="cv" aria-label="Le restaurant : la salle d'un côté, la cuisine de l'autre."></canvas>
+<main id="carte"><div><header><button class="rond" id="bHome" aria-label="Retour au menu des jeux"><svg viewBox="0 0 24 24"><path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/></svg></button><h1>La pizzeria</h1><button class="rond son"></button></header>
+<div id="modes" role="group" aria-label="Rythme"><button data-m="tranquille">Tranquille</button><button data-m="normal">Normal</button><button data-m="vite">Rapide</button></div>
+<div id="services"></div></div></main>
+<section id="duo" hidden><div class="moitie haut"></div><div id="barre"></div><div class="moitie bas"></div></section>
+<script>
+/* La pizzeria à deux : règles, sans affichage. Côté salle (A) : clients, pâtes. Côté cuisine (B) : bacs, planche, fours. Tout passe par le passe-plat du milieu. */
+const Engine = (() => {
+  const ING = ['sauce', 'fromage', 'salami', 'champignon', 'olive', 'basilic', 'poivron', 'ananas', 'oeuf', 'crevette'], COUPE = new Set(['champignon', 'poivron', 'ananas']);
+  const PLACES = 4, ETALER = 3, HACHER = 3, CUISSON = 7, COLS = 3, COEURS = 3;
+  // rythme : attente = patience des clients, arrivee = temps entre deux clients, brule = temps avant de brûler
+  const MODES = { tranquille: { attente: Infinity, arrivee: 1, brule: Infinity }, normal: { attente: 1, arrivee: 1, brule: 12 }, vite: { attente: .68, arrivee: .65, brule: 7 } };
+  const N = 20;
+  //           bacs, garnitures min-max, clients, entre deux clients (s), patience (s), clients à la fois, fours
+  const JOURS = [
+    [3, 1, 2, 4, 26, 110, 1, 1], [3, 2, 3, 5, 24, 105, 2, 1], [4, 2, 3, 6, 24, 100, 2, 1], [4, 2, 4, 6, 23, 98, 2, 2],
+    [5, 2, 4, 7, 23, 96, 2, 2], [5, 3, 4, 7, 22, 94, 3, 2], [6, 3, 4, 8, 22, 94, 3, 2], [6, 3, 5, 8, 22, 94, 3, 2],
+    [7, 3, 4, 8, 21, 92, 3, 2], [7, 3, 5, 9, 21, 92, 3, 2], [8, 3, 5, 9, 21, 90, 3, 2], [8, 4, 5, 9, 21, 90, 3, 2],
+    [9, 3, 5, 10, 20, 88, 3, 2], [9, 4, 5, 10, 20, 88, 3, 2], [10, 3, 5, 10, 20, 86, 3, 2], [10, 4, 6, 10, 20, 86, 3, 2],
+    [10, 4, 6, 11, 19, 84, 3, 2], [10, 4, 6, 11, 18, 82, 3, 2], [10, 5, 6, 12, 18, 82, 3, 2], [10, 5, 6, 12, 17, 80, 3, 2]];
+  const alea = g => () => { g = g + 0x6D2B79F5 | 0; let t = Math.imul(g ^ g >>> 15, 1 | g); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const nouveau = j => j > 0 && j <= N && JOURS[j - 1][0] > (j > 1 ? JOURS[j - 2][0] : 0) ? ING.slice(j > 1 ? JOURS[j - 2][0] : 0, JOURS[j - 1][0]) : [];
+  function service(jour, mode = 'normal', graine = jour * 7919) {
+    const [bacs, mini, maxi, n, arrivee, patience, ensemble, fours] = JOURS[Math.min(N, jour) - 1], M = MODES[mode], r = alea(graine), file = [], neuf = nouveau(jour);
+    let avant = '';
+    for (let i = 0; i < n; i++) {
+      let c, essais = 0;
+      do {
+        const k = mini + Math.floor(r() * (maxi - mini + 1)), l = ING.slice(2, bacs); c = [];
+        if (r() < .88 || !l.length) c.push('sauce'); if (r() < .88 || !c.length) c.push('fromage');
+        if (neuf.length && jour > 1 && i % 2 === 0) c.push(...neuf.filter(x => !c.includes(x)));
+        while (c.length < k && l.length) { const x = l.splice(Math.floor(r() * l.length), 1)[0]; if (!c.includes(x)) c.push(x); }
+        c = c.slice(0, Math.max(k, neuf.length && jour > 1 && i % 2 === 0 ? 3 : 0)).sort((a, b) => ING.indexOf(a) - ING.indexOf(b));
+      } while (c.join() === avant && ++essais < 20);
+      avant = c.join(); file.push({ cmd: c, tete: Math.floor(r() * 10) });
+    }
+    for (let i = 1; i < n; i++) for (const q of [1, 2]) if (i >= q && file[i].tete === file[i - q].tete) file[i].tete = (file[i].tete + 3) % 10; // jamais deux fois la même tête côte à côte
+    return { jour, mode, bacs: ING.slice(0, bacs), arrivee: arrivee * M.arrivee, patience: patience * M.attente, brule: M.brule, ensemble, total: n, file, prochain: .8, t: 0, id: 1,
+      clients: Array(COLS).fill(null), passe: Array(PLACES).fill(null), planche: null, fours: Array(fours).fill(null), coeurs: COEURS, servis: 0, pieces: 0, fini: null, ev: [] };
+  }
+  const pizzaDe = (S, col) => { const c = S.clients[col]; return c && !c.parti ? c.pizza : null; };
+  const complet = c => c.pizza.pate >= ETALER && c.cmd.every(k => c.pizza.mis.includes(k));
+  const libre = S => S.passe.indexOf(null);
+  const veut = (S, col, k) => { const c = S.clients[col]; return !!c && !c.parti && c.pizza.ou === 'table' && c.pizza.pate >= ETALER && c.cmd.includes(k) && !c.pizza.mis.includes(k); };
+  const presse = (S, f) => { let m = -1; S.clients.forEach((c, i) => { if (c && !c.parti && f(i) && (m < 0 || c.id < S.clients[m].id)) m = i; }); return m; }; // le client arrivé le premier d'abord
+  const non = (S, src) => { S.ev.push(['non', src]); return false; };
+  /* Déplace ce qui se trouve en src vers dst ; renvoie vrai si c'est permis. Zones : bac k, planche, passe i, table col, four i, client col */
+  function deplace(S, src, dst) {
+    if (S.fini) return false;
+    const o = objet(S, src); if (!o && src.z !== 'bac') return false;
+    if (dst.z === src.z && dst.i === src.i) return false;
+    if (src.z === 'bac') {
+      const k = src.k;
+      if (COUPE.has(k)) { if (S.planche || (dst.z !== 'planche' && dst.z !== 'passe')) return non(S, src); S.planche = { id: S.id++, t: 'ing', k, coups: 0 }; S.ev.push(['pose', k]); return S.planche; }
+      const i = dst.z === 'passe' && dst.i >= 0 && !S.passe[dst.i] ? dst.i : libre(S); if (dst.z !== 'passe' || i < 0) return non(S, src);
+      S.ev.push(['passe', k]); return S.passe[i] = { id: S.id++, t: 'ing', k };
+    }
+    if (src.z === 'passe') {
+      if (dst.z === 'passe') { if (S.passe[dst.i]) return false; S.passe[dst.i] = o; S.passe[src.i] = null; return o; }
+      if (o.t === 'ing') {
+        if (dst.z === 'table') { if (!veut(S, dst.i, o.k)) return non(S, src); const c = S.clients[dst.i]; S.passe[src.i] = null; c.pizza.mis.push(o.k); S.ev.push(['garnit', dst.i, o.k]); if (complet(c)) S.ev.push(['complet', dst.i]); return o; }
+        if (dst.z === 'bac') { S.passe[src.i] = null; S.ev.push(['rend', o.k]); return o; }
+        return non(S, src);
+      }
+      if (dst.z === 'four') { if (o.cuite || S.fours[dst.i] || dst.i >= S.fours.length) return non(S, src); S.passe[src.i] = null; S.fours[dst.i] = o; o.ou = 'four'; o.four = 0; S.ev.push(['enfourne']); return o; }
+      if (dst.z === 'client' || dst.z === 'table') {
+        if (!o.cuite || o.col !== dst.i) return non(S, src);
+        const c = S.clients[dst.i]; S.passe[src.i] = null; o.ou = 'client'; c.parti = 'content'; c.reste = 1.7; S.servis++;
+        const p = S.patience === Infinity ? 3 : c.att > .6 ? 5 : c.att > .3 ? 4 : 3; S.pieces += p; S.ev.push(['servi', dst.i, p]); return o;
+      }
+      return non(S, src);
+    }
+    if (src.z === 'table') { // la pizza prête part au passe-plat
+      if (dst.z !== 'passe' || !complet(S.clients[src.i])) return non(S, src); const i = dst.i >= 0 && !S.passe[dst.i] ? dst.i : libre(S); if (i < 0) return non(S, src);
+      S.passe[i] = o; o.ou = 'passe'; S.ev.push(['passe']); return o;
+    }
+    if (src.z === 'four') {
+      if (o.brulee) { S.fours[src.i] = null; S.clients[o.col].pizza = pate(S, o.col); S.ev.push(['jette']); return o; }
+      if (!o.cuite || dst.z !== 'passe') return non(S, src); const i = dst.i >= 0 && !S.passe[dst.i] ? dst.i : libre(S); if (i < 0) return non(S, src);
+      S.fours[src.i] = null; S.passe[i] = o; o.ou = 'passe'; S.ev.push(['passe']); return o;
+    }
+    return false;
+  }
+  const pate = (S, col) => ({ id: S.id++, t: 'pizza', col, pate: 0, mis: [], ou: 'table', cuite: false });
+  const objet = (S, { z, i }) => z === 'passe' ? S.passe[i] : z === 'four' ? S.fours[i] : z === 'planche' ? S.planche : z === 'table' ? (pizzaDe(S, i)?.ou === 'table' ? pizzaDe(S, i) : null) : null;
+  function destination(S, src) { // où va l'objet quand on le touche simplement
+    if (src.z === 'bac') return COUPE.has(src.k) ? { z: 'planche' } : { z: 'passe', i: -1 };
+    if (src.z === 'table' || src.z === 'four') return { z: 'passe', i: -1 };
+    const o = objet(S, src); if (src.z !== 'passe' || !o) return null;
+    if (o.t === 'ing') { const c = presse(S, i => veut(S, i, o.k)); return c < 0 ? { z: 'bac', k: o.k } : { z: 'table', i: c }; }
+    if (o.cuite) return { z: 'client', i: o.col }; return { z: 'four', i: S.fours.indexOf(null) };
+  }
+  function touche(S, src) {
+    if (S.fini) return false;
+    if (src.z === 'planche') { const p = S.planche; if (!p || p.coups >= HACHER) return false; p.coups++; S.ev.push(['hache', p.k, p.coups]); if (p.coups >= HACHER) p.pause = .22; return p; }
+    if (src.z === 'table') { const p = objet(S, src); if (!p) return false; if (p.pate < ETALER) { p.pate++; S.ev.push(['etale', src.i, p.pate]); if (complet(S.clients[src.i])) S.ev.push(['complet', src.i]); return p; } if (!complet(S.clients[src.i])) return false; }
+    const d = destination(S, src); return d && (d.i !== -1 || d.z === 'passe') ? deplace(S, src, d) : non(S, src);
+  }
+  function part(S, col) { // le client perd patience : sa pizza part avec lui
+    const c = S.clients[col], p = c.pizza; c.parti = 'fache'; c.reste = 1.5; S.passe = S.passe.map(x => x === p ? null : x); S.fours = S.fours.map(x => x === p ? null : x); p.ou = 'rien'; S.coeurs--; S.ev.push(['fache', col]);
+    if (S.coeurs <= 0) { S.fini = 'perdu'; S.ev.push(['perdu']); }
+  }
+  function pas(S, dt) {
+    if (S.fini) return; S.t += dt;
+    const p = S.planche; if (p && p.coups >= HACHER && (p.pause -= dt) <= 0) { const i = libre(S); if (i >= 0) { S.passe[i] = p; S.planche = null; S.ev.push(['passe', p.k]); } }
+    S.fours.forEach((o, i) => { if (!o) return; o.four += dt; if (!o.cuite && o.four >= CUISSON) { o.cuite = true; S.ev.push(['cuite', i]); } if (!o.brulee && o.four >= CUISSON + S.brule) { o.brulee = true; S.ev.push(['brule', i]); } });
+    S.clients.forEach((c, i) => {
+      if (!c) return;
+      if (c.parti) { if ((c.reste -= dt) <= 0) S.clients[i] = null; return; }
+      if (S.patience < Infinity) { const a = c.att; c.att -= dt / S.patience; if (a > .25 && c.att <= .25) S.ev.push(['presse', i]); if (c.att <= 0 && !S.fini) part(S, i); }
+    });
+    if (S.fini) return;
+    const la = S.clients.filter(c => c && !c.parti).length; S.prochain -= dt; if (!la) S.prochain = Math.min(S.prochain, .9);
+    if (S.file.length && S.prochain <= 0 && la < S.ensemble) { const i = [1, 0, 2].find(i => !S.clients[i]); if (i != null) { S.clients[i] = { ...S.file.shift(), id: S.id++, att: 1, pizza: pate(S, i) }; S.prochain = S.arrivee; S.ev.push(['arrive', i]); } }
+    if (!S.file.length && S.clients.every(c => !c)) { S.fini = 'gagne'; S.ev.push(['gagne']); }
+  }
+  /* Ce que chaque joueur peut faire d'utile maintenant : sert aux coups de pouce du début et aux essais */
+  function utile(S) {
+    const A = [], B = [];
+    S.passe.forEach((o, i) => { if (!o) return; if (o.t === 'pizza') { if (o.cuite) A.unshift({ z: 'passe', i }); else if (S.fours.includes(null)) B.unshift({ z: 'passe', i }); } else (presse(S, q => veut(S, q, o.k)) >= 0 ? A : B).push({ z: 'passe', i }); });
+    S.fours.forEach((o, i) => { if (o && (o.brulee || (o.cuite && libre(S) >= 0))) B.unshift({ z: 'four', i }); });
+    if (S.planche && S.planche.coups < HACHER) B.push({ z: 'planche' });
+    const ordre = S.clients.map((c, i) => [c, i]).filter(([c]) => c && !c.parti && c.pizza.ou === 'table').sort((a, b) => a[0].id - b[0].id);
+    for (const [c, i] of ordre) if (c.pizza.pate < ETALER || (complet(c) && libre(S) >= 0)) A.push({ z: 'table', i });
+    const la = S.passe.filter(o => o?.t === 'ing').map(o => o.k); if (S.planche) la.push(S.planche.k);
+    if (S.passe.filter(o => !o).length > 1) for (const [c] of ordre) for (const k of c.cmd) { if (c.pizza.mis.includes(k)) continue; const q = la.indexOf(k); if (q >= 0) la.splice(q, 1); else if (!COUPE.has(k) || !S.planche) B.push({ z: 'bac', k }); }
+    return { A, B };
+  }
+  return { ING, COUPE, N, JOURS, MODES, ETALER, HACHER, CUISSON, COEURS, PLACES, service, nouveau, touche, deplace, destination, objet, veut, complet, pas, utile };
+})();
+
+</script>
+<script>
+{
+let ac, out, lastPop = 0;
+function beep(f, d, type = 'sine', vol = .06, delay = 0, bend = 1.35) {
+  if (!opt.sound) return;
+  try {
+    if (!ac) {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      out = ac.createDynamicsCompressor(); // plusieurs boîtes à la fois ne saturent pas
+      out.threshold.value = -20; out.ratio.value = 8; out.connect(ac.destination);
+    }
+    if (ac.state === 'suspended') ac.resume();
+    const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + delay;
+    o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(f * bend, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    o.connect(g).connect(out); o.start(t); o.stop(t + d);
+  } catch {}
+}
+function bell(f, at, vol, len) {
+  const t = ac.currentTime + at;
+  for (const [k, v, d] of [[1, 1, 1], [2, .22, .55], [3, .06, .3]]) {
+    const o = ac.createOscillator(), g = ac.createGain();
+    o.frequency.value = f * k;
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol * v * .6, t + .018); g.gain.setTargetAtTime(0, t + .018, len * d / 4.5);
+    o.connect(g).connect(hall); o.start(t); o.stop(t + len * d + .1);
+  }
+}
+let hall;
+function jingle(win) {
+  if (!opt.sound) return;
+  try {
+    beep(200, .02, 'sine', .0002); // prépare la sortie audio si besoin
+    if (!hall) { // aigus adoucis et léger écho, sans passer par le compresseur
+      hall = ac.createBiquadFilter(); hall.type = 'lowpass'; hall.frequency.value = 2400; hall.Q.value = .3;
+      const echo = ac.createDelay(1), back = ac.createGain(); echo.delayTime.value = .19; back.gain.value = .24;
+      hall.connect(ac.destination); hall.connect(echo); echo.connect(back); back.connect(echo); back.connect(ac.destination);
+    }
+    if (win) {
+      [[392, 0], [523.25, .16], [659.25, .32], [783.99, .48]].forEach(([f, t]) => bell(f, .3 + t, .045, .9));
+      [[261.63, .04], [523.25, .03], [659.25, .028], [1046.5, .022]].forEach(([f, v], i) => bell(f, 1.02 + i * .035, v, 2.4));
+    } else [[392, 0], [329.63, .26], [261.63, .52]].forEach(([f, t]) => bell(f, .2 + t, .04, 1.1));
+  } catch {}
+}
+
+/* ---------- dessins : ingrédients, pizzas, clients (repère : rayon 20 pour un ingrédient, 50 pour une tête ou une pizza) ---------- */
+const INK = '#2b1420', TAU = Math.PI * 2;
+const forme = (c, f, col, l = 2.6) => { c.beginPath(); f(c); c.fillStyle = col; c.fill(); if (l) { c.lineWidth = l; c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round'; c.stroke(); } };
+const rond = (c, x, y, r, col, l) => forme(c, q => q.arc(x, y, r, 0, TAU), col, l);
+const ovale = (c, x, y, a, b, col, l, t = 0) => forme(c, q => q.ellipse(x, y, a, b, t, 0, TAU), col, l);
+const chemin = (c, d, col, l = 2.6) => { const p = new Path2D(d); if (col) { c.fillStyle = col; c.fill(p); } if (l) { c.lineWidth = l; c.strokeStyle = INK; c.lineJoin = c.lineCap = 'round'; c.stroke(p); } };
+const trace = (c, d, col, l) => { c.lineWidth = l; c.strokeStyle = col; c.lineJoin = c.lineCap = 'round'; c.stroke(new Path2D(d)); };
+const groupe = (c, l, f) => l.forEach(([x, y, a = 0, s = 1]) => { c.save(); c.translate(x, y); c.rotate(a); c.scale(s, s); f(c); c.restore(); });
+const MORCEAU = { // un morceau posé sur la pizza
+  salami: c => { rond(c, 0, 0, 10, '#e2362f'); for (const [x, y] of [[-4, -3], [3, -5], [4, 3], [-2, 5]]) rond(c, x, y, 1.7, '#ffc9b8', 0); },
+  champignon: c => { chemin(c, 'M-3 9V1H-10Q-10-9 0-9T10 1H3V9Q0 11-3 9z', '#fff3df'); trace(c, 'M-7-2Q-5-6 0-6T7-2', '#b98a5e', 2); },
+  olive: c => { rond(c, 0, 0, 7.5, '#4b2a6b'); rond(c, 0, 0, 3, '#ffe6a8', 1.6); },
+  basilic: c => { chemin(c, 'M-11 3Q-6-10 11-5Q8 10-11 3z', '#23b04a'); trace(c, 'M-9 2L7-3', '#0d7a2c', 1.8); },
+  poivron: c => chemin(c, 'M-10 4Q-8-9 1-8T11 5L6 6Q5-3 0-3T-5 5z', '#ff8a1c'),
+  ananas: c => { chemin(c, 'M-9 7L-5-8Q0-10 5-8L9 7Q0 11-9 7z', '#ffd91f'); trace(c, 'M-4-3L-5 5M1-4V6M5-2L6 4', '#d99600', 1.8); },
+  oeuf: c => { chemin(c, 'M-16 2Q-18-10-6-13Q6-18 13-8Q21 1 11 10Q2 18-7 13Q-14 12-16 2z', '#fff'); rond(c, -1, -1, 7, '#ffb300', 2); },
+  crevette: c => { chemin(c, 'M9-8Q-9-13-11 1Q-10 12 4 9L10 13L8 5Q-2 6-2 1Q-1-4 9-2z', '#ff8f86'); trace(c, 'M-8-3L-3-1M-9 4L-3 4M-1-9L0-4', '#c9443f', 1.8); rond(c, 5, -5.500, 1.3, INK, 0); },
+};
+const ENTIER = { // l'ingrédient tel qu'il est dans son bac et sur les commandes
+  sauce: c => { ovale(c, 0, 3, 17, 15, '#f0301f'); ovale(c, -7, -2, 4, 2.500, '#ff9a86', 0, -.5); chemin(c, 'M0-9L-9-13L-3-14L0-19L3-14L9-13L0-9L5-5L0-8L-5-5z', '#2ab54a', 2); },
+  fromage: c => { chemin(c, 'M-18 2L10-13Q18-8 18 2z', '#ffe680'); chemin(c, 'M-18 2H18V13H-18z', '#ffc81f'); rond(c, -8, 8, 3, '#e79a00', 0); rond(c, 6, 6, 2.3, '#e79a00', 0); rond(c, 8, -4, 2.800, '#ffc81f', 0); },
+  salami: c => groupe(c, [[-6, 5, 0, 1.15], [7, -5, 1, 1.15]], MORCEAU.salami),
+  champignon: c => { chemin(c, 'M-6 2H6L7 15Q0 19-7 15z', '#fff3df'); chemin(c, 'M-18 3Q-17-15 0-15T18 3Q0 8-18 3z', '#c8834a'); rond(c, -7, -5, 2.800, '#f3d3ac', 0); rond(c, 4, -8, 2.300, '#f3d3ac', 0); rond(c, 9, -1, 2, '#f3d3ac', 0); },
+  olive: c => { ovale(c, -7, 4, 10, 8, '#4b2a6b', 2.6, .5); ovale(c, 8, -4, 10, 8, '#6a3f94', 2.6, -.4); rond(c, 14, -7, 2.300, '#ffe6a8', 1.4); ovale(c, -10, 1, 3, 1.700, '#a583c9', 0); },
+  basilic: c => groupe(c, [[-7, 5, .9, 1.1], [8, 4, -.5, 1.15], [0, -7, -1.4, 1.15]], MORCEAU.basilic),
+  poivron: c => { chemin(c, 'M0-8Q-9-14-14-7Q-17 1-11 12Q-9 19-4 16Q0 20 4 16Q9 19 11 12Q17 1 14-7Q9-14 0-8z', '#ff8a1c'); trace(c, 'M-5 4Q-6 10-4 15M5 4Q6 10 4 15', '#c75a00', 2.2); ovale(c, -8, -3, 2.200, 4.500, '#ffd0a0', 0, .3); chemin(c, 'M-7-9Q0-4 7-9Q4-12 2-12Q1-16 5-19L0-20Q-3-16-2-12Q-4-12-7-9z', '#2ab54a', 2); },
+  ananas: c => { chemin(c, 'M0-5L-10-13L-3-12L-5-20L0-14L5-20L3-12L10-13z', '#2ab54a', 2); ovale(c, 0, 6, 12, 14, '#ffc414'); trace(c, 'M-9 0L7 15M-3-5L11 8M9 0L-7 15M3-5L-11 8', '#c98500', 1.8); },
+  oeuf: c => { chemin(c, 'M0-17C10-17 15-2 15 5A15 13 0 0 1-15 5C-15-2-10-17 0-17z', '#fff6e8'); ovale(c, -5, -5, 3, 5, '#fff', 0, .4); trace(c, 'M4 15Q10 13 12 7', '#e0c6a4', 2.500); },
+  crevette: c => { c.save(); c.scale(1.450, 1.450); MORCEAU.crevette(c); c.restore(); },
+};
+const coupe = (c, k) => groupe(c, [[-8, 5, -.4, .95], [8, 6, .5, .95], [0, -8, .1, .95]], MORCEAU[k]);
+// images toutes prêtes, pour ne pas refaire les tracés à chaque image
+const cache = new Map();
+function pose(c, nom, f, demi, x, y, e, a = 0) { // f dessine dans un repère de demi-côté « demi » ; e = échelle à l'écran
+  const px = Math.max(4, Math.ceil(e * dpr * demi / 6) * 6), cle = nom + px; let v = cache.get(cle);
+  if (!v) { v = document.createElement('canvas'); v.width = v.height = px * 2; const q = v.getContext('2d'); q.translate(px, px); q.scale(px / demi, px / demi); f(q); cache.set(cle, v); }
+  c.save(); c.translate(x, y); if (a) c.rotate(a); c.drawImage(v, -demi * e, -demi * e, demi * 2 * e, demi * 2 * e); c.restore();
+}
+const icone = (c, k, x, y, e, a) => pose(c, 'e-' + k, ENTIER[k], 24, x, y, e, a), tranche = (c, k, x, y, e, a) => pose(c, 'c-' + k, q => coupe(q, k), 24, x, y, e, a);
+// places des morceaux : chaque garniture a les siennes, pour que tout reste visible
+const SEMIS = {}; ['salami', 'olive', 'ananas', 'basilic', 'champignon', 'crevette', 'poivron'].forEach((k, i) => { SEMIS[k] = Array.from({ length: 5 }, (_, j) => { const n = j * 7 + i, t = n * 2.39996, r = 34 * Math.sqrt((n + .7) / 35); return [Math.cos(t) * r, Math.sin(t) * r, t * 2.300]; }); });
+SEMIS.oeuf = [[2, 1, .2]];
+function pizza(c, o, x, y, r, t = 0) {
+  const e = r / 50; c.save(); c.translate(x, y); c.scale(e, e);
+  if (o.pate < Engine.ETALER) { const q = [.5, .66, .84][o.pate]; ovale(c, 2, 5, 50 * q, 50 * q, '#0002', 0); rond(c, 0, 0, 50 * q, '#fbe6b8', 3); if (o.pate < 2) { trace(c, `M${-26 * q}-${12 * q}Q-6-${30 * q} ${12 * q}-${27 * q}`, '#fff6dd', 5); } else rond(c, 0, 0, 30, '#f3d79b', 0); c.restore(); return; }
+  const B = o.brulee, C = o.cuite; rond(c, 0, 0, 48, B ? '#3a2a24' : C ? '#dc9140' : '#fbe0a6', 3); rond(c, 0, 0, 39.500, B ? '#2a1d19' : C ? '#f3c06d' : '#f3d190', 0);
+  if (!B) {
+    if (o.mis.includes('sauce')) rond(c, 0, 0, 38.500, C ? '#d3301c' : '#ee3b24', 0);
+    if (o.mis.includes('fromage')) pose(c, 'fromage' + (C ? 'c' : ''), q => { forme(q, p => { for (let i = 0; i <= 40; i++) { const a = i / 40 * TAU, d = 33 + Math.sin(a * 7) * 2.500 + Math.sin(a * 4 + 1) * 2; p.lineTo(Math.cos(a) * d, Math.sin(a) * d); } }, C ? '#ffcf3f' : '#fff0a8', 0); for (const [u, v, w] of [[-14, -10, 5], [12, -16, 4], [16, 10, 5], [-8, 16, 4]]) rond(q, u, v, w, C ? '#f0a52a' : '#ffe27a', 0); }, 42, 0, 0, 1);
+    for (const k of o.mis) for (const [u, v, a] of SEMIS[k] || []) { const p = k === 'oeuf' ? 1.15 : .78; pose(c, 'm-' + k, MORCEAU[k], 23, u, v, p, a); }
+  } else for (const [u, v] of [[-14, -10], [12, 6], [-4, 18], [16, -16]]) rond(c, u, v, 5, '#4d3a33', 0);
+  c.restore();
+}
+/* têtes des clients : [pelage, oreilles, museau, forme des oreilles] */
+const TETES = [['#ff9f3d', '#ffd3a1', '#fff1de', 'pointe'], ['#f4f1f7', '#ffb3cf', '#fff', 'longues'], ['#a86a3d', '#d99e6c', '#f0cfa8', 'rondes'], ['#5cc93f', '#5cc93f', '#d8f5a8', 'yeux'], ['#ff9cc0', '#f0719f', '#ff7faa', 'tombe'],
+  ['#fff', '#33293a', '#fff', 'panda'], ['#f2622a', '#33293a', '#fff', 'pointe'], ['#a9b4c4', '#ffb3cf', '#e6ebf2', 'grandes'], ['#d9a566', '#8a5a30', '#fbe6c6', 'chien'], ['#ffd931', '#ff9a1f', '#ff9a1f', 'poussin']];
+function tete(c, n, humeur, t = 0) { // humeur : 1 content, 0 impatient, -1 fâché ; 2 = il mange
+  const [p, o, m, f] = TETES[n], clin = t % 4.100 < .12;
+  if (f === 'pointe') { chemin(c, 'M-42-10L-40-52L-8-36zM42-10L40-52L8-36z', p, 4); chemin(c, 'M-34-22L-34-41L-18-33zM34-22L34-41L18-33z', o, 0); }
+  if (f === 'longues') for (const s of [-1, 1]) { ovale(c, s * 17, -44, 10, 27, p, 4, s * .18); ovale(c, s * 17, -43, 4.500, 18, o, 0, s * .18); }
+  if (f === 'rondes' || f === 'panda') for (const s of [-1, 1]) { rond(c, s * 31, -31, 14, f === 'panda' ? o : p, 4); if (f !== 'panda') rond(c, s * 31, -31, 7, o, 0); }
+  if (f === 'grandes') for (const s of [-1, 1]) { rond(c, s * 36, -30, 20, p, 4); rond(c, s * 36, -30, 12, o, 0); }
+  if (f === 'yeux') for (const s of [-1, 1]) rond(c, s * 20, -34, 15, p, 4);
+  if (f === 'poussin') chemin(c, 'M-4-38Q-12-54-2-52Q0-60 6-52Q14-54 6-38z', p, 4);
+  ovale(c, 0, 0, 44, 40, p, 4);
+  if (f === 'tombe') chemin(c, 'M-40-12Q-46-42-14-37zM40-12Q46-42 14-37z', o, 4);
+  if (f === 'chien') { for (const s of [-1, 1]) ovale(c, s * 40, -4, 12, 26, o, 4, s * -.2); }
+  if (f === 'panda') for (const s of [-1, 1]) ovale(c, s * 17, -4, 12, 14, o, 0, s * .5);
+  for (const s of [-1, 1]) { const x = s * (f === 'yeux' ? 20 : 17), y = f === 'yeux' ? -35 : -5; if (f === 'panda' || f === 'yeux') rond(c, x, y, 7.500, '#fff', 0); if (clin || humeur === 2) trace(c, `M${x - 6} ${y + 1}Q${x} ${y - 5} ${x + 6} ${y + 1}`, INK, 3.500); else { rond(c, x, y, 5.500, INK, 0); rond(c, x + 2, y - 2, 1.900, '#fff', 0); } if (humeur < 0) trace(c, `M${x - s * 8} ${y - 9}L${x + s * 9} ${y - 15}`, INK, 4); }
+  if (f === 'poussin') { chemin(c, humeur < 0 ? 'M-10 12Q0 4 10 12Q0 16-10 12z' : 'M-11 7Q0 1 11 7Q0 23-11 7z', o, 3); if (humeur >= 0) trace(c, 'M-9 9Q0 12 9 9', INK, 2.500); }
+  else {
+    if (f === 'tombe') { ovale(c, 0, 9, 14, 10, m, 3); rond(c, -5, 9, 2.500, INK, 0); rond(c, 5, 9, 2.500, INK, 0); } else { if (f !== 'panda') ovale(c, 0, 16, 19, 14, m, 0); if (f !== 'yeux') ovale(c, 0, 8, 5.500, 4, INK, 0); }
+    const y = f === 'tombe' ? 25 : 18; if (humeur === 2) ovale(c, 0, y + 1 + Math.sin(t * 22) * 2, 8, 6 + Math.sin(t * 22) * 3, '#8a1730', 2.500); else if (humeur > 0) chemin(c, `M-10 ${y - 2}Q0 ${y + 2} 10 ${y - 2}Q7 ${y + 13} 0 ${y + 13}T-10 ${y - 2}z`, '#8a1730', 2.500); else trace(c, humeur ? `M-9 ${y + 7}Q0 ${y - 4} 9 ${y + 7}` : `M-8 ${y + 3}H8`, INK, 3.500);
+  }
+  if (humeur > 0) for (const s of [-1, 1]) ovale(c, s * 31, 10, 6, 4, '#ff5a7a66', 0);
+}
+const coeur = (c, x, y, r, col) => { c.save(); c.translate(x, y); c.scale(r / 10, r / 10); chemin(c, 'M0 9C-14-1-9-10-4-9Q-1-9 0-5Q1-9 4-9C9-10 14-1 0 9z', col, 2.4); c.restore(); };
+const DECORS = [ // le restaurant change à chaque service : sol, motif, nappe, motif de la nappe
+  ['#ffcf5c', '#ffdc85', '#e8323c', 'carreaux'], ['#5fd0ee', '#8be2f7', '#1f6fe0', 'vagues'], ['#8fdc6a', '#a8e889', '#1f9c4a', 'feuilles'], ['#ff9ec4', '#ffb8d4', '#c92a83', 'pois'], ['#7a5be0', '#9379ea', '#3a2496', 'etoiles'],
+  ['#ffa562', '#ffbb86', '#d14a12', 'soleils'], ['#a5dcff', '#cdecff', '#2f86d8', 'flocons'], ['#4cc7a5', '#74d8bd', '#0c7a62', 'losanges'], ['#ff7d6b', '#ff9a8b', '#a81836', 'coeurs'], ['#3d5a9e', '#5573b8', '#1d2f66', 'lunes']];
+const MOTIFS = { carreaux: 'M-14-14H0V0H-14zM0 0H14V14H0z', vagues: 'M-15 0Q-8-9 0 0T15 0V5Q8 14 0 5T-15 5z', feuilles: 'M-11 5Q-6-12 12-7Q9 10-11 5z', pois: 'M-8 0A8 8 0 1 0 8 0A8 8 0 1 0-8 0', etoiles: 'M0-12L3-4L12-4L5 2L8 11L0 5L-8 11L-5 2L-12-4L-3-4z', soleils: 'M0-13L3-6L10-9L7-3L13 0L7 3L10 9L3 6L0 13L-3 6L-10 9L-7 3L-13 0L-7-3L-10-9L-3-6z',
+  flocons: 'M-1.500-13H1.500V-3L10-8L12-5L3 0L12 5L10 8L1.500 3V13H-1.500V3L-10 8L-12 5L-3 0L-12-5L-10-8L-1.500-3z', losanges: 'M0-13L10 0L0 13L-10 0z', coeurs: 'M0 11C-16-1-10-11-5-10Q-1-10 0-5Q1-10 5-10C10-11 16-1 0 11z', lunes: 'M4-11A11 11 0 1 0 10 6A9 9 0 0 1 4-11z' };
+
+/* ---------- état ---------- */
+const $ = id => document.getElementById(id), E = Engine;
+const load = (k, d) => { try { return JSON.parse(localStorage.getItem('pizzeria.' + k)) ?? d; } catch { return d; } };
+const save = (k, v) => { try { localStorage.setItem('pizzeria.' + k, JSON.stringify(v)); } catch {} };
+const opt = { sound: true, mode: 'normal', tourne: false, ...load('reglages', {}) }, fait = { tranquille: 0, normal: 0, vite: 0, ...load('fait', {}) }, records = load('records', {});
+if (!E.MODES[opt.mode]) opt.mode = 'normal';
+const calme = matchMedia('(prefers-reduced-motion: reduce)');
+const cv = $('cv'), cx = cv.getContext('2d'); let fond = document.createElement('canvas');
+let W = 400, H = 800, dpr = 1, L = {}, S = null, jour = 1, joue = false, t = 0, avant = 0, effets = [], pos = new Map(), partis = [], secousse = new Map(), dernier = { A: 0, B: 0 };
+const doigts = new Map();
+
+/* ---------- places : x, y vus par chaque joueur, avec le comptoir en haut ; tout est converti en repère du monde (cuisine en bas) ---------- */
+const deA = (x, y) => [W - x, L.haut - y], deB = (x, y) => [x, L.bas + y];
+function mesure() {
+  const w = innerWidth, h = innerHeight; H = h; W = Math.round(Math.min(w, h * .72)); dpr = Math.min(2.5, devicePixelRatio || 1);
+  for (const c of [cv, fond]) { c.width = Math.round(W * dpr); c.height = Math.round(H * dpr); } cv.style.width = $('duo').style.width = W + 'px'; cv.style.height = H + 'px';
+  const P = Math.max(62, Math.min(112, h * .112)), M = (H - P) / 2, r = Math.min(W / 6 * .92, M * .235), ligne = M * .41; cache.clear();
+  L = { P, M, haut: M, bas: M + P, r, bout: Math.min(50, W * .125), ligne };
+  L.pas = (W - 2 * L.bout) / E.PLACES; L.rp = Math.min(L.pas * .47, P * .45); const carte = 2 * r + 17; L.ic = Math.min((W / 3 - 14) / 3, (M - carte) * .23); L.carte = carte; L.tete = Math.min(W / 3 * .3, (M - carte - 2 * L.ic - 12) * .4);
+  decor(); if (S) dessine(0);
+}
+const lieu = {
+  passe: i => [L.bout + (i + .5) * L.pas, (L.haut + L.bas) / 2], table: i => deA((i + .5) * W / 3, L.r + 9), client: i => deA((i + .5) * W / 3, L.M - L.tete * 1.13 - 3),
+  planche: () => deB(W * .175, L.ligne / 2), four: i => deB(W * (S.fours.length > 1 ? .5 + i * .325 : .67), L.ligne / 2),
+  bac: k => { const n = S.bacs.length, q = S.bacs.indexOf(k), c = n <= 4 ? n : Math.ceil(n / 2), l = q < c ? 0 : 1, hh = (L.M - L.ligne) / (n <= 4 ? 1 : 2), m = l ? n - c : c, ww = Math.min(W / c, hh * 1.5); return deB(W / 2 + (q - l * c - (m - 1) / 2) * ww, L.ligne + (l + .5) * hh); },
+};
+const tailleBac = () => { const n = S.bacs.length, c = n <= 4 ? n : Math.ceil(n / 2), hh = (L.M - L.ligne) / (n <= 4 ? 1 : 2); return [Math.min(W / c, hh * 1.5) - 7, hh - 9]; };
+const ou = z => z.z === 'bac' ? lieu.bac(z.k) : lieu[z.z](z.i);
+
+/* ---------- décor fixe ---------- */
+const boite = (c, x, y, w, h, r, col, l = 3) => forme(c, q => q.roundRect(x, y, w, h, r), col, l);
+function motif(c, d, col, x0, y0, x1, y1, pas, e) { c.save(); c.beginPath(); c.rect(x0, y0, x1 - x0, y1 - y0); c.clip(); c.fillStyle = col; const p = new Path2D(d); let l = 0; for (let y = y0; y < y1 + pas; y += pas * .5, l++) for (let x = x0 + (l % 2) * pas / 2; x < x1 + pas; x += pas) { c.save(); c.translate(x, y); c.scale(e, e); c.fill(p); c.restore(); } c.restore(); }
+function decor() {
+  if (!S) return; const c = fond.getContext('2d'), [sol, sol2, nappe, m] = DECORS[(jour - 1) % DECORS.length]; c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = sol; c.fillRect(0, 0, W, L.haut); motif(c, MOTIFS[m], sol2, 0, 0, W, L.haut, m === 'carreaux' ? 46 : 58, m === 'carreaux' ? 1.64 : 1.150);
+  const yt = L.haut - 2 * L.r - 16; c.fillStyle = nappe; c.fillRect(0, yt, W, L.haut - yt); c.fillStyle = '#fff'; for (let x = 0, n = 0; x < W; x += W / 18, n++) { c.fillStyle = n % 2 ? '#fff' : nappe; c.fillRect(x, yt - 7, W / 18 + 1, 7); } c.fillStyle = INK; c.fillRect(0, yt - 9, W, 2.5);
+  c.fillStyle = '#e9f1f4'; c.fillRect(0, L.bas, W, L.M); c.strokeStyle = '#cbdde4'; c.lineWidth = 2; c.beginPath(); for (let x = 0; x <= W; x += W / 10) { c.moveTo(x, L.bas); c.lineTo(x, H); } for (let y = L.bas; y < H; y += W / 10) { c.moveTo(0, y); c.lineTo(W, y); } c.stroke();
+  // comptoir du milieu
+  c.fillStyle = '#9c5a2c'; c.fillRect(0, L.haut, W, L.P); c.fillStyle = '#c67c43'; c.fillRect(0, L.haut + 8, W, L.P - 16); c.strokeStyle = '#a96632'; c.lineWidth = 2; for (const q of [.3, .5, .7]) { c.beginPath(); c.moveTo(0, L.haut + L.P * q); c.lineTo(W, L.haut + L.P * q); c.stroke(); } c.fillStyle = INK; c.fillRect(0, L.haut - 1.5, W, 3); c.fillRect(0, L.bas - 1.5, W, 3);
+  for (let i = 0; i < E.PLACES; i++) { const [x, y] = lieu.passe(i); rond(c, x, y, L.rp, '#fff', 3); rond(c, x, y, L.rp * .76, '#e6edf2', 0); }
+  // planche
+  { const [x, y] = lieu.planche(), w = W * .31, h = L.ligne - 14; boite(c, x - w / 2, y - h / 2, w, h, 13, '#e8b06a'); c.strokeStyle = '#cf9048'; c.lineWidth = 2.5; for (const q of [-.25, 0, .25]) { c.beginPath(); c.moveTo(x - w * .4, y + h * q); c.lineTo(x + w * .4, y + h * q); c.stroke(); } }
+  for (let i = 0; i < S.fours.length; i++) { const [x, y] = lieu.four(i), w = W * (S.fours.length > 1 ? .305 : .4), h = L.ligne - 10; boite(c, x - w / 2, y - h / 2, w, h, [w * .4, w * .4, 9, 9], '#cf5a34'); c.strokeStyle = '#9a3517'; c.lineWidth = 2; for (let k = 1; k < 5; k++) { c.beginPath(); c.moveTo(x - w / 2 + 3, y - h / 2 + h * k / 5 + 6); c.lineTo(x + w / 2 - 3, y - h / 2 + h * k / 5 + 6); c.stroke(); } boite(c, x - w * .41, y - h * .4, w * .82, h * .84, [w * .32, w * .32, 6, 6], '#3a1712'); }
+  const [bw, bh] = tailleBac(); for (const k of S.bacs) { const [x, y] = lieu.bac(k); boite(c, x - bw / 2, y - bh / 2, bw, bh, 13, E.COUPE.has(k) ? '#ffc98a' : '#fff', 3); boite(c, x - bw / 2 + 5, y - bh / 2 + 5, bw - 10, bh - 10, 9, E.COUPE.has(k) ? '#ffdcb0' : '#eef4f7', 0); if (E.COUPE.has(k)) couteau(c, x + bw / 2 - 12, y + bh / 2 - 13, .5, .6); }
+}
+function couteau(c, x, y, e, a) { c.save(); c.translate(x, y); c.rotate(a); c.scale(e, e); chemin(c, 'M-4 0V-38Q12-30 9 0z', '#eef4fb', 3.5); chemin(c, 'M-5 0H9V20Q2 25-5 20z', '#4a2a1c', 3.5); c.restore(); }
+
+/* ---------- image ---------- */
+function cible(o, z, i) { // place, angle et taille voulus pour un objet
+  const [x, y] = ou({ z, i }), P = o.t === 'pizza'; if (z === 'table') return [x, y, Math.PI, L.r]; if (z === 'client') return [x, y + L.tete * .75, Math.PI, L.r * .5]; if (z === 'four') return [x, y + 2, 0, Math.min(W * .105, L.ligne * .32)]; if (z === 'planche') return [x, y, 0, Math.min(W * .12, L.ligne * .34)];
+  const versA = P ? o.cuite : E.ING && S.clients.some((c, q) => E.veut(S, q, o.k)); return [x, y, versA ? Math.PI : 0, L.rp * (P ? .93 : .74)];
+}
+function objetIci(o, x, y, r, a) {
+  cx.save(); cx.translate(x, y); cx.rotate(a);
+  if (o.t === 'pizza') { pizza(cx, o, 0, 0, r); if (o.cuite && !calme.matches) vapeur(r, o.brulee ? '#4a3a3a' : '#ffffff'); }
+  else { const c = E.COUPE.has(o.k) && (o.coups ?? 3) >= E.HACHER; (c ? tranche : icone)(cx, o.k, 0, 0, r / 22); if (E.COUPE.has(o.k) && o.coups > 0 && !c) { cx.strokeStyle = INK; cx.lineWidth = 3; for (let i = 0; i < o.coups; i++) { cx.beginPath(); cx.moveTo(-r * .25 + i * r * .5, -r); cx.lineTo(-r * .25 + i * r * .5, r); cx.stroke(); } } }
+  cx.restore();
+}
+function vapeur(r, col) { cx.strokeStyle = col; cx.lineWidth = Math.max(3, r * .09); cx.lineCap = 'round'; for (let i = -1; i < 2; i++) { const q = (t * .7 + i * .33 + 1) % 1; cx.globalAlpha = Math.sin(q * Math.PI) * .75; cx.beginPath(); for (let j = 0; j <= 6; j++) cx.lineTo(i * r * .42 + Math.sin(j * .9 + t * 4) * r * .07, -r * .1 - q * r * .5 - j * r * .06); cx.stroke(); } cx.globalAlpha = 1; }
+function dessine(dt) {
+  cx.setTransform(dpr, 0, 0, dpr, 0, 0); cx.clearRect(0, 0, W, H); if (!S) return;
+  if (opt.tourne) { cx.translate(W, H); cx.rotate(Math.PI); } cx.drawImage(fond, 0, 0, W, H);
+  // service en cours : un trait vert avance des deux côtés du comptoir
+  const av = S.servis / S.total; for (const y of [L.haut + 1.5, L.bas - 6.5]) { cx.fillStyle = '#5a2f14'; cx.fillRect(0, y, W, 5); cx.fillStyle = '#4be06f'; cx.fillRect(0, y, W * av, 5); }
+  { const [x, y] = [L.bout / 2 + 1, (L.haut + L.bas) / 2], r = L.bout * .4; rond(cx, x, y, r, '#fff4e0', 2.5); cx.fillStyle = INK; cx.fillRect(x - r * .42, y - r * .45, r * .3, r * .9); cx.fillRect(x + r * .12, y - r * .45, r * .3, r * .9); }
+  if (S.patience < Infinity) for (let i = 0; i < E.COEURS; i++) coeur(cx, W - L.bout / 2 - 1, (L.haut + L.bas) / 2 + (i - 1) * L.P * .25, L.P * .105, i < S.coeurs ? '#ff3b52' : '#7a4524');
+  // flammes et cuisson
+  S.fours.forEach((o, i) => { const [x, y] = lieu.four(i), h = L.ligne * .36, l = W * .1; for (let k = -2; k <= 2; k++) { const f = h * (.42 + (o ? .3 : 0) + (calme.matches ? 0 : Math.sin(t * 9 + k * 2 + i) * .12)); cx.fillStyle = k % 2 ? '#ff8a1c' : '#ffc928'; cx.beginPath(); cx.moveTo(x + k * l * .42 - l * .3, y + h); cx.quadraticCurveTo(x + k * l * .42 - l * .2, y + h - f * .6, x + k * l * .42, y + h - f); cx.quadraticCurveTo(x + k * l * .42 + l * .2, y + h - f * .6, x + k * l * .42 + l * .3, y + h); cx.fill(); } });
+  // clients
+  S.clients.forEach((c, i) => {
+    const [x, y] = lieu.client(i), [tx, ty] = lieu.table(i);
+    if (!c || c.parti || c.pizza.ou !== 'table') { cx.setLineDash([7, 7]); cx.strokeStyle = '#ffffff90'; cx.lineWidth = 3; cx.beginPath(); cx.arc(tx, ty, L.r * .86, 0, TAU); cx.stroke(); cx.setLineDash([]); }
+    if (!c) return; c.vu = Math.min(1, (c.vu || 0) + dt * 3); const sort = c.parti ? Math.max(0, 1 - c.reste * 2.5) : 0, d = (1 - c.vu + sort) * L.tete * 3;
+    cx.save(); cx.translate(x, y - d); cx.rotate(Math.PI + (c.parti === 'fache' ? Math.sin(t * 40) * .06 : 0)); const e = L.tete / 50;
+    if (S.patience < Infinity && !c.parti) { cx.lineWidth = L.tete * .17; cx.lineCap = 'round'; cx.strokeStyle = '#2b142066'; cx.beginPath(); cx.arc(0, 0, L.tete * 1.03, 0, TAU); cx.stroke(); cx.strokeStyle = c.att > .5 ? '#22c653' : c.att > .25 ? '#ffb300' : '#ff2540'; cx.beginPath(); cx.arc(0, 0, L.tete * 1.03, -TAU / 4, -TAU / 4 + TAU * Math.max(0, c.att)); cx.stroke(); }
+    cx.scale(e * .93, e * .93); if (c.att <= .25 && !c.parti) cx.rotate(Math.sin(t * 16) * .05); tete(cx, c.tete, c.parti === 'content' ? c.reste > .7 ? 2 : 1 : c.parti ? -1 : c.att > .5 ? 1 : c.att > .25 ? 0 : -1, t + i); cx.restore();
+    if (c.parti) return; // la commande : une fiche avec les ingrédients, cochés quand ils sont posés
+    const n = c.cmd.length, l = n > 3 ? 2 : 1, w = W / 3 - 8, h = L.ic * 2 + 8; cx.save(); cx.translate(...deA((i + .5) * W / 3, L.carte)); cx.rotate(Math.PI); cx.scale(c.vu, c.vu);
+    boite(cx, -w / 2, 0, w, h, 11, '#fffdf6', 2.6); chemin(cx, `M-9 ${h - 1}L0 ${h + 8}L9 ${h - 1}`, '#fffdf6', 2.6); cx.fillStyle = '#fffdf6'; cx.fillRect(-9, h - 4, 18, 4);
+    c.cmd.forEach((k, q) => { const rang = l === 1 ? 0 : q < Math.ceil(n / 2) ? 0 : 1, par = l === 1 ? n : rang ? n - Math.ceil(n / 2) : Math.ceil(n / 2), col = q - (rang ? Math.ceil(n / 2) : 0), taille = l === 1 ? Math.min(w / n, L.ic * 1.450) : L.ic, u = (col - (par - 1) / 2) * taille, v = l === 1 ? h / 2 : 4 + (rang + .5) * L.ic, mis = c.pizza.mis.includes(k);
+      cx.globalAlpha = mis ? .3 : 1; icone(cx, k, u, v, taille / 47); cx.globalAlpha = 1; if (mis) { cx.save(); cx.translate(u, v); cx.scale(taille / 40, taille / 40); trace(cx, 'M-9 1L-3 8L10-8', '#fff', 9); trace(cx, 'M-9 1L-3 8L10-8', '#14a04a', 5.500); cx.restore(); } });
+    cx.restore();
+  });
+  // bacs
+  const [bw, bh] = tailleBac(), eb = Math.min(bw, bh) / 52; for (const k of S.bacs) { const [x, y] = lieu.bac(k), b = secousse.get(k) || 0; icone(cx, k, x + Math.sin(b * 40) * b * 14, y, eb); }
+  // objets : chacun glisse vers sa place
+  const ici = []; S.clients.forEach((c, i) => { if (c && c.pizza.ou === 'table' && !c.parti) ici.push([c.pizza, 'table', i]); if (c?.parti === 'content' && c.reste > .7) ici.push([c.pizza, 'client', i]); }); S.fours.forEach((o, i) => o && ici.push([o, 'four', i])); if (S.planche) ici.push([S.planche, 'planche']); S.passe.forEach((o, i) => o && ici.push([o, 'passe', i]));
+  const la = new Set(), tenus = new Map(); for (const d of doigts.values()) if (d.bouge && d.o) tenus.set(d.o, d); const dessus = [], q = 1 - Math.exp(-13 * dt);
+  for (const [o, z, i] of ici) { la.add(o.id); const T = cible(o, z, i); let p = pos.get(o.id); if (!p) { p = { x: T[0], y: T[1], a: T[2], r: 1 }; pos.set(o.id, p); } p.o = o; const d = tenus.get(o); if (d) { p.x = d.x; p.y = d.y; p.r += (T[3] * 1.12 - p.r) * q; dessus.push(p); continue; } p.x += (T[0] - p.x) * q; p.y += (T[1] - p.y) * q; p.a += (T[2] - p.a) * q; p.r += (T[3] - p.r) * q; const b = secousse.get(o.id) || 0; objetIci(o, p.x + Math.sin(b * 40) * b * 14, p.y, p.r, p.a); }
+  for (const [id, p] of pos) if (!la.has(id)) { pos.delete(id); if (p.vers) partis.push({ ...p, v: .18 }); }
+  S.fours.forEach((o, i) => { if (!o) return; const [x, y] = lieu.four(i), r = Math.min(W * .135, L.ligne * .42), c = o.four / E.CUISSON, br = o.cuite && S.brule < Infinity ? 1 - (o.four - E.CUISSON) / S.brule : 1; if (o.brulee) return; cx.lineCap = 'round'; cx.lineWidth = 6; cx.strokeStyle = '#ffffff50'; cx.beginPath(); cx.arc(x, y + 2, r, 0, TAU); cx.stroke(); cx.strokeStyle = !o.cuite ? '#fff' : br > .5 ? '#4be06f' : br > .25 ? '#ffb300' : '#ff2540'; cx.beginPath(); cx.arc(x, y + 2, r, -TAU / 4, -TAU / 4 + TAU * Math.max(0, Math.min(1, o.cuite ? br : c))); cx.stroke(); });
+  if (S.planche) { const [x, y] = lieu.planche(), b = secousse.get('planche') || 0; couteau(cx, x + W * .1, y + L.ligne * .12 - (b ? 0 : 9 + Math.sin(t * 6) * 4), Math.min(1, L.ligne / 130), b ? -.5 : -.1); }
+  coupDePouce();
+  for (const p of partis) { p.v -= dt; const k = 1 - Math.exp(-20 * dt); p.x += (p.vers[0] - p.x) * k; p.y += (p.vers[1] - p.y) * k; objetIci(p.o, p.x, p.y, p.r * Math.max(.3, p.v / .18), p.a); } partis = partis.filter(p => p.v > 0);
+  for (const p of dessus) objetIci(p.o, p.x, p.y, p.r, p.a); for (const d of doigts.values()) if (d.bouge && d.src.z === 'bac') icone(cx, d.src.k, d.x, d.y, eb * 1.150);
+  for (const f of effets) { f.v -= dt; const k = 1 - f.v / f.d; cx.globalAlpha = Math.max(0, 1 - k * k); cx.save(); cx.translate(f.x + (f.vx || 0) * k, f.y + (f.vy || 0) * k); cx.rotate(f.a || 0); if (f.t) { cx.font = `800 ${f.s}px "Baloo 2",sans-serif`; cx.textAlign = 'center'; cx.lineJoin = 'round'; cx.lineWidth = f.s * .22; cx.strokeStyle = INK; cx.strokeText(f.t, 0, 0); cx.fillStyle = f.c; cx.fillText(f.t, 0, 0); } else if (f.k) { cx.strokeStyle = f.c; cx.lineWidth = 7 * (1 - k); cx.beginPath(); cx.arc(0, 0, f.r * (.5 + .7 * Math.sqrt(k)), 0, TAU); cx.stroke(); } else rond(cx, 0, 0, 5 * (1 - k * .6), f.c, 0); cx.restore(); cx.globalAlpha = 1; } effets = effets.filter(f => f.v > 0);
+  for (const [k, v] of secousse) v - dt > 0 ? secousse.set(k, v - dt) : secousse.delete(k);
+}
+function coupDePouce() { // un cercle qui bat montre un geste utile à celui qui hésite
+  if (!joue) return; const u = E.utile(S), attente = jour === 1 ? 2.5 : jour < 4 ? 5 : 9;
+  for (const j of ['A', 'B']) { const z = u[j][0]; if (!z || t - dernier[j] < attente) continue; const [x, y] = ou(z), r = z.z === 'table' ? L.r : z.z === 'bac' ? Math.min(...tailleBac()) * .5 : z.z === 'passe' ? L.rp : L.ligne * .42, b = (t * 1.3) % 1; cx.lineWidth = 6; for (const [c, l] of [[INK, 9], ['#ffe100', 5]]) { cx.strokeStyle = c; cx.lineWidth = l; cx.globalAlpha = 1 - b * .7; cx.beginPath(); cx.arc(x, y, r * (.85 + b * .3), 0, TAU); cx.stroke(); } cx.globalAlpha = 1; }
+}
+
+/* ---------- ce qui se passe ---------- */
+const effet = (x, y, n, cols) => { for (let i = 0; i < n; i++) { const a = Math.random() * TAU, f = 30 + Math.random() * 45; effets.push({ x, y, vx: Math.cos(a) * f, vy: Math.sin(a) * f, d: .6, v: .6, c: cols[i % cols.length] }); } };
+const anneau = (x, y, r, c) => effets.push({ k: 1, x, y, r, c, d: .4, v: .4 });
+const suite = (l, d = .16, v = .05, e = .08) => l.forEach((f, i) => beep(f, d, 'triangle', v, i * e, 1.01));
+function evenements() {
+  for (const [q, a, b] of S.ev) switch (q) {
+    case 'arrive': suite([784, 1047], .22, .035, .11); break;
+    case 'etale': beep(150 + b * 25, .1, 'triangle', .09, 0, .8); break;
+    case 'hache': beep(420 + b * 60, .045, 'square', .028, 0, .5); beep(180, .06, 'triangle', .08, 0, .6); secousse.set('planche', .09); { const [x, y] = lieu.planche(); effet(x, y, 4, ['#fff', '#ffd21f']); } break;
+    case 'passe': beep(520, .07, 'sine', .045, 0, 1.3); break;
+    case 'pose': beep(260, .06, 'triangle', .06, 0, .9); break;
+    case 'garnit': { const n = S.clients[a].pizza.mis.length; beep(330 * 2 ** ([0, 2, 4, 5, 7, 9][Math.min(5, n - 1)] / 12), .16, 'triangle', .06, 0, 1.01); const [x, y] = lieu.table(a); anneau(x, y, L.r, '#fff'); break; }
+    case 'complet': { const [x, y] = lieu.table(a); effet(x, y, 12, ['#ffe100', '#fff', '#4be06f']); suite([659, 880], .16, .045, .09); break; }
+    case 'rend': beep(330, .08, 'sine', .04, 0, .7); break;
+    case 'enfourne': beep(110, .35, 'triangle', .09, 0, 1.5); break;
+    case 'cuite': suite([1319, 1319], .22, .04, .16); { const [x, y] = lieu.four(a); anneau(x, y, L.ligne * .45, '#4be06f'); } break;
+    case 'brule': beep(160, .5, 'sawtooth', .03, 0, .5); break;
+    case 'jette': beep(240, .2, 'triangle', .06, 0, .4); break;
+    case 'servi': { const [x, y] = lieu.client(a); effet(x, y, 16, ['#ffd21f', '#fff', '#ff5a7a']); effets.push({ t: '+' + b, x, y: y + L.tete, vy: 40, a: Math.PI, s: 32, c: '#ffd21f', d: 1.2, v: 1.2 }); suite([523, 659, 784, 1047], .18, .045); break; }
+    case 'presse': suite([440, 392], .14, .04, .13); break;
+    case 'fache': suite([311, 233], .25, .05, .18); navigator.vibrate?.(60); break;
+    case 'non': beep(170, .09, 'sine', .05, 0, .8); { const o = E.objet(S, a); secousse.set(o ? o.id : a.k, .28); } break;
+    case 'gagne': fin(true); break; case 'perdu': fin(false); break;
+  }
+  S.ev.length = 0;
+}
+let reste = 0;
+function frame(n) {
+  const dt = Math.min(.1, (n - avant) / 1000); avant = n; t += dt;
+  if (joue) { reste += dt; while (reste >= 1 / 60 && joue) { E.pas(S, 1 / 60); reste -= 1 / 60; if (S.ev.length) evenements(); } for (const d of doigts.values()) if (d.o && E.objet(S, d.src) !== d.o) d.src = { z: 'rien' }, d.o = null, d.bouge = false; }
+  if (S && $('carte').hidden) dessine(dt); requestAnimationFrame(frame);
+}
+
+/* ---------- commandes : toucher envoie l'objet à sa place suivante, glisser le pose où l'on veut ; plusieurs doigts à la fois ---------- */
+const point = ev => { const b = cv.getBoundingClientRect(); let x = ev.clientX - b.left, y = ev.clientY - b.top; return opt.tourne ? [W - x, H - y] : [x, y]; };
+function zone(x, y) { // ce qui se trouve sous le doigt
+  if (y >= L.haut && y <= L.bas) { if (x < L.bout) return { z: 'pause' }; const i = Math.floor((x - L.bout) / L.pas); return i < E.PLACES ? { z: 'passe', i } : null; }
+  if (y < L.haut) { const i = 2 - Math.max(0, Math.min(2, Math.floor(x / (W / 3)))); return { z: L.haut - y < 2 * L.r + 16 ? 'table' : 'client', i }; }
+  if (y - L.bas < L.ligne) { if (x < W * .34) return { z: 'planche' }; return { z: 'four', i: S.fours.length > 1 && x > W * .662 ? 1 : 0 }; }
+  const [bw, bh] = tailleBac(); for (const k of S.bacs) { const [u, v] = lieu.bac(k); if (Math.abs(x - u) < bw / 2 + 4 && Math.abs(y - v) < bh / 2 + 5) return { z: 'bac', k }; } return { z: 'bac' };
+}
+const pris = src => [...doigts.values()].some(d => d.o && d.src.z === src.z && d.src.i === src.i);
+function agit(src, dst) {
+  const o = E.objet(S, src), r = dst ? null : E.destination(S, src), but = dst || r, res = dst ? E.deplace(S, src, dst) : E.touche(S, src);
+  if (res && but) { const p = o && pos.get(o.id); if (p) p.vers = ou(but.z === 'passe' && but.i < 0 ? { z: 'passe', i: 0 } : but); if (src.z === 'bac') { const d = lieu.bac(src.k); pos.set(res.id, { x: d[0], y: d[1], a: 0, r: 20 }); } }
+  evenements(); return res;
+}
+cv.addEventListener('pointerdown', ev => {
+  if (ev.button > 0) return; ev.preventDefault(); if (!joue) return; const [x, y] = point(ev), src = zone(x, y); if (!src || src.z === 'client' || (src.z === 'bac' && !src.k)) return; if (src.z === 'pause') return pause();
+  dernier[y < L.haut || (src.z === 'passe' && E.utile(S).A.some(q => q.z === 'passe' && q.i === src.i)) ? 'A' : 'B'] = t; try { cv.setPointerCapture(ev.pointerId); } catch {}
+  const o = E.objet(S, src); if (src.z === 'planche' || (src.z === 'table' && o?.pate < E.ETALER)) { agit(src); return; } if (src.z !== 'bac' && (!o || pris(src))) return;
+  doigts.set(ev.pointerId, { src, o, x, y, x0: x, y0: y, bouge: false });
+});
+cv.addEventListener('pointermove', ev => { const d = doigts.get(ev.pointerId); if (!d || d.src.z === 'rien') return; let [x, y] = point(ev); if (d.src.z === 'table') y = Math.min(y, L.bas - 8); if (d.src.z === 'bac' || d.src.z === 'four') y = Math.max(y, L.haut + 8); d.x = x; d.y = y; if (Math.hypot(x - d.x0, y - d.y0) > 13) d.bouge = d.src.z !== 'four' || d.o.cuite; });
+cv.addEventListener('pointerup', ev => {
+  const d = doigts.get(ev.pointerId); doigts.delete(ev.pointerId); if (!d || d.src.z === 'rien' || !joue) return; if (!d.bouge) { agit(d.src); return; }
+  const z = zone(d.x, d.y); if (!z || z.z === 'pause') return; if (z.z === d.src.z && (z.z === 'bac' || z.i === d.src.i)) return; if (d.o?.t === 'ing' && z.z === 'client') z.z = 'table'; if (d.o?.t === 'ing' && d.y > L.bas) z.z = 'bac'; if (d.src.z === 'bac' && z.z !== 'passe' && z.z !== 'planche') return;
+  const c = d.src.z === 'bac' ? { x: d.x, y: d.y } : null, r = agit(d.src, z); if (r && c) Object.assign(pos.get(r.id), c);
+});
+cv.addEventListener('pointercancel', ev => doigts.delete(ev.pointerId)); cv.addEventListener('contextmenu', ev => ev.preventDefault());
+
+/* ---------- écrans : carte des services, prêts, pause, fin ---------- */
+const PICTO = { liste: ['Choisir un service', '<path d="M5 5h5v5H5zM14 5h5v5h-5zM5 14h5v5H5zM14 14h5v5h-5z"/>'], encore: ['Recommencer', '<path d="M19 12a7 7 0 1 1-2.200-5.100M19 3v5h-5"/>'], suite: ['Service suivant', '<path d="M5 12h13M12 5l7 7-7 7"/>'], jouer: ['Continuer', '<path d="M8 5l11 7-11 7z" fill="currentColor"/>'], change: ['Échanger les rôles', '<path d="M8 4v15M4 15l4 4 4-4M16 20V5M12 9l4-4 4 4"/>'], maison: ['Retour au menu des jeux', '<path d="M3 11.500 12 4l9 7.500M6 10v10h12V10M10 20v-5h4v5"/>'] };
+const bouton = (k, f, fort) => { const b = document.createElement('button'); b.className = 'rond' + (fort ? ' fort' : ''); b.setAttribute('aria-label', PICTO[k][0]); b.innerHTML = `<svg viewBox="0 0 24 24">${PICTO[k][1]}</svg>`; b.onclick = f; return b; };
+const toile = (w, h, f) => { const c = document.createElement('canvas'); c.width = w * 2; c.height = h * 2; const q = c.getContext('2d'); q.scale(2, 2); const d = dpr; dpr = 2; f(q); dpr = d; return c; };
+const bas = () => opt.tourne ? 'A' : 'B', haut = () => opt.tourne ? 'B' : 'A'; // qui est de quel côté
+function duo(f, boutons) { const [h, b] = $('duo').querySelectorAll('.moitie'); h.replaceChildren(...f(haut())); b.replaceChildren(...f(bas())); $('barre').replaceChildren(...boutons); $('duo').hidden = false; }
+const mot = t => { const s = document.createElement('strong'); s.textContent = t; return s; };
+const image = role => toile(190, 115, c => { if (role === 'A') { for (const [x, n, s] of [[42, 1, .62], [148, 6, .62], [95, 0, .85]]) { c.save(); c.translate(x, 66); c.scale(s, s); tete(c, n, 1, 1); c.restore(); } } else { c.save(); c.translate(95, 52); boite(c, -28, 2, 56, 34, 6, '#fff', 4); chemin(c, 'M-30 8Q-52 0-42-22Q-32-38-16-30Q0-50 16-30Q32-38 42-22Q52 0 30 8Q0 14-30 8z', '#fff', 4); c.restore(); icone(c, 'sauce', 27, 78, 1.250); icone(c, 'champignon', 163, 78, 1.250); } });
+function prets() {
+  joue = false; doigts.clear(); const ok = new Set();
+  duo(role => { const b = document.createElement('button'), n = document.createElement('div'), neuf = jour > 1 ? E.nouveau(jour) : []; b.className = 'gros'; b.textContent = 'Prêt !'; n.className = 'neuf'; if (neuf.length) n.append('Nouveau', ...neuf.map(k => toile(46, 46, c => icone(c, k, 23, 23, .95))));
+    const go = ev => { ev.preventDefault(); if (ok.has(role)) return; ok.add(role); b.classList.add('ok'); b.textContent = '👍'; suite(ok.size > 1 ? [523, 784] : [523]); if (ok.size === 2) setTimeout(() => { if (ok.size === 2) { $('duo').hidden = true; joue = true; reste = 0; dernier = { A: t, B: t }; } }, 350); }; b.onpointerdown = go; b.onclick = go;
+    return [image(role), mot(role === 'A' ? 'En salle' : 'En cuisine'), n, b]; }, [bouton('liste', carte), bouton('change', () => { ok.clear(); opt.tourne = !opt.tourne; save('reglages', opt); beep(500, .08); prets(); })]);
+}
+function lance(j) { jour = j; S = E.service(j, opt.mode, j * 7919 + Math.floor(Math.random() * 1e6)); pos.clear(); partis = []; effets = []; secousse.clear(); $('carte').hidden = true; mesure(); prets(); }
+function pause() { if (!joue) return; joue = false; doigts.clear(); beep(400, .08); duo(() => [mot('Pause')], [bouton('liste', carte), bouton('encore', () => lance(jour)), sonBouton(), bouton('jouer', () => { $('duo').hidden = true; joue = true; dernier = { A: t, B: t }; }, true)]); }
+function fin(gagne) {
+  joue = false; doigts.clear(); const cle = opt.mode + jour, record = gagne && S.pieces > (records[cle] || 0), max = S.total * (S.patience === Infinity ? 3 : 5);
+  if (gagne) { fait[opt.mode] = Math.max(fait[opt.mode], jour); if (record) records[cle] = S.pieces; save('fait', fait); save('records', records); }
+  const partie = S; setTimeout(() => { if (S !== partie || joue) return; jingle(gagne); const c = calme.matches ? 0 : gagne ? 1 : 0; for (let i = 0; i < 60 * c; i++) effets.push({ x: Math.random() * W, y: Math.random() * H, vy: (Math.random() - .5) * 200, d: 1.8, v: 1.8, c: ['#ffe100', '#ff4fae', '#19bfff', '#4be06f', '#fff'][i % 5] });
+    duo(() => { const b = document.createElement('div'); b.className = 'bilan'; const s = (d, x) => { const q = document.createElement('span'); q.append(toile(44, 44, d), x); return q; };
+      b.append(s(q => pizza(q, { pate: 3, cuite: true, mis: ['sauce', 'fromage', 'salami', 'basilic'] }, 22, 22, 20), `${S.servis} / ${S.total}`), s(q => { rond(q, 22, 22, 17, '#ffc928', 3); rond(q, 22, 22, 11, '#ffe27a', 0); }, `${S.pieces} / ${max}`));
+      const im = toile(190, 115, q => { q.translate(95, 66); tete(q, (jour * 3) % 10, gagne ? 1 : -1, 1); }); return [im, mot(gagne ? record && S.pieces === max ? 'Parfait !' : 'Bravo !' : 'Trop tard !'), b]; },
+      gagne ? [bouton('liste', carte), bouton('encore', () => lance(jour)), ...(jour < E.N ? [bouton('suite', () => { opt.tourne = !opt.tourne; save('reglages', opt); lance(jour + 1); }, true)] : [])] : [bouton('liste', carte), bouton('encore', () => lance(jour), true)]); }, gagne ? 250 : 900);
+}
+function carte() {
+  joue = false; S = null; $('duo').hidden = true; $('carte').hidden = false; $('modes').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === opt.mode));
+  $('services').replaceChildren(...Array.from({ length: E.N }, (_, i) => { const j = i + 1, b = document.createElement('button'), passe = j <= fait[opt.mode], n = document.createElement('b'), k = E.JOURS[i][0]; n.textContent = j; b.disabled = j > fait[opt.mode] + 1; b.className = j === fait[opt.mode] + 1 ? 'suivant' : ''; b.setAttribute('aria-label', 'Service ' + j + (passe ? ', réussi' : '')); b.append(toile(90, 90, c => pizza(c, { pate: 3, cuite: passe, mis: passe ? ['sauce', 'fromage', ...E.ING.slice(2, k).filter((_, q) => (q + j) % 3 !== 1 || k < 4)] : j === fait[opt.mode] + 1 ? ['sauce'] : [] }, 45, 45, 42)), n); b.onclick = () => { beep(620, .1, 'triangle', .05); lance(j); }; return b; }));
+}
+$('modes').onclick = ev => { const b = ev.target.closest('button'); if (!b) return; opt.mode = b.dataset.m; save('reglages', opt); beep(560, .08, 'triangle', .05); carte(); };
+function iconeSon(b) { b.innerHTML = `<svg viewBox="0 0 24 24"><path d="M4 9.500v5h4l5 4v-13l-5 4z"/>${opt.sound ? '<path d="M16.500 9q2 3 0 6M19 6.500q4 5.500 0 11"/>' : '<path d="M17 9.500l5 5M22 9.500l-5 5"/>'}</svg>`; b.setAttribute('aria-label', opt.sound ? 'Couper le son' : 'Remettre le son'); b.onclick = () => { opt.sound = !opt.sound; save('reglages', opt); document.querySelectorAll('.son').forEach(iconeSon); beep(600, .1); }; return b; }
+const sonBouton = () => { const b = document.createElement('button'); b.className = 'rond son'; return iconeSon(b); };
+iconeSon(document.querySelector('.son'));
+$('bHome').onclick = () => { if (window.name === 'jeu') parent.postMessage('menu', '*'); else location.href = 'index.html'; };
+document.addEventListener('visibilitychange', () => { if (document.hidden) pause(); }); addEventListener('blur', () => doigts.clear());
+addEventListener('resize', mesure); mesure(); carte(); requestAnimationFrame(n => { avant = n; frame(n); });
+
+}
+</script></body></html>
