@@ -1,5 +1,5 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = '080dae8262fd', FICHIERS = {
+const VERSION = '757ab2292df2', FICHIERS = {
  "billes.html": "sha256-y28nxxxhtnTsJS+yib2J+rBFiPpcb1WYdsa71rb2xhc=",
  "binero.html": "sha256-HSPbZczjSG0svk3izVYw+t3VJA5a7T4u9QlgRy+c6SI=",
  "boucle.html": "sha256-hx6pPOhGt8pGJZ8QQrdmzwo/9cBP9L7DDNtT8JwxlkM=",
@@ -40,7 +40,7 @@ const VERSION = '080dae8262fd', FICHIERS = {
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-iOs8TPE1FF9jPPuVAkxr1H8FwKHCwhJMra9siLeY8Fg=",
+ "index.html": "sha256-2JMlqCpZoRsiBUnRyZ40MdLoLnURk1uWvUzeuY+z9rE=",
  "jumeaux.html": "sha256-8wvd9lP2e2TjX321e7udn9onPGAmKxMeacwlI+jIT6M=",
  "labyrinthe.html": "sha256-0EtHBonVm34SpwzYhAXsSAmP40Kx2MrgzW72ii1oZwo=",
  "logimage.html": "sha256-FCzJMAv2WaZCUqN8vQtCCb6tX31m2iq2mdOn2NUqmOE=",
@@ -83,7 +83,8 @@ const VERSION = '080dae8262fd', FICHIERS = {
  "tetris.html": "sha256-X3p+56aBT/U/9rqnenRpXDbgWTaclewkGzcs/ZJsPlg=",
  "three.min.js": "sha256-exxddbKNneFQQuKzdPg1ZtjHFGaXr4/etFWLD7UopYU=",
  "tirelire.html": "sha256-D+l/1/t6zWpHuS0yMn6+zr5XMHGtCw41tzZVi7psRww=",
- "voitures.html": "sha256-GZbUZav5iGp1CH9qGaXRXWhnepLe+gcQfllm5K2oTys="
+ "voitures.html": "sha256-GZbUZav5iGp1CH9qGaXRXWhnepLe+gcQfllm5K2oTys=",
+ "yahtzee.html": "sha256-iiPUrme85wUCK2NPEFw+gQ+SuBWSHWXuMnGdsOxx8UI="
 };
 const CACHE = 'boite-' + VERSION;
 // Tout ou rien : chaque fichier doit avoir l'empreinte prévue, sinon l'ancienne version reste en place.
