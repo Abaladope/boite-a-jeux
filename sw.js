@@ -1,5 +1,5 @@
 // Garde tous les jeux sur le téléphone. Fichier rempli par build.js.
-const VERSION = '4c0547c9958a', FICHIERS = {
+const VERSION = '025ef109cc1d', FICHIERS = {
  "billes.html": "sha256-y28nxxxhtnTsJS+yib2J+rBFiPpcb1WYdsa71rb2xhc=",
  "binero.html": "sha256-HSPbZczjSG0svk3izVYw+t3VJA5a7T4u9QlgRy+c6SI=",
  "boucle.html": "sha256-hx6pPOhGt8pGJZ8QQrdmzwo/9cBP9L7DDNtT8JwxlkM=",
@@ -40,7 +40,7 @@ const VERSION = '4c0547c9958a', FICHIERS = {
  "icone-180.png": "",
  "icone-192.png": "",
  "icone-512.png": "",
- "index.html": "sha256-A67jqjQVSo0NLpUupx41GvQNxCBrA7/O2++uxtto6D4=",
+ "index.html": "sha256-uftEKSiQsE5/RAlr3u6tGyapgi7A7FdImbFot3qFk+Y=",
  "jumeaux.html": "sha256-8wvd9lP2e2TjX321e7udn9onPGAmKxMeacwlI+jIT6M=",
  "logimage.html": "sha256-FCzJMAv2WaZCUqN8vQtCCb6tX31m2iq2mdOn2NUqmOE=",
  "mailles.html": "sha256-VlbwVXetomtRI1P73kO+wN+Dt7MS+0IcZditYrJWQn8=",
@@ -56,6 +56,7 @@ const VERSION = '4c0547c9958a', FICHIERS = {
  "polices/fredoka-latin.woff2": "sha256-mdbHjgQ3ENT4PtkHFneXmLewTraQ9z4K0OjzLR8OmMI=",
  "polices/lilitaone-latin-ext.woff2": "sha256-9AkD5GsEs/H0I/0UFuicF/3a9Mda/Gy0svg8Wkh6bbE=",
  "polices/lilitaone-latin.woff2": "sha256-0lddT6NjJYCq/LzfaXiztX4US5DPW9nCyYGU8ouGlwQ=",
+ "pompiers.html": "sha256-wou+9Dd/9WSw9IYBcfZtfR3OMo/NBNAP/pfnc00AfpY=",
  "puzzle-barque.js": "sha256-5vdoaxbcKFKV+GT+HBQ9RVF18NC9ral6mp+G3YoyHnw=",
  "puzzle-chateau.js": "sha256-7pDVZZdYy8VVdqYlJlwGMm0Xsmd0SXeMkRjI5I2s+fQ=",
  "puzzle-cypres.js": "sha256-FeCchqehNdq0OzNJWK7RMppNdmtJG3NkRz5Q9W/UbCo=",
